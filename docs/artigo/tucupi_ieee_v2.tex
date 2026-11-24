@@ -310,7 +310,7 @@ O analisador mantém uma pilha de estados e uma pilha de nós. Em cada passo con
 
 \section{Integração e Árvore Sintática}
 
-O scanner é a única fonte de tokens. Os três analisadores recebem o \cod{TucupiLexer} e pedem um token por vez, por meio de uma mesma classe \cod{FluxoDeTokens}. Assim a integração é idêntica nos três casos, e nenhuma regra léxica foi repetida no sintático. A Fig.~\ref{fig:arq} mostra a arquitetura.
+O scanner é a única fonte de tokens. Os analisadores LL(1) e SLR(1) recebem o \cod{TucupiLexer} e pedem um token por vez por meio da classe \cod{FluxoDeTokens}. O analisador de descida recursiva faz a mesma chamada ao scanner pelo seu método \cod{avancar()}. Em todos os casos, nenhuma regra léxica foi repetida no sintático. A Fig.~\ref{fig:arq} mostra a arquitetura.
 
 \begin{figure}[t]
 \centering
@@ -434,9 +434,6 @@ F.~L. DeRemer, ``Simple LR(k) grammars,'' \emph{Commun. ACM}, vol.~14, no.~7, pp
 
 \bibitem{jflexmanual}
 JFlex, ``JFlex User's Manual,'' versão~1.9.1. [Online]. Disponível: \url{https://jflex.de/manual.html}
-
-\bibitem{barbosa2019}
-C.~Barbosa, R.~Bonidia e J.~Neto, ``Flex, JFlex e GALS: Ferramentas de apoio ao ensino de compiladores,'' em \emph{Anais do XXVII Workshop sobre Educação em Computação (WEI)}, Belém, 2019, pp.~176--187, doi: 10.5753/wei.2019.6628.
 
 \end{thebibliography}
 
