@@ -8,7 +8,8 @@
 #   make tabela     tabela de lexemas e tokens (etapa lexica) do exemplo da demo
 #   make sintatico  roda o parser sobre todos os exemplos/*.tcp
 #   make exemplos   roda o analisador LEXICO sobre os exemplos 01..03
-#   make testes     executa os testes do parser (testes/sintatico/)
+#   make analisadores  LL(1) e SLR(1): gramaticas, FIRST/FOLLOW, tabelas, itens LR(0)
+#   make testes     executa os testes do parser (testes/sintatico/) e dos LL(1)/SLR(1)
 #   make saidas     regrava docs/saidas/*.txt com as saidas atuais
 #   make bench      mede a vazao do analisador lexico
 #   make limpar     remove apenas out/ (NAO apaga o scanner gerado)
@@ -27,7 +28,7 @@ PACOTE_DIR   = br/edu/cesupa/tucupi
 LEXER_GERADO = gen/$(PACOTE_DIR)/TucupiLexer.java
 PKG          = br.edu.cesupa.tucupi
 
-.PHONY: all demo tabela compilar sintatico exemplos testes saidas bench gerar completo limpar limpar-tudo
+.PHONY: all demo tabela compilar sintatico analisadores exemplos testes saidas bench gerar completo limpar limpar-tudo
 
 all: demo
 
@@ -59,9 +60,15 @@ demo: compilar
 	@echo ""
 	@echo "############ CASO REJEITADO: exemplos/05_sintatico_erro.tcp ############"
 	@java -cp out $(PKG).MainSintatico --tokens exemplos/05_sintatico_erro.tcp || true
+	@echo ""
+	@echo "############ LL(1) e SLR(1): exemplos/06_requisitos_minimos.tcp ############"
+	@java -cp out $(PKG).MainAnalisadores --resumo exemplos/06_requisitos_minimos.tcp || true
 
 tabela: compilar
 	@java -cp out $(PKG).Main exemplos/04_sintatico_valido.tcp || true
+
+analisadores: compilar
+	@java -cp out $(PKG).MainAnalisadores --relatorio
 
 sintatico: compilar
 	@for f in exemplos/*.tcp; do \
@@ -83,6 +90,7 @@ exemplos: compilar
 
 testes: compilar
 	@java -cp out $(PKG).TestesSintaticos testes/sintatico
+	@java -cp out $(PKG).TestesLL1SLR testes/sintatico
 
 saidas: compilar
 	@mkdir -p docs/saidas
@@ -95,6 +103,9 @@ saidas: compilar
 	@java -cp out $(PKG).MainSintatico --tokens exemplos/04_sintatico_valido.tcp > docs/saidas/sintatico_valido.txt || true
 	@java -cp out $(PKG).MainSintatico --tokens exemplos/05_sintatico_erro.tcp   > docs/saidas/sintatico_erro.txt   || true
 	@java -cp out $(PKG).TestesSintaticos testes/sintatico > docs/saidas/testes_sintaticos.txt || true
+	@java -cp out $(PKG).TestesLL1SLR testes/sintatico > docs/saidas/testes_ll1_slr.txt || true
+	@java -cp out $(PKG).MainAnalisadores --relatorio > docs/saidas/ll1_slr_relatorio.txt || true
+	@java -cp out $(PKG).MainAnalisadores exemplos/06_requisitos_minimos.tcp > docs/saidas/ll1_slr_exemplo06.txt || true
 	@echo ">> saidas regravadas em docs/saidas/"
 
 bench: compilar

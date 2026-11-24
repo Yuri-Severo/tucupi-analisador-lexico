@@ -7,7 +7,8 @@ chcp 65001 > nul
 cd /d "%~dp0"
 if exist out rmdir /s /q out
 mkdir out
-javac -encoding UTF-8 -d out src\main\java\br\edu\cesupa\tucupi\*.java src\test\java\br\edu\cesupa\tucupi\*.java gen\br\edu\cesupa\tucupi\*.java || goto :erro
+dir /s /b src\main\java\*.java src\test\java\*.java gen\*.java > out\fontes.txt
+javac -encoding UTF-8 -d out @out\fontes.txt || goto :erro
 echo.
 echo ############ CASO ACEITO: exemplos\04_sintatico_valido.tcp ############
 java -cp out br.edu.cesupa.tucupi.MainSintatico --tokens exemplos\04_sintatico_valido.tcp
@@ -15,8 +16,13 @@ echo.
 echo ############ CASO REJEITADO: exemplos\05_sintatico_erro.tcp ############
 java -cp out br.edu.cesupa.tucupi.MainSintatico --tokens exemplos\05_sintatico_erro.tcp
 echo.
+echo.
+echo ############ ANALISADORES LL(1) E SLR(1): exemplos\06_requisitos_minimos.tcp ############
+java -cp out br.edu.cesupa.tucupi.MainAnalisadores --resumo exemplos\06_requisitos_minimos.tcp
+echo.
 echo ############ TESTES ############
 java -cp out br.edu.cesupa.tucupi.TestesSintaticos testes\sintatico
+java -cp out br.edu.cesupa.tucupi.TestesLL1SLR testes\sintatico
 goto :fim
 :erro
 echo Falha na compilacao. Verifique se o JDK 17+ esta instalado.

@@ -512,6 +512,31 @@ que o artigo foi publicado, aconteceu em Belém.
 
 ---
 
+## 14b. Analisadores LL(1) e SLR(1) (tabelados)
+
+O enunciado pede dois analisadores **além** do de descida recursiva da seção 5:
+um **LL(1)** dirigido por tabela e pilha, e um **SLR(1)** ascendente. Os dois
+estão implementados em Java puro, sobre o mesmo `TucupiLexer`.
+
+- **LL(1):** conjuntos FIRST e FOLLOW por ponto fixo, tabela `M[A, a]` e pilha
+  com MATCH. Gramática final em `GramaticasTucupi.LL1` (124 produções).
+- **SLR(1):** itens LR(0) (184 estados), tabela ACTION/GOTO com FOLLOW e
+  pilha de deslocamento/redução. Mesma linguagem em `GramaticasTucupi.SLR1`
+  (102 produções, com recursão à esquerda).
+- **Transformação da gramática** (ambiguidade → precedência → recursão à
+  esquerda → fatoração), com exemplos da linguagem: [`docs/ll1_e_slr.md`](docs/ll1_e_slr.md).
+
+```bash
+make analisadores                                    # relatório completo: FIRST/FOLLOW, tabelas, itens LR(0)
+java -cp out br.edu.cesupa.tucupi.MainAnalisadores --resumo exemplos/06_requisitos_minimos.tcp
+make testes                                          # 19 + 38 verificações
+```
+
+Resultados e saídas reais: [`docs/saidas/ll1_slr_relatorio.txt`](docs/saidas/ll1_slr_relatorio.txt),
+[`docs/saidas/testes_ll1_slr.txt`](docs/saidas/testes_ll1_slr.txt).
+
+---
+
 ## 15. Licença
 
 Código deste trabalho: uso acadêmico livre.

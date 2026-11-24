@@ -1,0 +1,3715 @@
+==== GRAMATICA LL(1) (fatorada, sem recursao a esquerda) ====
+  (  0)  programa -> "programa" IDENTIFICADOR ";" decls funcoes
+  (  1)  decls -> declaracao decls
+  (  2)  decls -> eps
+  (  3)  funcoes -> funcao funcoes
+  (  4)  funcoes -> eps
+  (  5)  declaracao -> "var" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  6)  declaracao -> "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  7)  decl_tipo -> ":" tipo
+  (  8)  decl_tipo -> eps
+  (  9)  decl_valor -> "=" expressao
+  ( 10)  decl_valor -> eps
+  ( 11)  tipo -> "inteiro"
+  ( 12)  tipo -> "real"
+  ( 13)  tipo -> "texto"
+  ( 14)  tipo -> "caractere"
+  ( 15)  tipo -> "logico"
+  ( 16)  funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+  ( 17)  params_opt -> parametros
+  ( 18)  params_opt -> eps
+  ( 19)  parametros -> parametro mais_params
+  ( 20)  mais_params -> "," parametro mais_params
+  ( 21)  mais_params -> eps
+  ( 22)  parametro -> IDENTIFICADOR ":" tipo
+  ( 23)  bloco -> "{" comandos "}"
+  ( 24)  comandos -> comando comandos
+  ( 25)  comandos -> eps
+  ( 26)  comando -> declaracao
+  ( 27)  comando -> condicional
+  ( 28)  comando -> enquanto
+  ( 29)  comando -> para
+  ( 30)  comando -> leitura ";"
+  ( 31)  comando -> escrita ";"
+  ( 32)  comando -> retorno ";"
+  ( 33)  comando -> IDENTIFICADOR resto_ident ";"
+  ( 34)  resto_ident -> "(" args_opt ")"
+  ( 35)  resto_ident -> sufixos op_atribuicao expressao
+  ( 36)  op_atribuicao -> "="
+  ( 37)  op_atribuicao -> "+="
+  ( 38)  op_atribuicao -> "-="
+  ( 39)  op_atribuicao -> "*="
+  ( 40)  op_atribuicao -> "/="
+  ( 41)  op_atribuicao -> "%="
+  ( 42)  op_atribuicao -> "<<="
+  ( 43)  op_atribuicao -> ">>="
+  ( 44)  condicional -> "se" "(" expressao ")" bloco senao_opt
+  ( 45)  senao_opt -> "senao" ramo_senao
+  ( 46)  senao_opt -> eps
+  ( 47)  ramo_senao -> condicional
+  ( 48)  ramo_senao -> bloco
+  ( 49)  enquanto -> "enquanto" "(" expressao ")" bloco
+  ( 50)  para -> "para" IDENTIFICADOR "=" expressao ".." expressao passo_opt bloco
+  ( 51)  passo_opt -> "passo" expressao
+  ( 52)  passo_opt -> eps
+  ( 53)  leitura -> "leia" "(" alvo mais_alvos ")"
+  ( 54)  mais_alvos -> "," alvo mais_alvos
+  ( 55)  mais_alvos -> eps
+  ( 56)  alvo -> IDENTIFICADOR sufixos
+  ( 57)  escrita -> "escreva" "(" args_opt ")"
+  ( 58)  retorno -> "retorne" expr_opt
+  ( 59)  expr_opt -> expressao
+  ( 60)  expr_opt -> eps
+  ( 61)  args_opt -> argumentos
+  ( 62)  args_opt -> eps
+  ( 63)  argumentos -> expressao mais_args
+  ( 64)  mais_args -> "," expressao mais_args
+  ( 65)  mais_args -> eps
+  ( 66)  sufixos -> sufixo sufixos
+  ( 67)  sufixos -> eps
+  ( 68)  sufixo -> "[" expressao "]"
+  ( 69)  sufixo -> "." IDENTIFICADOR
+  ( 70)  expressao -> ou_logico
+  ( 71)  ou_logico -> e_logico resto_ou
+  ( 72)  resto_ou -> "||" e_logico resto_ou
+  ( 73)  resto_ou -> eps
+  ( 74)  e_logico -> igualdade resto_e
+  ( 75)  resto_e -> "&&" igualdade resto_e
+  ( 76)  resto_e -> eps
+  ( 77)  igualdade -> relacional resto_igual
+  ( 78)  resto_igual -> op_igual relacional resto_igual
+  ( 79)  resto_igual -> eps
+  ( 80)  op_igual -> "=="
+  ( 81)  op_igual -> "!="
+  ( 82)  relacional -> deslocamento resto_rel
+  ( 83)  resto_rel -> op_rel deslocamento resto_rel
+  ( 84)  resto_rel -> eps
+  ( 85)  op_rel -> "<"
+  ( 86)  op_rel -> "<="
+  ( 87)  op_rel -> ">"
+  ( 88)  op_rel -> ">="
+  ( 89)  deslocamento -> soma resto_desl
+  ( 90)  resto_desl -> op_desl soma resto_desl
+  ( 91)  resto_desl -> eps
+  ( 92)  op_desl -> "<<"
+  ( 93)  op_desl -> ">>"
+  ( 94)  soma -> produto resto_soma
+  ( 95)  resto_soma -> op_soma produto resto_soma
+  ( 96)  resto_soma -> eps
+  ( 97)  op_soma -> "+"
+  ( 98)  op_soma -> "-"
+  ( 99)  produto -> unario resto_prod
+  (100)  resto_prod -> op_prod unario resto_prod
+  (101)  resto_prod -> eps
+  (102)  op_prod -> "*"
+  (103)  op_prod -> "/"
+  (104)  op_prod -> "%"
+  (105)  unario -> op_unario unario
+  (106)  unario -> potencia
+  (107)  op_unario -> "!"
+  (108)  op_unario -> "+"
+  (109)  op_unario -> "-"
+  (110)  potencia -> posfixo pot_opt
+  (111)  pot_opt -> "**" unario
+  (112)  pot_opt -> eps
+  (113)  posfixo -> primario sufixos
+  (114)  primario -> LIT_INTEIRO
+  (115)  primario -> LIT_REAL
+  (116)  primario -> LIT_TEXTO
+  (117)  primario -> LIT_CARACTERE
+  (118)  primario -> LIT_LOGICO
+  (119)  primario -> "nulo"
+  (120)  primario -> IDENTIFICADOR chamada_opt
+  (121)  primario -> "(" expressao ")"
+  (122)  chamada_opt -> "(" args_opt ")"
+  (123)  chamada_opt -> eps
+
+==== CONJUNTOS FIRST e FOLLOW (LL(1)) ====
+FIRST:
+  FIRST(programa) = { "programa" }
+  FIRST(decls) [anulável] = { "var", "constante" }
+  FIRST(funcoes) [anulável] = { "funcao" }
+  FIRST(declaracao) = { "var", "constante" }
+  FIRST(decl_tipo) [anulável] = { ":" }
+  FIRST(decl_valor) [anulável] = { "=" }
+  FIRST(tipo) = { "inteiro", "real", "texto", "caractere", "logico" }
+  FIRST(funcao) = { "funcao" }
+  FIRST(params_opt) [anulável] = { IDENTIFICADOR }
+  FIRST(parametros) = { IDENTIFICADOR }
+  FIRST(mais_params) [anulável] = { "," }
+  FIRST(parametro) = { IDENTIFICADOR }
+  FIRST(bloco) = { "{" }
+  FIRST(comandos) [anulável] = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FIRST(comando) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FIRST(resto_ident) = { "(", "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=", "[", "." }
+  FIRST(op_atribuicao) = { "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=" }
+  FIRST(condicional) = { "se" }
+  FIRST(senao_opt) [anulável] = { "senao" }
+  FIRST(ramo_senao) = { "se", "{" }
+  FIRST(enquanto) = { "enquanto" }
+  FIRST(para) = { "para" }
+  FIRST(passo_opt) [anulável] = { "passo" }
+  FIRST(leitura) = { "leia" }
+  FIRST(mais_alvos) [anulável] = { "," }
+  FIRST(alvo) = { IDENTIFICADOR }
+  FIRST(escrita) = { "escreva" }
+  FIRST(retorno) = { "retorne" }
+  FIRST(expr_opt) [anulável] = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(args_opt) [anulável] = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(argumentos) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(mais_args) [anulável] = { "," }
+  FIRST(sufixos) [anulável] = { "[", "." }
+  FIRST(sufixo) = { "[", "." }
+  FIRST(expressao) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(ou_logico) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(resto_ou) [anulável] = { "||" }
+  FIRST(e_logico) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(resto_e) [anulável] = { "&&" }
+  FIRST(igualdade) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(resto_igual) [anulável] = { "==", "!=" }
+  FIRST(op_igual) = { "==", "!=" }
+  FIRST(relacional) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(resto_rel) [anulável] = { "<", "<=", ">", ">=" }
+  FIRST(op_rel) = { "<", "<=", ">", ">=" }
+  FIRST(deslocamento) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(resto_desl) [anulável] = { "<<", ">>" }
+  FIRST(op_desl) = { "<<", ">>" }
+  FIRST(soma) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(resto_soma) [anulável] = { "+", "-" }
+  FIRST(op_soma) = { "+", "-" }
+  FIRST(produto) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(resto_prod) [anulável] = { "*", "/", "%" }
+  FIRST(op_prod) = { "*", "/", "%" }
+  FIRST(unario) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(op_unario) = { "!", "+", "-" }
+  FIRST(potencia) = { LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(pot_opt) [anulável] = { "**" }
+  FIRST(posfixo) = { LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(primario) = { LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(chamada_opt) [anulável] = { "(" }
+
+FOLLOW:
+  FOLLOW(programa) = { $ }
+  FOLLOW(decls) = { "funcao", $ }
+  FOLLOW(funcoes) = { $ }
+  FOLLOW(declaracao) = { "var", "constante", "funcao", $, IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
+  FOLLOW(decl_tipo) = { "=", ";" }
+  FOLLOW(decl_valor) = { ";" }
+  FOLLOW(tipo) = { "=", ";", "{", ",", ")" }
+  FOLLOW(funcao) = { "funcao", $ }
+  FOLLOW(params_opt) = { ")" }
+  FOLLOW(parametros) = { ")" }
+  FOLLOW(mais_params) = { ")" }
+  FOLLOW(parametro) = { ",", ")" }
+  FOLLOW(bloco) = { "funcao", $, "senao", "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
+  FOLLOW(comandos) = { "}" }
+  FOLLOW(comando) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
+  FOLLOW(resto_ident) = { ";" }
+  FOLLOW(op_atribuicao) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FOLLOW(condicional) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
+  FOLLOW(senao_opt) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
+  FOLLOW(ramo_senao) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
+  FOLLOW(enquanto) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
+  FOLLOW(para) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
+  FOLLOW(passo_opt) = { "{" }
+  FOLLOW(leitura) = { ";" }
+  FOLLOW(mais_alvos) = { ")" }
+  FOLLOW(alvo) = { ",", ")" }
+  FOLLOW(escrita) = { ";" }
+  FOLLOW(retorno) = { ";" }
+  FOLLOW(expr_opt) = { ";" }
+  FOLLOW(args_opt) = { ")" }
+  FOLLOW(argumentos) = { ")" }
+  FOLLOW(mais_args) = { ")" }
+  FOLLOW(sufixos) = { "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=", ",", ")", "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", "..", "passo", "{", "]" }
+  FOLLOW(sufixo) = { "[", ".", "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=", ",", ")", "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", "..", "passo", "{", "]" }
+  FOLLOW(expressao) = { ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(ou_logico) = { ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(resto_ou) = { ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(e_logico) = { "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(resto_e) = { "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(igualdade) = { "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(resto_igual) = { "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(op_igual) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FOLLOW(relacional) = { "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(resto_rel) = { "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(op_rel) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FOLLOW(deslocamento) = { "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(resto_desl) = { "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(op_desl) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FOLLOW(soma) = { "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(resto_soma) = { "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(op_soma) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FOLLOW(produto) = { "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(resto_prod) = { "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(op_prod) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FOLLOW(unario) = { "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(op_unario) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FOLLOW(potencia) = { "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(pot_opt) = { "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(posfixo) = { "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(primario) = { "[", ".", "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+  FOLLOW(chamada_opt) = { "[", ".", "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||", ";", ")", "..", "passo", "{", ",", "]" }
+
+==== TABELA DE ANALISE LL(1) ====
+Tabela LL(1)  (linha = nao-terminal, coluna = lookahead; numero = producao)
+  programa:
+      "programa"             -> (0) programa -> "programa" IDENTIFICADOR ";" decls funcoes
+  decls:
+      "var"                  -> (1) decls -> declaracao decls
+      "constante"            -> (1) decls -> declaracao decls
+      "funcao"               -> (2) decls -> eps
+      $                      -> (2) decls -> eps
+  funcoes:
+      "funcao"               -> (3) funcoes -> funcao funcoes
+      $                      -> (4) funcoes -> eps
+  declaracao:
+      "var"                  -> (5) declaracao -> "var" IDENTIFICADOR decl_tipo decl_valor ";"
+      "constante"            -> (6) declaracao -> "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+  decl_tipo:
+      ":"                    -> (7) decl_tipo -> ":" tipo
+      "="                    -> (8) decl_tipo -> eps
+      ";"                    -> (8) decl_tipo -> eps
+  decl_valor:
+      "="                    -> (9) decl_valor -> "=" expressao
+      ";"                    -> (10) decl_valor -> eps
+  tipo:
+      "inteiro"              -> (11) tipo -> "inteiro"
+      "real"                 -> (12) tipo -> "real"
+      "texto"                -> (13) tipo -> "texto"
+      "caractere"            -> (14) tipo -> "caractere"
+      "logico"               -> (15) tipo -> "logico"
+  funcao:
+      "funcao"               -> (16) funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+  params_opt:
+      IDENTIFICADOR          -> (17) params_opt -> parametros
+      ")"                    -> (18) params_opt -> eps
+  parametros:
+      IDENTIFICADOR          -> (19) parametros -> parametro mais_params
+  mais_params:
+      ","                    -> (20) mais_params -> "," parametro mais_params
+      ")"                    -> (21) mais_params -> eps
+  parametro:
+      IDENTIFICADOR          -> (22) parametro -> IDENTIFICADOR ":" tipo
+  bloco:
+      "{"                    -> (23) bloco -> "{" comandos "}"
+  comandos:
+      "var"                  -> (24) comandos -> comando comandos
+      "constante"            -> (24) comandos -> comando comandos
+      IDENTIFICADOR          -> (24) comandos -> comando comandos
+      "se"                   -> (24) comandos -> comando comandos
+      "enquanto"             -> (24) comandos -> comando comandos
+      "para"                 -> (24) comandos -> comando comandos
+      "leia"                 -> (24) comandos -> comando comandos
+      "escreva"              -> (24) comandos -> comando comandos
+      "retorne"              -> (24) comandos -> comando comandos
+      "}"                    -> (25) comandos -> eps
+  comando:
+      "var"                  -> (26) comando -> declaracao
+      "constante"            -> (26) comando -> declaracao
+      "se"                   -> (27) comando -> condicional
+      "enquanto"             -> (28) comando -> enquanto
+      "para"                 -> (29) comando -> para
+      "leia"                 -> (30) comando -> leitura ";"
+      "escreva"              -> (31) comando -> escrita ";"
+      "retorne"              -> (32) comando -> retorno ";"
+      IDENTIFICADOR          -> (33) comando -> IDENTIFICADOR resto_ident ";"
+  resto_ident:
+      "("                    -> (34) resto_ident -> "(" args_opt ")"
+      "["                    -> (35) resto_ident -> sufixos op_atribuicao expressao
+      "."                    -> (35) resto_ident -> sufixos op_atribuicao expressao
+      "="                    -> (35) resto_ident -> sufixos op_atribuicao expressao
+      "+="                   -> (35) resto_ident -> sufixos op_atribuicao expressao
+      "-="                   -> (35) resto_ident -> sufixos op_atribuicao expressao
+      "*="                   -> (35) resto_ident -> sufixos op_atribuicao expressao
+      "/="                   -> (35) resto_ident -> sufixos op_atribuicao expressao
+      "%="                   -> (35) resto_ident -> sufixos op_atribuicao expressao
+      "<<="                  -> (35) resto_ident -> sufixos op_atribuicao expressao
+      ">>="                  -> (35) resto_ident -> sufixos op_atribuicao expressao
+  op_atribuicao:
+      "="                    -> (36) op_atribuicao -> "="
+      "+="                   -> (37) op_atribuicao -> "+="
+      "-="                   -> (38) op_atribuicao -> "-="
+      "*="                   -> (39) op_atribuicao -> "*="
+      "/="                   -> (40) op_atribuicao -> "/="
+      "%="                   -> (41) op_atribuicao -> "%="
+      "<<="                  -> (42) op_atribuicao -> "<<="
+      ">>="                  -> (43) op_atribuicao -> ">>="
+  condicional:
+      "se"                   -> (44) condicional -> "se" "(" expressao ")" bloco senao_opt
+  senao_opt:
+      "senao"                -> (45) senao_opt -> "senao" ramo_senao
+      "var"                  -> (46) senao_opt -> eps
+      "constante"            -> (46) senao_opt -> eps
+      IDENTIFICADOR          -> (46) senao_opt -> eps
+      "se"                   -> (46) senao_opt -> eps
+      "enquanto"             -> (46) senao_opt -> eps
+      "para"                 -> (46) senao_opt -> eps
+      "leia"                 -> (46) senao_opt -> eps
+      "escreva"              -> (46) senao_opt -> eps
+      "retorne"              -> (46) senao_opt -> eps
+      "}"                    -> (46) senao_opt -> eps
+  ramo_senao:
+      "se"                   -> (47) ramo_senao -> condicional
+      "{"                    -> (48) ramo_senao -> bloco
+  enquanto:
+      "enquanto"             -> (49) enquanto -> "enquanto" "(" expressao ")" bloco
+  para:
+      "para"                 -> (50) para -> "para" IDENTIFICADOR "=" expressao ".." expressao passo_opt bloco
+  passo_opt:
+      "passo"                -> (51) passo_opt -> "passo" expressao
+      "{"                    -> (52) passo_opt -> eps
+  leitura:
+      "leia"                 -> (53) leitura -> "leia" "(" alvo mais_alvos ")"
+  mais_alvos:
+      ","                    -> (54) mais_alvos -> "," alvo mais_alvos
+      ")"                    -> (55) mais_alvos -> eps
+  alvo:
+      IDENTIFICADOR          -> (56) alvo -> IDENTIFICADOR sufixos
+  escrita:
+      "escreva"              -> (57) escrita -> "escreva" "(" args_opt ")"
+  retorno:
+      "retorne"              -> (58) retorno -> "retorne" expr_opt
+  expr_opt:
+      "!"                    -> (59) expr_opt -> expressao
+      "+"                    -> (59) expr_opt -> expressao
+      "-"                    -> (59) expr_opt -> expressao
+      LIT_INTEIRO            -> (59) expr_opt -> expressao
+      LIT_REAL               -> (59) expr_opt -> expressao
+      LIT_TEXTO              -> (59) expr_opt -> expressao
+      LIT_CARACTERE          -> (59) expr_opt -> expressao
+      LIT_LOGICO             -> (59) expr_opt -> expressao
+      "nulo"                 -> (59) expr_opt -> expressao
+      IDENTIFICADOR          -> (59) expr_opt -> expressao
+      "("                    -> (59) expr_opt -> expressao
+      ";"                    -> (60) expr_opt -> eps
+  args_opt:
+      "!"                    -> (61) args_opt -> argumentos
+      "+"                    -> (61) args_opt -> argumentos
+      "-"                    -> (61) args_opt -> argumentos
+      LIT_INTEIRO            -> (61) args_opt -> argumentos
+      LIT_REAL               -> (61) args_opt -> argumentos
+      LIT_TEXTO              -> (61) args_opt -> argumentos
+      LIT_CARACTERE          -> (61) args_opt -> argumentos
+      LIT_LOGICO             -> (61) args_opt -> argumentos
+      "nulo"                 -> (61) args_opt -> argumentos
+      IDENTIFICADOR          -> (61) args_opt -> argumentos
+      "("                    -> (61) args_opt -> argumentos
+      ")"                    -> (62) args_opt -> eps
+  argumentos:
+      "!"                    -> (63) argumentos -> expressao mais_args
+      "+"                    -> (63) argumentos -> expressao mais_args
+      "-"                    -> (63) argumentos -> expressao mais_args
+      LIT_INTEIRO            -> (63) argumentos -> expressao mais_args
+      LIT_REAL               -> (63) argumentos -> expressao mais_args
+      LIT_TEXTO              -> (63) argumentos -> expressao mais_args
+      LIT_CARACTERE          -> (63) argumentos -> expressao mais_args
+      LIT_LOGICO             -> (63) argumentos -> expressao mais_args
+      "nulo"                 -> (63) argumentos -> expressao mais_args
+      IDENTIFICADOR          -> (63) argumentos -> expressao mais_args
+      "("                    -> (63) argumentos -> expressao mais_args
+  mais_args:
+      ","                    -> (64) mais_args -> "," expressao mais_args
+      ")"                    -> (65) mais_args -> eps
+  sufixos:
+      "["                    -> (66) sufixos -> sufixo sufixos
+      "."                    -> (66) sufixos -> sufixo sufixos
+      "="                    -> (67) sufixos -> eps
+      "+="                   -> (67) sufixos -> eps
+      "-="                   -> (67) sufixos -> eps
+      "*="                   -> (67) sufixos -> eps
+      "/="                   -> (67) sufixos -> eps
+      "%="                   -> (67) sufixos -> eps
+      "<<="                  -> (67) sufixos -> eps
+      ">>="                  -> (67) sufixos -> eps
+      ","                    -> (67) sufixos -> eps
+      ")"                    -> (67) sufixos -> eps
+      "**"                   -> (67) sufixos -> eps
+      "*"                    -> (67) sufixos -> eps
+      "/"                    -> (67) sufixos -> eps
+      "%"                    -> (67) sufixos -> eps
+      "+"                    -> (67) sufixos -> eps
+      "-"                    -> (67) sufixos -> eps
+      "<<"                   -> (67) sufixos -> eps
+      ">>"                   -> (67) sufixos -> eps
+      "<"                    -> (67) sufixos -> eps
+      "<="                   -> (67) sufixos -> eps
+      ">"                    -> (67) sufixos -> eps
+      ">="                   -> (67) sufixos -> eps
+      "=="                   -> (67) sufixos -> eps
+      "!="                   -> (67) sufixos -> eps
+      "&&"                   -> (67) sufixos -> eps
+      "||"                   -> (67) sufixos -> eps
+      ";"                    -> (67) sufixos -> eps
+      ".."                   -> (67) sufixos -> eps
+      "passo"                -> (67) sufixos -> eps
+      "{"                    -> (67) sufixos -> eps
+      "]"                    -> (67) sufixos -> eps
+  sufixo:
+      "["                    -> (68) sufixo -> "[" expressao "]"
+      "."                    -> (69) sufixo -> "." IDENTIFICADOR
+  expressao:
+      "!"                    -> (70) expressao -> ou_logico
+      "+"                    -> (70) expressao -> ou_logico
+      "-"                    -> (70) expressao -> ou_logico
+      LIT_INTEIRO            -> (70) expressao -> ou_logico
+      LIT_REAL               -> (70) expressao -> ou_logico
+      LIT_TEXTO              -> (70) expressao -> ou_logico
+      LIT_CARACTERE          -> (70) expressao -> ou_logico
+      LIT_LOGICO             -> (70) expressao -> ou_logico
+      "nulo"                 -> (70) expressao -> ou_logico
+      IDENTIFICADOR          -> (70) expressao -> ou_logico
+      "("                    -> (70) expressao -> ou_logico
+  ou_logico:
+      "!"                    -> (71) ou_logico -> e_logico resto_ou
+      "+"                    -> (71) ou_logico -> e_logico resto_ou
+      "-"                    -> (71) ou_logico -> e_logico resto_ou
+      LIT_INTEIRO            -> (71) ou_logico -> e_logico resto_ou
+      LIT_REAL               -> (71) ou_logico -> e_logico resto_ou
+      LIT_TEXTO              -> (71) ou_logico -> e_logico resto_ou
+      LIT_CARACTERE          -> (71) ou_logico -> e_logico resto_ou
+      LIT_LOGICO             -> (71) ou_logico -> e_logico resto_ou
+      "nulo"                 -> (71) ou_logico -> e_logico resto_ou
+      IDENTIFICADOR          -> (71) ou_logico -> e_logico resto_ou
+      "("                    -> (71) ou_logico -> e_logico resto_ou
+  resto_ou:
+      "||"                   -> (72) resto_ou -> "||" e_logico resto_ou
+      ";"                    -> (73) resto_ou -> eps
+      ")"                    -> (73) resto_ou -> eps
+      ".."                   -> (73) resto_ou -> eps
+      "passo"                -> (73) resto_ou -> eps
+      "{"                    -> (73) resto_ou -> eps
+      ","                    -> (73) resto_ou -> eps
+      "]"                    -> (73) resto_ou -> eps
+  e_logico:
+      "!"                    -> (74) e_logico -> igualdade resto_e
+      "+"                    -> (74) e_logico -> igualdade resto_e
+      "-"                    -> (74) e_logico -> igualdade resto_e
+      LIT_INTEIRO            -> (74) e_logico -> igualdade resto_e
+      LIT_REAL               -> (74) e_logico -> igualdade resto_e
+      LIT_TEXTO              -> (74) e_logico -> igualdade resto_e
+      LIT_CARACTERE          -> (74) e_logico -> igualdade resto_e
+      LIT_LOGICO             -> (74) e_logico -> igualdade resto_e
+      "nulo"                 -> (74) e_logico -> igualdade resto_e
+      IDENTIFICADOR          -> (74) e_logico -> igualdade resto_e
+      "("                    -> (74) e_logico -> igualdade resto_e
+  resto_e:
+      "&&"                   -> (75) resto_e -> "&&" igualdade resto_e
+      "||"                   -> (76) resto_e -> eps
+      ";"                    -> (76) resto_e -> eps
+      ")"                    -> (76) resto_e -> eps
+      ".."                   -> (76) resto_e -> eps
+      "passo"                -> (76) resto_e -> eps
+      "{"                    -> (76) resto_e -> eps
+      ","                    -> (76) resto_e -> eps
+      "]"                    -> (76) resto_e -> eps
+  igualdade:
+      "!"                    -> (77) igualdade -> relacional resto_igual
+      "+"                    -> (77) igualdade -> relacional resto_igual
+      "-"                    -> (77) igualdade -> relacional resto_igual
+      LIT_INTEIRO            -> (77) igualdade -> relacional resto_igual
+      LIT_REAL               -> (77) igualdade -> relacional resto_igual
+      LIT_TEXTO              -> (77) igualdade -> relacional resto_igual
+      LIT_CARACTERE          -> (77) igualdade -> relacional resto_igual
+      LIT_LOGICO             -> (77) igualdade -> relacional resto_igual
+      "nulo"                 -> (77) igualdade -> relacional resto_igual
+      IDENTIFICADOR          -> (77) igualdade -> relacional resto_igual
+      "("                    -> (77) igualdade -> relacional resto_igual
+  resto_igual:
+      "=="                   -> (78) resto_igual -> op_igual relacional resto_igual
+      "!="                   -> (78) resto_igual -> op_igual relacional resto_igual
+      "&&"                   -> (79) resto_igual -> eps
+      "||"                   -> (79) resto_igual -> eps
+      ";"                    -> (79) resto_igual -> eps
+      ")"                    -> (79) resto_igual -> eps
+      ".."                   -> (79) resto_igual -> eps
+      "passo"                -> (79) resto_igual -> eps
+      "{"                    -> (79) resto_igual -> eps
+      ","                    -> (79) resto_igual -> eps
+      "]"                    -> (79) resto_igual -> eps
+  op_igual:
+      "=="                   -> (80) op_igual -> "=="
+      "!="                   -> (81) op_igual -> "!="
+  relacional:
+      "!"                    -> (82) relacional -> deslocamento resto_rel
+      "+"                    -> (82) relacional -> deslocamento resto_rel
+      "-"                    -> (82) relacional -> deslocamento resto_rel
+      LIT_INTEIRO            -> (82) relacional -> deslocamento resto_rel
+      LIT_REAL               -> (82) relacional -> deslocamento resto_rel
+      LIT_TEXTO              -> (82) relacional -> deslocamento resto_rel
+      LIT_CARACTERE          -> (82) relacional -> deslocamento resto_rel
+      LIT_LOGICO             -> (82) relacional -> deslocamento resto_rel
+      "nulo"                 -> (82) relacional -> deslocamento resto_rel
+      IDENTIFICADOR          -> (82) relacional -> deslocamento resto_rel
+      "("                    -> (82) relacional -> deslocamento resto_rel
+  resto_rel:
+      "<"                    -> (83) resto_rel -> op_rel deslocamento resto_rel
+      "<="                   -> (83) resto_rel -> op_rel deslocamento resto_rel
+      ">"                    -> (83) resto_rel -> op_rel deslocamento resto_rel
+      ">="                   -> (83) resto_rel -> op_rel deslocamento resto_rel
+      "=="                   -> (84) resto_rel -> eps
+      "!="                   -> (84) resto_rel -> eps
+      "&&"                   -> (84) resto_rel -> eps
+      "||"                   -> (84) resto_rel -> eps
+      ";"                    -> (84) resto_rel -> eps
+      ")"                    -> (84) resto_rel -> eps
+      ".."                   -> (84) resto_rel -> eps
+      "passo"                -> (84) resto_rel -> eps
+      "{"                    -> (84) resto_rel -> eps
+      ","                    -> (84) resto_rel -> eps
+      "]"                    -> (84) resto_rel -> eps
+  op_rel:
+      "<"                    -> (85) op_rel -> "<"
+      "<="                   -> (86) op_rel -> "<="
+      ">"                    -> (87) op_rel -> ">"
+      ">="                   -> (88) op_rel -> ">="
+  deslocamento:
+      "!"                    -> (89) deslocamento -> soma resto_desl
+      "+"                    -> (89) deslocamento -> soma resto_desl
+      "-"                    -> (89) deslocamento -> soma resto_desl
+      LIT_INTEIRO            -> (89) deslocamento -> soma resto_desl
+      LIT_REAL               -> (89) deslocamento -> soma resto_desl
+      LIT_TEXTO              -> (89) deslocamento -> soma resto_desl
+      LIT_CARACTERE          -> (89) deslocamento -> soma resto_desl
+      LIT_LOGICO             -> (89) deslocamento -> soma resto_desl
+      "nulo"                 -> (89) deslocamento -> soma resto_desl
+      IDENTIFICADOR          -> (89) deslocamento -> soma resto_desl
+      "("                    -> (89) deslocamento -> soma resto_desl
+  resto_desl:
+      "<<"                   -> (90) resto_desl -> op_desl soma resto_desl
+      ">>"                   -> (90) resto_desl -> op_desl soma resto_desl
+      "<"                    -> (91) resto_desl -> eps
+      "<="                   -> (91) resto_desl -> eps
+      ">"                    -> (91) resto_desl -> eps
+      ">="                   -> (91) resto_desl -> eps
+      "=="                   -> (91) resto_desl -> eps
+      "!="                   -> (91) resto_desl -> eps
+      "&&"                   -> (91) resto_desl -> eps
+      "||"                   -> (91) resto_desl -> eps
+      ";"                    -> (91) resto_desl -> eps
+      ")"                    -> (91) resto_desl -> eps
+      ".."                   -> (91) resto_desl -> eps
+      "passo"                -> (91) resto_desl -> eps
+      "{"                    -> (91) resto_desl -> eps
+      ","                    -> (91) resto_desl -> eps
+      "]"                    -> (91) resto_desl -> eps
+  op_desl:
+      "<<"                   -> (92) op_desl -> "<<"
+      ">>"                   -> (93) op_desl -> ">>"
+  soma:
+      "!"                    -> (94) soma -> produto resto_soma
+      "+"                    -> (94) soma -> produto resto_soma
+      "-"                    -> (94) soma -> produto resto_soma
+      LIT_INTEIRO            -> (94) soma -> produto resto_soma
+      LIT_REAL               -> (94) soma -> produto resto_soma
+      LIT_TEXTO              -> (94) soma -> produto resto_soma
+      LIT_CARACTERE          -> (94) soma -> produto resto_soma
+      LIT_LOGICO             -> (94) soma -> produto resto_soma
+      "nulo"                 -> (94) soma -> produto resto_soma
+      IDENTIFICADOR          -> (94) soma -> produto resto_soma
+      "("                    -> (94) soma -> produto resto_soma
+  resto_soma:
+      "+"                    -> (95) resto_soma -> op_soma produto resto_soma
+      "-"                    -> (95) resto_soma -> op_soma produto resto_soma
+      "<<"                   -> (96) resto_soma -> eps
+      ">>"                   -> (96) resto_soma -> eps
+      "<"                    -> (96) resto_soma -> eps
+      "<="                   -> (96) resto_soma -> eps
+      ">"                    -> (96) resto_soma -> eps
+      ">="                   -> (96) resto_soma -> eps
+      "=="                   -> (96) resto_soma -> eps
+      "!="                   -> (96) resto_soma -> eps
+      "&&"                   -> (96) resto_soma -> eps
+      "||"                   -> (96) resto_soma -> eps
+      ";"                    -> (96) resto_soma -> eps
+      ")"                    -> (96) resto_soma -> eps
+      ".."                   -> (96) resto_soma -> eps
+      "passo"                -> (96) resto_soma -> eps
+      "{"                    -> (96) resto_soma -> eps
+      ","                    -> (96) resto_soma -> eps
+      "]"                    -> (96) resto_soma -> eps
+  op_soma:
+      "+"                    -> (97) op_soma -> "+"
+      "-"                    -> (98) op_soma -> "-"
+  produto:
+      "!"                    -> (99) produto -> unario resto_prod
+      "+"                    -> (99) produto -> unario resto_prod
+      "-"                    -> (99) produto -> unario resto_prod
+      LIT_INTEIRO            -> (99) produto -> unario resto_prod
+      LIT_REAL               -> (99) produto -> unario resto_prod
+      LIT_TEXTO              -> (99) produto -> unario resto_prod
+      LIT_CARACTERE          -> (99) produto -> unario resto_prod
+      LIT_LOGICO             -> (99) produto -> unario resto_prod
+      "nulo"                 -> (99) produto -> unario resto_prod
+      IDENTIFICADOR          -> (99) produto -> unario resto_prod
+      "("                    -> (99) produto -> unario resto_prod
+  resto_prod:
+      "*"                    -> (100) resto_prod -> op_prod unario resto_prod
+      "/"                    -> (100) resto_prod -> op_prod unario resto_prod
+      "%"                    -> (100) resto_prod -> op_prod unario resto_prod
+      "+"                    -> (101) resto_prod -> eps
+      "-"                    -> (101) resto_prod -> eps
+      "<<"                   -> (101) resto_prod -> eps
+      ">>"                   -> (101) resto_prod -> eps
+      "<"                    -> (101) resto_prod -> eps
+      "<="                   -> (101) resto_prod -> eps
+      ">"                    -> (101) resto_prod -> eps
+      ">="                   -> (101) resto_prod -> eps
+      "=="                   -> (101) resto_prod -> eps
+      "!="                   -> (101) resto_prod -> eps
+      "&&"                   -> (101) resto_prod -> eps
+      "||"                   -> (101) resto_prod -> eps
+      ";"                    -> (101) resto_prod -> eps
+      ")"                    -> (101) resto_prod -> eps
+      ".."                   -> (101) resto_prod -> eps
+      "passo"                -> (101) resto_prod -> eps
+      "{"                    -> (101) resto_prod -> eps
+      ","                    -> (101) resto_prod -> eps
+      "]"                    -> (101) resto_prod -> eps
+  op_prod:
+      "*"                    -> (102) op_prod -> "*"
+      "/"                    -> (103) op_prod -> "/"
+      "%"                    -> (104) op_prod -> "%"
+  unario:
+      "!"                    -> (105) unario -> op_unario unario
+      "+"                    -> (105) unario -> op_unario unario
+      "-"                    -> (105) unario -> op_unario unario
+      LIT_INTEIRO            -> (106) unario -> potencia
+      LIT_REAL               -> (106) unario -> potencia
+      LIT_TEXTO              -> (106) unario -> potencia
+      LIT_CARACTERE          -> (106) unario -> potencia
+      LIT_LOGICO             -> (106) unario -> potencia
+      "nulo"                 -> (106) unario -> potencia
+      IDENTIFICADOR          -> (106) unario -> potencia
+      "("                    -> (106) unario -> potencia
+  op_unario:
+      "!"                    -> (107) op_unario -> "!"
+      "+"                    -> (108) op_unario -> "+"
+      "-"                    -> (109) op_unario -> "-"
+  potencia:
+      LIT_INTEIRO            -> (110) potencia -> posfixo pot_opt
+      LIT_REAL               -> (110) potencia -> posfixo pot_opt
+      LIT_TEXTO              -> (110) potencia -> posfixo pot_opt
+      LIT_CARACTERE          -> (110) potencia -> posfixo pot_opt
+      LIT_LOGICO             -> (110) potencia -> posfixo pot_opt
+      "nulo"                 -> (110) potencia -> posfixo pot_opt
+      IDENTIFICADOR          -> (110) potencia -> posfixo pot_opt
+      "("                    -> (110) potencia -> posfixo pot_opt
+  pot_opt:
+      "**"                   -> (111) pot_opt -> "**" unario
+      "*"                    -> (112) pot_opt -> eps
+      "/"                    -> (112) pot_opt -> eps
+      "%"                    -> (112) pot_opt -> eps
+      "+"                    -> (112) pot_opt -> eps
+      "-"                    -> (112) pot_opt -> eps
+      "<<"                   -> (112) pot_opt -> eps
+      ">>"                   -> (112) pot_opt -> eps
+      "<"                    -> (112) pot_opt -> eps
+      "<="                   -> (112) pot_opt -> eps
+      ">"                    -> (112) pot_opt -> eps
+      ">="                   -> (112) pot_opt -> eps
+      "=="                   -> (112) pot_opt -> eps
+      "!="                   -> (112) pot_opt -> eps
+      "&&"                   -> (112) pot_opt -> eps
+      "||"                   -> (112) pot_opt -> eps
+      ";"                    -> (112) pot_opt -> eps
+      ")"                    -> (112) pot_opt -> eps
+      ".."                   -> (112) pot_opt -> eps
+      "passo"                -> (112) pot_opt -> eps
+      "{"                    -> (112) pot_opt -> eps
+      ","                    -> (112) pot_opt -> eps
+      "]"                    -> (112) pot_opt -> eps
+  posfixo:
+      LIT_INTEIRO            -> (113) posfixo -> primario sufixos
+      LIT_REAL               -> (113) posfixo -> primario sufixos
+      LIT_TEXTO              -> (113) posfixo -> primario sufixos
+      LIT_CARACTERE          -> (113) posfixo -> primario sufixos
+      LIT_LOGICO             -> (113) posfixo -> primario sufixos
+      "nulo"                 -> (113) posfixo -> primario sufixos
+      IDENTIFICADOR          -> (113) posfixo -> primario sufixos
+      "("                    -> (113) posfixo -> primario sufixos
+  primario:
+      LIT_INTEIRO            -> (114) primario -> LIT_INTEIRO
+      LIT_REAL               -> (115) primario -> LIT_REAL
+      LIT_TEXTO              -> (116) primario -> LIT_TEXTO
+      LIT_CARACTERE          -> (117) primario -> LIT_CARACTERE
+      LIT_LOGICO             -> (118) primario -> LIT_LOGICO
+      "nulo"                 -> (119) primario -> "nulo"
+      IDENTIFICADOR          -> (120) primario -> IDENTIFICADOR chamada_opt
+      "("                    -> (121) primario -> "(" expressao ")"
+  chamada_opt:
+      "("                    -> (122) chamada_opt -> "(" args_opt ")"
+      "["                    -> (123) chamada_opt -> eps
+      "."                    -> (123) chamada_opt -> eps
+      "**"                   -> (123) chamada_opt -> eps
+      "*"                    -> (123) chamada_opt -> eps
+      "/"                    -> (123) chamada_opt -> eps
+      "%"                    -> (123) chamada_opt -> eps
+      "+"                    -> (123) chamada_opt -> eps
+      "-"                    -> (123) chamada_opt -> eps
+      "<<"                   -> (123) chamada_opt -> eps
+      ">>"                   -> (123) chamada_opt -> eps
+      "<"                    -> (123) chamada_opt -> eps
+      "<="                   -> (123) chamada_opt -> eps
+      ">"                    -> (123) chamada_opt -> eps
+      ">="                   -> (123) chamada_opt -> eps
+      "=="                   -> (123) chamada_opt -> eps
+      "!="                   -> (123) chamada_opt -> eps
+      "&&"                   -> (123) chamada_opt -> eps
+      "||"                   -> (123) chamada_opt -> eps
+      ";"                    -> (123) chamada_opt -> eps
+      ")"                    -> (123) chamada_opt -> eps
+      ".."                   -> (123) chamada_opt -> eps
+      "passo"                -> (123) chamada_opt -> eps
+      "{"                    -> (123) chamada_opt -> eps
+      ","                    -> (123) chamada_opt -> eps
+      "]"                    -> (123) chamada_opt -> eps
+
+Resultado: nenhuma casela com dois valores -> a gramatica E LL(1).
+
+==== GRAMATICA SLR(1) (mesma linguagem, recursao a esquerda) ====
+  (  0)  programa -> "programa" IDENTIFICADOR ";" decls funcoes
+  (  1)  decls -> decls declaracao
+  (  2)  decls -> eps
+  (  3)  funcoes -> funcoes funcao
+  (  4)  funcoes -> eps
+  (  5)  declaracao -> "var" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  6)  declaracao -> "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  7)  decl_tipo -> ":" tipo
+  (  8)  decl_tipo -> eps
+  (  9)  decl_valor -> "=" expressao
+  ( 10)  decl_valor -> eps
+  ( 11)  tipo -> "inteiro"
+  ( 12)  tipo -> "real"
+  ( 13)  tipo -> "texto"
+  ( 14)  tipo -> "caractere"
+  ( 15)  tipo -> "logico"
+  ( 16)  funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+  ( 17)  params_opt -> parametros
+  ( 18)  params_opt -> eps
+  ( 19)  parametros -> parametros "," parametro
+  ( 20)  parametros -> parametro
+  ( 21)  parametro -> IDENTIFICADOR ":" tipo
+  ( 22)  bloco -> "{" comandos "}"
+  ( 23)  comandos -> comandos comando
+  ( 24)  comandos -> eps
+  ( 25)  comando -> declaracao
+  ( 26)  comando -> condicional
+  ( 27)  comando -> enquanto
+  ( 28)  comando -> para
+  ( 29)  comando -> leitura ";"
+  ( 30)  comando -> escrita ";"
+  ( 31)  comando -> retorno ";"
+  ( 32)  comando -> IDENTIFICADOR "(" args_opt ")" ";"
+  ( 33)  comando -> IDENTIFICADOR sufixos op_atribuicao expressao ";"
+  ( 34)  op_atribuicao -> "="
+  ( 35)  op_atribuicao -> "+="
+  ( 36)  op_atribuicao -> "-="
+  ( 37)  op_atribuicao -> "*="
+  ( 38)  op_atribuicao -> "/="
+  ( 39)  op_atribuicao -> "%="
+  ( 40)  op_atribuicao -> "<<="
+  ( 41)  op_atribuicao -> ">>="
+  ( 42)  condicional -> "se" "(" expressao ")" bloco
+  ( 43)  condicional -> "se" "(" expressao ")" bloco "senao" condicional
+  ( 44)  condicional -> "se" "(" expressao ")" bloco "senao" bloco
+  ( 45)  enquanto -> "enquanto" "(" expressao ")" bloco
+  ( 46)  para -> "para" IDENTIFICADOR "=" expressao ".." expressao bloco
+  ( 47)  para -> "para" IDENTIFICADOR "=" expressao ".." expressao "passo" expressao bloco
+  ( 48)  leitura -> "leia" "(" alvos ")"
+  ( 49)  alvos -> alvos "," alvo
+  ( 50)  alvos -> alvo
+  ( 51)  alvo -> IDENTIFICADOR sufixos
+  ( 52)  escrita -> "escreva" "(" args_opt ")"
+  ( 53)  retorno -> "retorne"
+  ( 54)  retorno -> "retorne" expressao
+  ( 55)  args_opt -> argumentos
+  ( 56)  args_opt -> eps
+  ( 57)  argumentos -> argumentos "," expressao
+  ( 58)  argumentos -> expressao
+  ( 59)  sufixos -> sufixos sufixo
+  ( 60)  sufixos -> eps
+  ( 61)  sufixo -> "[" expressao "]"
+  ( 62)  sufixo -> "." IDENTIFICADOR
+  ( 63)  expressao -> expressao "||" e_logico
+  ( 64)  expressao -> e_logico
+  ( 65)  e_logico -> e_logico "&&" igualdade
+  ( 66)  e_logico -> igualdade
+  ( 67)  igualdade -> igualdade "==" relacional
+  ( 68)  igualdade -> igualdade "!=" relacional
+  ( 69)  igualdade -> relacional
+  ( 70)  relacional -> relacional "<" deslocamento
+  ( 71)  relacional -> relacional "<=" deslocamento
+  ( 72)  relacional -> relacional ">" deslocamento
+  ( 73)  relacional -> relacional ">=" deslocamento
+  ( 74)  relacional -> deslocamento
+  ( 75)  deslocamento -> deslocamento "<<" soma
+  ( 76)  deslocamento -> deslocamento ">>" soma
+  ( 77)  deslocamento -> soma
+  ( 78)  soma -> soma "+" produto
+  ( 79)  soma -> soma "-" produto
+  ( 80)  soma -> produto
+  ( 81)  produto -> produto "*" unario
+  ( 82)  produto -> produto "/" unario
+  ( 83)  produto -> produto "%" unario
+  ( 84)  produto -> unario
+  ( 85)  unario -> "!" unario
+  ( 86)  unario -> "+" unario
+  ( 87)  unario -> "-" unario
+  ( 88)  unario -> potencia
+  ( 89)  potencia -> posfixo "**" unario
+  ( 90)  potencia -> posfixo
+  ( 91)  posfixo -> posfixo sufixo
+  ( 92)  posfixo -> primario
+  ( 93)  primario -> LIT_INTEIRO
+  ( 94)  primario -> LIT_REAL
+  ( 95)  primario -> LIT_TEXTO
+  ( 96)  primario -> LIT_CARACTERE
+  ( 97)  primario -> LIT_LOGICO
+  ( 98)  primario -> "nulo"
+  ( 99)  primario -> IDENTIFICADOR
+  (100)  primario -> IDENTIFICADOR "(" args_opt ")"
+  (101)  primario -> "(" expressao ")"
+
+==== CONJUNTOS FIRST e FOLLOW (SLR) ====
+FIRST:
+  FIRST(programa) = { "programa" }
+  FIRST(decls) [anulável] = { "var", "constante" }
+  FIRST(funcoes) [anulável] = { "funcao" }
+  FIRST(declaracao) = { "var", "constante" }
+  FIRST(decl_tipo) [anulável] = { ":" }
+  FIRST(decl_valor) [anulável] = { "=" }
+  FIRST(tipo) = { "inteiro", "real", "texto", "caractere", "logico" }
+  FIRST(funcao) = { "funcao" }
+  FIRST(params_opt) [anulável] = { IDENTIFICADOR }
+  FIRST(parametros) = { IDENTIFICADOR }
+  FIRST(parametro) = { IDENTIFICADOR }
+  FIRST(bloco) = { "{" }
+  FIRST(comandos) [anulável] = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FIRST(comando) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FIRST(op_atribuicao) = { "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=" }
+  FIRST(condicional) = { "se" }
+  FIRST(enquanto) = { "enquanto" }
+  FIRST(para) = { "para" }
+  FIRST(leitura) = { "leia" }
+  FIRST(alvos) = { IDENTIFICADOR }
+  FIRST(alvo) = { IDENTIFICADOR }
+  FIRST(escrita) = { "escreva" }
+  FIRST(retorno) = { "retorne" }
+  FIRST(args_opt) [anulável] = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(argumentos) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(sufixos) [anulável] = { "[", "." }
+  FIRST(sufixo) = { "[", "." }
+  FIRST(expressao) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(e_logico) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(igualdade) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(relacional) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(deslocamento) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(soma) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(produto) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(unario) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(potencia) = { LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(posfixo) = { LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FIRST(primario) = { LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+
+FOLLOW:
+  FOLLOW(programa) = { $ }
+  FOLLOW(decls) = { "funcao", $, "var", "constante" }
+  FOLLOW(funcoes) = { $, "funcao" }
+  FOLLOW(declaracao) = { "funcao", $, "var", "constante", "}", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FOLLOW(decl_tipo) = { "=", ";" }
+  FOLLOW(decl_valor) = { ";" }
+  FOLLOW(tipo) = { "=", ";", "{", ")", "," }
+  FOLLOW(funcao) = { $, "funcao" }
+  FOLLOW(params_opt) = { ")" }
+  FOLLOW(parametros) = { ")", "," }
+  FOLLOW(parametro) = { ")", "," }
+  FOLLOW(bloco) = { $, "funcao", "}", "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "senao" }
+  FOLLOW(comandos) = { "}", "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FOLLOW(comando) = { "}", "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FOLLOW(op_atribuicao) = { "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
+  FOLLOW(condicional) = { "}", "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FOLLOW(enquanto) = { "}", "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FOLLOW(para) = { "}", "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
+  FOLLOW(leitura) = { ";" }
+  FOLLOW(alvos) = { ")", "," }
+  FOLLOW(alvo) = { ")", "," }
+  FOLLOW(escrita) = { ";" }
+  FOLLOW(retorno) = { ";" }
+  FOLLOW(args_opt) = { ")" }
+  FOLLOW(argumentos) = { ")", "," }
+  FOLLOW(sufixos) = { "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=", ")", ",", "[", "." }
+  FOLLOW(sufixo) = { "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=", ")", ",", "[", ".", "**", ";", "..", "{", "passo", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "+", "-", "*", "/", "%" }
+  FOLLOW(expressao) = { ";", ")", "..", "{", "passo", ",", "]", "||" }
+  FOLLOW(e_logico) = { ";", ")", "..", "{", "passo", ",", "]", "||", "&&" }
+  FOLLOW(igualdade) = { ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=" }
+  FOLLOW(relacional) = { ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=" }
+  FOLLOW(deslocamento) = { ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=", "<<", ">>" }
+  FOLLOW(soma) = { ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "+", "-" }
+  FOLLOW(produto) = { ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "+", "-", "*", "/", "%" }
+  FOLLOW(unario) = { ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "+", "-", "*", "/", "%" }
+  FOLLOW(potencia) = { ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "+", "-", "*", "/", "%" }
+  FOLLOW(posfixo) = { "**", ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "+", "-", "*", "/", "%", "[", "." }
+  FOLLOW(primario) = { "**", ";", ")", "..", "{", "passo", ",", "]", "||", "&&", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "+", "-", "*", "/", "%", "[", "." }
+
+==== COLECAO DE ITENS LR(0) ====
+Colecao de itens LR(0): 184 estados
+
+I0:
+    programa' -> . programa
+    programa -> . "programa" IDENTIFICADOR ";" decls funcoes
+    goto(I0, programa) = I1
+    goto(I0, "programa") = I2
+
+I1:
+    programa' -> programa .
+
+I2:
+    programa -> "programa" . IDENTIFICADOR ";" decls funcoes
+    goto(I2, IDENTIFICADOR) = I3
+
+I3:
+    programa -> "programa" IDENTIFICADOR . ";" decls funcoes
+    goto(I3, ";") = I4
+
+I4:
+    programa -> "programa" IDENTIFICADOR ";" . decls funcoes
+    decls -> . decls declaracao
+    decls -> .
+    goto(I4, decls) = I5
+
+I5:
+    programa -> "programa" IDENTIFICADOR ";" decls . funcoes
+    decls -> decls . declaracao
+    declaracao -> . "var" IDENTIFICADOR decl_tipo decl_valor ";"
+    declaracao -> . "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+    funcoes -> . funcoes funcao
+    funcoes -> .
+    goto(I5, funcoes) = I6
+    goto(I5, declaracao) = I7
+    goto(I5, "var") = I8
+    goto(I5, "constante") = I9
+
+I6:
+    programa -> "programa" IDENTIFICADOR ";" decls funcoes .
+    funcoes -> funcoes . funcao
+    funcao -> . "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+    goto(I6, funcao) = I10
+    goto(I6, "funcao") = I11
+
+I7:
+    decls -> decls declaracao .
+
+I8:
+    declaracao -> "var" . IDENTIFICADOR decl_tipo decl_valor ";"
+    goto(I8, IDENTIFICADOR) = I12
+
+I9:
+    declaracao -> "constante" . IDENTIFICADOR decl_tipo decl_valor ";"
+    goto(I9, IDENTIFICADOR) = I13
+
+I10:
+    funcoes -> funcoes funcao .
+
+I11:
+    funcao -> "funcao" . IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+    goto(I11, IDENTIFICADOR) = I14
+
+I12:
+    declaracao -> "var" IDENTIFICADOR . decl_tipo decl_valor ";"
+    decl_tipo -> . ":" tipo
+    decl_tipo -> .
+    goto(I12, decl_tipo) = I15
+    goto(I12, ":") = I16
+
+I13:
+    declaracao -> "constante" IDENTIFICADOR . decl_tipo decl_valor ";"
+    decl_tipo -> . ":" tipo
+    decl_tipo -> .
+    goto(I13, decl_tipo) = I17
+    goto(I13, ":") = I16
+
+I14:
+    funcao -> "funcao" IDENTIFICADOR . "(" params_opt ")" "->" tipo bloco
+    goto(I14, "(") = I18
+
+I15:
+    declaracao -> "var" IDENTIFICADOR decl_tipo . decl_valor ";"
+    decl_valor -> . "=" expressao
+    decl_valor -> .
+    goto(I15, decl_valor) = I19
+    goto(I15, "=") = I20
+
+I16:
+    decl_tipo -> ":" . tipo
+    tipo -> . "inteiro"
+    tipo -> . "real"
+    tipo -> . "texto"
+    tipo -> . "caractere"
+    tipo -> . "logico"
+    goto(I16, tipo) = I21
+    goto(I16, "inteiro") = I22
+    goto(I16, "real") = I23
+    goto(I16, "texto") = I24
+    goto(I16, "caractere") = I25
+    goto(I16, "logico") = I26
+
+I17:
+    declaracao -> "constante" IDENTIFICADOR decl_tipo . decl_valor ";"
+    decl_valor -> . "=" expressao
+    decl_valor -> .
+    goto(I17, decl_valor) = I27
+    goto(I17, "=") = I20
+
+I18:
+    funcao -> "funcao" IDENTIFICADOR "(" . params_opt ")" "->" tipo bloco
+    params_opt -> . parametros
+    params_opt -> .
+    parametros -> . parametros "," parametro
+    parametros -> . parametro
+    parametro -> . IDENTIFICADOR ":" tipo
+    goto(I18, params_opt) = I28
+    goto(I18, parametros) = I29
+    goto(I18, parametro) = I30
+    goto(I18, IDENTIFICADOR) = I31
+
+I19:
+    declaracao -> "var" IDENTIFICADOR decl_tipo decl_valor . ";"
+    goto(I19, ";") = I32
+
+I20:
+    decl_valor -> "=" . expressao
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I20, expressao) = I33
+    goto(I20, e_logico) = I34
+    goto(I20, igualdade) = I35
+    goto(I20, relacional) = I36
+    goto(I20, deslocamento) = I37
+    goto(I20, soma) = I38
+    goto(I20, produto) = I39
+    goto(I20, unario) = I40
+    goto(I20, "!") = I41
+    goto(I20, "+") = I42
+    goto(I20, "-") = I43
+    goto(I20, potencia) = I44
+    goto(I20, posfixo) = I45
+    goto(I20, primario) = I46
+    goto(I20, LIT_INTEIRO) = I47
+    goto(I20, LIT_REAL) = I48
+    goto(I20, LIT_TEXTO) = I49
+    goto(I20, LIT_CARACTERE) = I50
+    goto(I20, LIT_LOGICO) = I51
+    goto(I20, "nulo") = I52
+    goto(I20, IDENTIFICADOR) = I53
+    goto(I20, "(") = I54
+
+I21:
+    decl_tipo -> ":" tipo .
+
+I22:
+    tipo -> "inteiro" .
+
+I23:
+    tipo -> "real" .
+
+I24:
+    tipo -> "texto" .
+
+I25:
+    tipo -> "caractere" .
+
+I26:
+    tipo -> "logico" .
+
+I27:
+    declaracao -> "constante" IDENTIFICADOR decl_tipo decl_valor . ";"
+    goto(I27, ";") = I55
+
+I28:
+    funcao -> "funcao" IDENTIFICADOR "(" params_opt . ")" "->" tipo bloco
+    goto(I28, ")") = I56
+
+I29:
+    params_opt -> parametros .
+    parametros -> parametros . "," parametro
+    goto(I29, ",") = I57
+
+I30:
+    parametros -> parametro .
+
+I31:
+    parametro -> IDENTIFICADOR . ":" tipo
+    goto(I31, ":") = I58
+
+I32:
+    declaracao -> "var" IDENTIFICADOR decl_tipo decl_valor ";" .
+
+I33:
+    decl_valor -> "=" expressao .
+    expressao -> expressao . "||" e_logico
+    goto(I33, "||") = I59
+
+I34:
+    expressao -> e_logico .
+    e_logico -> e_logico . "&&" igualdade
+    goto(I34, "&&") = I60
+
+I35:
+    e_logico -> igualdade .
+    igualdade -> igualdade . "==" relacional
+    igualdade -> igualdade . "!=" relacional
+    goto(I35, "==") = I61
+    goto(I35, "!=") = I62
+
+I36:
+    igualdade -> relacional .
+    relacional -> relacional . "<" deslocamento
+    relacional -> relacional . "<=" deslocamento
+    relacional -> relacional . ">" deslocamento
+    relacional -> relacional . ">=" deslocamento
+    goto(I36, "<") = I63
+    goto(I36, "<=") = I64
+    goto(I36, ">") = I65
+    goto(I36, ">=") = I66
+
+I37:
+    relacional -> deslocamento .
+    deslocamento -> deslocamento . "<<" soma
+    deslocamento -> deslocamento . ">>" soma
+    goto(I37, "<<") = I67
+    goto(I37, ">>") = I68
+
+I38:
+    deslocamento -> soma .
+    soma -> soma . "+" produto
+    soma -> soma . "-" produto
+    goto(I38, "+") = I69
+    goto(I38, "-") = I70
+
+I39:
+    soma -> produto .
+    produto -> produto . "*" unario
+    produto -> produto . "/" unario
+    produto -> produto . "%" unario
+    goto(I39, "*") = I71
+    goto(I39, "/") = I72
+    goto(I39, "%") = I73
+
+I40:
+    produto -> unario .
+
+I41:
+    unario -> "!" . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I41, unario) = I74
+    goto(I41, "!") = I41
+    goto(I41, "+") = I42
+    goto(I41, "-") = I43
+    goto(I41, potencia) = I44
+    goto(I41, posfixo) = I45
+    goto(I41, primario) = I46
+    goto(I41, LIT_INTEIRO) = I47
+    goto(I41, LIT_REAL) = I48
+    goto(I41, LIT_TEXTO) = I49
+    goto(I41, LIT_CARACTERE) = I50
+    goto(I41, LIT_LOGICO) = I51
+    goto(I41, "nulo") = I52
+    goto(I41, IDENTIFICADOR) = I53
+    goto(I41, "(") = I54
+
+I42:
+    unario -> "+" . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I42, unario) = I75
+    goto(I42, "!") = I41
+    goto(I42, "+") = I42
+    goto(I42, "-") = I43
+    goto(I42, potencia) = I44
+    goto(I42, posfixo) = I45
+    goto(I42, primario) = I46
+    goto(I42, LIT_INTEIRO) = I47
+    goto(I42, LIT_REAL) = I48
+    goto(I42, LIT_TEXTO) = I49
+    goto(I42, LIT_CARACTERE) = I50
+    goto(I42, LIT_LOGICO) = I51
+    goto(I42, "nulo") = I52
+    goto(I42, IDENTIFICADOR) = I53
+    goto(I42, "(") = I54
+
+I43:
+    unario -> "-" . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I43, unario) = I76
+    goto(I43, "!") = I41
+    goto(I43, "+") = I42
+    goto(I43, "-") = I43
+    goto(I43, potencia) = I44
+    goto(I43, posfixo) = I45
+    goto(I43, primario) = I46
+    goto(I43, LIT_INTEIRO) = I47
+    goto(I43, LIT_REAL) = I48
+    goto(I43, LIT_TEXTO) = I49
+    goto(I43, LIT_CARACTERE) = I50
+    goto(I43, LIT_LOGICO) = I51
+    goto(I43, "nulo") = I52
+    goto(I43, IDENTIFICADOR) = I53
+    goto(I43, "(") = I54
+
+I44:
+    unario -> potencia .
+
+I45:
+    potencia -> posfixo . "**" unario
+    potencia -> posfixo .
+    posfixo -> posfixo . sufixo
+    sufixo -> . "[" expressao "]"
+    sufixo -> . "." IDENTIFICADOR
+    goto(I45, "**") = I77
+    goto(I45, sufixo) = I78
+    goto(I45, "[") = I79
+    goto(I45, ".") = I80
+
+I46:
+    posfixo -> primario .
+
+I47:
+    primario -> LIT_INTEIRO .
+
+I48:
+    primario -> LIT_REAL .
+
+I49:
+    primario -> LIT_TEXTO .
+
+I50:
+    primario -> LIT_CARACTERE .
+
+I51:
+    primario -> LIT_LOGICO .
+
+I52:
+    primario -> "nulo" .
+
+I53:
+    primario -> IDENTIFICADOR .
+    primario -> IDENTIFICADOR . "(" args_opt ")"
+    goto(I53, "(") = I81
+
+I54:
+    primario -> "(" . expressao ")"
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I54, expressao) = I82
+    goto(I54, e_logico) = I34
+    goto(I54, igualdade) = I35
+    goto(I54, relacional) = I36
+    goto(I54, deslocamento) = I37
+    goto(I54, soma) = I38
+    goto(I54, produto) = I39
+    goto(I54, unario) = I40
+    goto(I54, "!") = I41
+    goto(I54, "+") = I42
+    goto(I54, "-") = I43
+    goto(I54, potencia) = I44
+    goto(I54, posfixo) = I45
+    goto(I54, primario) = I46
+    goto(I54, LIT_INTEIRO) = I47
+    goto(I54, LIT_REAL) = I48
+    goto(I54, LIT_TEXTO) = I49
+    goto(I54, LIT_CARACTERE) = I50
+    goto(I54, LIT_LOGICO) = I51
+    goto(I54, "nulo") = I52
+    goto(I54, IDENTIFICADOR) = I53
+    goto(I54, "(") = I54
+
+I55:
+    declaracao -> "constante" IDENTIFICADOR decl_tipo decl_valor ";" .
+
+I56:
+    funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" . "->" tipo bloco
+    goto(I56, "->") = I83
+
+I57:
+    parametros -> parametros "," . parametro
+    parametro -> . IDENTIFICADOR ":" tipo
+    goto(I57, parametro) = I84
+    goto(I57, IDENTIFICADOR) = I31
+
+I58:
+    parametro -> IDENTIFICADOR ":" . tipo
+    tipo -> . "inteiro"
+    tipo -> . "real"
+    tipo -> . "texto"
+    tipo -> . "caractere"
+    tipo -> . "logico"
+    goto(I58, tipo) = I85
+    goto(I58, "inteiro") = I22
+    goto(I58, "real") = I23
+    goto(I58, "texto") = I24
+    goto(I58, "caractere") = I25
+    goto(I58, "logico") = I26
+
+I59:
+    expressao -> expressao "||" . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I59, e_logico) = I86
+    goto(I59, igualdade) = I35
+    goto(I59, relacional) = I36
+    goto(I59, deslocamento) = I37
+    goto(I59, soma) = I38
+    goto(I59, produto) = I39
+    goto(I59, unario) = I40
+    goto(I59, "!") = I41
+    goto(I59, "+") = I42
+    goto(I59, "-") = I43
+    goto(I59, potencia) = I44
+    goto(I59, posfixo) = I45
+    goto(I59, primario) = I46
+    goto(I59, LIT_INTEIRO) = I47
+    goto(I59, LIT_REAL) = I48
+    goto(I59, LIT_TEXTO) = I49
+    goto(I59, LIT_CARACTERE) = I50
+    goto(I59, LIT_LOGICO) = I51
+    goto(I59, "nulo") = I52
+    goto(I59, IDENTIFICADOR) = I53
+    goto(I59, "(") = I54
+
+I60:
+    e_logico -> e_logico "&&" . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I60, igualdade) = I87
+    goto(I60, relacional) = I36
+    goto(I60, deslocamento) = I37
+    goto(I60, soma) = I38
+    goto(I60, produto) = I39
+    goto(I60, unario) = I40
+    goto(I60, "!") = I41
+    goto(I60, "+") = I42
+    goto(I60, "-") = I43
+    goto(I60, potencia) = I44
+    goto(I60, posfixo) = I45
+    goto(I60, primario) = I46
+    goto(I60, LIT_INTEIRO) = I47
+    goto(I60, LIT_REAL) = I48
+    goto(I60, LIT_TEXTO) = I49
+    goto(I60, LIT_CARACTERE) = I50
+    goto(I60, LIT_LOGICO) = I51
+    goto(I60, "nulo") = I52
+    goto(I60, IDENTIFICADOR) = I53
+    goto(I60, "(") = I54
+
+I61:
+    igualdade -> igualdade "==" . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I61, relacional) = I88
+    goto(I61, deslocamento) = I37
+    goto(I61, soma) = I38
+    goto(I61, produto) = I39
+    goto(I61, unario) = I40
+    goto(I61, "!") = I41
+    goto(I61, "+") = I42
+    goto(I61, "-") = I43
+    goto(I61, potencia) = I44
+    goto(I61, posfixo) = I45
+    goto(I61, primario) = I46
+    goto(I61, LIT_INTEIRO) = I47
+    goto(I61, LIT_REAL) = I48
+    goto(I61, LIT_TEXTO) = I49
+    goto(I61, LIT_CARACTERE) = I50
+    goto(I61, LIT_LOGICO) = I51
+    goto(I61, "nulo") = I52
+    goto(I61, IDENTIFICADOR) = I53
+    goto(I61, "(") = I54
+
+I62:
+    igualdade -> igualdade "!=" . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I62, relacional) = I89
+    goto(I62, deslocamento) = I37
+    goto(I62, soma) = I38
+    goto(I62, produto) = I39
+    goto(I62, unario) = I40
+    goto(I62, "!") = I41
+    goto(I62, "+") = I42
+    goto(I62, "-") = I43
+    goto(I62, potencia) = I44
+    goto(I62, posfixo) = I45
+    goto(I62, primario) = I46
+    goto(I62, LIT_INTEIRO) = I47
+    goto(I62, LIT_REAL) = I48
+    goto(I62, LIT_TEXTO) = I49
+    goto(I62, LIT_CARACTERE) = I50
+    goto(I62, LIT_LOGICO) = I51
+    goto(I62, "nulo") = I52
+    goto(I62, IDENTIFICADOR) = I53
+    goto(I62, "(") = I54
+
+I63:
+    relacional -> relacional "<" . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I63, deslocamento) = I90
+    goto(I63, soma) = I38
+    goto(I63, produto) = I39
+    goto(I63, unario) = I40
+    goto(I63, "!") = I41
+    goto(I63, "+") = I42
+    goto(I63, "-") = I43
+    goto(I63, potencia) = I44
+    goto(I63, posfixo) = I45
+    goto(I63, primario) = I46
+    goto(I63, LIT_INTEIRO) = I47
+    goto(I63, LIT_REAL) = I48
+    goto(I63, LIT_TEXTO) = I49
+    goto(I63, LIT_CARACTERE) = I50
+    goto(I63, LIT_LOGICO) = I51
+    goto(I63, "nulo") = I52
+    goto(I63, IDENTIFICADOR) = I53
+    goto(I63, "(") = I54
+
+I64:
+    relacional -> relacional "<=" . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I64, deslocamento) = I91
+    goto(I64, soma) = I38
+    goto(I64, produto) = I39
+    goto(I64, unario) = I40
+    goto(I64, "!") = I41
+    goto(I64, "+") = I42
+    goto(I64, "-") = I43
+    goto(I64, potencia) = I44
+    goto(I64, posfixo) = I45
+    goto(I64, primario) = I46
+    goto(I64, LIT_INTEIRO) = I47
+    goto(I64, LIT_REAL) = I48
+    goto(I64, LIT_TEXTO) = I49
+    goto(I64, LIT_CARACTERE) = I50
+    goto(I64, LIT_LOGICO) = I51
+    goto(I64, "nulo") = I52
+    goto(I64, IDENTIFICADOR) = I53
+    goto(I64, "(") = I54
+
+I65:
+    relacional -> relacional ">" . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I65, deslocamento) = I92
+    goto(I65, soma) = I38
+    goto(I65, produto) = I39
+    goto(I65, unario) = I40
+    goto(I65, "!") = I41
+    goto(I65, "+") = I42
+    goto(I65, "-") = I43
+    goto(I65, potencia) = I44
+    goto(I65, posfixo) = I45
+    goto(I65, primario) = I46
+    goto(I65, LIT_INTEIRO) = I47
+    goto(I65, LIT_REAL) = I48
+    goto(I65, LIT_TEXTO) = I49
+    goto(I65, LIT_CARACTERE) = I50
+    goto(I65, LIT_LOGICO) = I51
+    goto(I65, "nulo") = I52
+    goto(I65, IDENTIFICADOR) = I53
+    goto(I65, "(") = I54
+
+I66:
+    relacional -> relacional ">=" . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I66, deslocamento) = I93
+    goto(I66, soma) = I38
+    goto(I66, produto) = I39
+    goto(I66, unario) = I40
+    goto(I66, "!") = I41
+    goto(I66, "+") = I42
+    goto(I66, "-") = I43
+    goto(I66, potencia) = I44
+    goto(I66, posfixo) = I45
+    goto(I66, primario) = I46
+    goto(I66, LIT_INTEIRO) = I47
+    goto(I66, LIT_REAL) = I48
+    goto(I66, LIT_TEXTO) = I49
+    goto(I66, LIT_CARACTERE) = I50
+    goto(I66, LIT_LOGICO) = I51
+    goto(I66, "nulo") = I52
+    goto(I66, IDENTIFICADOR) = I53
+    goto(I66, "(") = I54
+
+I67:
+    deslocamento -> deslocamento "<<" . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I67, soma) = I94
+    goto(I67, produto) = I39
+    goto(I67, unario) = I40
+    goto(I67, "!") = I41
+    goto(I67, "+") = I42
+    goto(I67, "-") = I43
+    goto(I67, potencia) = I44
+    goto(I67, posfixo) = I45
+    goto(I67, primario) = I46
+    goto(I67, LIT_INTEIRO) = I47
+    goto(I67, LIT_REAL) = I48
+    goto(I67, LIT_TEXTO) = I49
+    goto(I67, LIT_CARACTERE) = I50
+    goto(I67, LIT_LOGICO) = I51
+    goto(I67, "nulo") = I52
+    goto(I67, IDENTIFICADOR) = I53
+    goto(I67, "(") = I54
+
+I68:
+    deslocamento -> deslocamento ">>" . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I68, soma) = I95
+    goto(I68, produto) = I39
+    goto(I68, unario) = I40
+    goto(I68, "!") = I41
+    goto(I68, "+") = I42
+    goto(I68, "-") = I43
+    goto(I68, potencia) = I44
+    goto(I68, posfixo) = I45
+    goto(I68, primario) = I46
+    goto(I68, LIT_INTEIRO) = I47
+    goto(I68, LIT_REAL) = I48
+    goto(I68, LIT_TEXTO) = I49
+    goto(I68, LIT_CARACTERE) = I50
+    goto(I68, LIT_LOGICO) = I51
+    goto(I68, "nulo") = I52
+    goto(I68, IDENTIFICADOR) = I53
+    goto(I68, "(") = I54
+
+I69:
+    soma -> soma "+" . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I69, produto) = I96
+    goto(I69, unario) = I40
+    goto(I69, "!") = I41
+    goto(I69, "+") = I42
+    goto(I69, "-") = I43
+    goto(I69, potencia) = I44
+    goto(I69, posfixo) = I45
+    goto(I69, primario) = I46
+    goto(I69, LIT_INTEIRO) = I47
+    goto(I69, LIT_REAL) = I48
+    goto(I69, LIT_TEXTO) = I49
+    goto(I69, LIT_CARACTERE) = I50
+    goto(I69, LIT_LOGICO) = I51
+    goto(I69, "nulo") = I52
+    goto(I69, IDENTIFICADOR) = I53
+    goto(I69, "(") = I54
+
+I70:
+    soma -> soma "-" . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I70, produto) = I97
+    goto(I70, unario) = I40
+    goto(I70, "!") = I41
+    goto(I70, "+") = I42
+    goto(I70, "-") = I43
+    goto(I70, potencia) = I44
+    goto(I70, posfixo) = I45
+    goto(I70, primario) = I46
+    goto(I70, LIT_INTEIRO) = I47
+    goto(I70, LIT_REAL) = I48
+    goto(I70, LIT_TEXTO) = I49
+    goto(I70, LIT_CARACTERE) = I50
+    goto(I70, LIT_LOGICO) = I51
+    goto(I70, "nulo") = I52
+    goto(I70, IDENTIFICADOR) = I53
+    goto(I70, "(") = I54
+
+I71:
+    produto -> produto "*" . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I71, unario) = I98
+    goto(I71, "!") = I41
+    goto(I71, "+") = I42
+    goto(I71, "-") = I43
+    goto(I71, potencia) = I44
+    goto(I71, posfixo) = I45
+    goto(I71, primario) = I46
+    goto(I71, LIT_INTEIRO) = I47
+    goto(I71, LIT_REAL) = I48
+    goto(I71, LIT_TEXTO) = I49
+    goto(I71, LIT_CARACTERE) = I50
+    goto(I71, LIT_LOGICO) = I51
+    goto(I71, "nulo") = I52
+    goto(I71, IDENTIFICADOR) = I53
+    goto(I71, "(") = I54
+
+I72:
+    produto -> produto "/" . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I72, unario) = I99
+    goto(I72, "!") = I41
+    goto(I72, "+") = I42
+    goto(I72, "-") = I43
+    goto(I72, potencia) = I44
+    goto(I72, posfixo) = I45
+    goto(I72, primario) = I46
+    goto(I72, LIT_INTEIRO) = I47
+    goto(I72, LIT_REAL) = I48
+    goto(I72, LIT_TEXTO) = I49
+    goto(I72, LIT_CARACTERE) = I50
+    goto(I72, LIT_LOGICO) = I51
+    goto(I72, "nulo") = I52
+    goto(I72, IDENTIFICADOR) = I53
+    goto(I72, "(") = I54
+
+I73:
+    produto -> produto "%" . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I73, unario) = I100
+    goto(I73, "!") = I41
+    goto(I73, "+") = I42
+    goto(I73, "-") = I43
+    goto(I73, potencia) = I44
+    goto(I73, posfixo) = I45
+    goto(I73, primario) = I46
+    goto(I73, LIT_INTEIRO) = I47
+    goto(I73, LIT_REAL) = I48
+    goto(I73, LIT_TEXTO) = I49
+    goto(I73, LIT_CARACTERE) = I50
+    goto(I73, LIT_LOGICO) = I51
+    goto(I73, "nulo") = I52
+    goto(I73, IDENTIFICADOR) = I53
+    goto(I73, "(") = I54
+
+I74:
+    unario -> "!" unario .
+
+I75:
+    unario -> "+" unario .
+
+I76:
+    unario -> "-" unario .
+
+I77:
+    potencia -> posfixo "**" . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I77, unario) = I101
+    goto(I77, "!") = I41
+    goto(I77, "+") = I42
+    goto(I77, "-") = I43
+    goto(I77, potencia) = I44
+    goto(I77, posfixo) = I45
+    goto(I77, primario) = I46
+    goto(I77, LIT_INTEIRO) = I47
+    goto(I77, LIT_REAL) = I48
+    goto(I77, LIT_TEXTO) = I49
+    goto(I77, LIT_CARACTERE) = I50
+    goto(I77, LIT_LOGICO) = I51
+    goto(I77, "nulo") = I52
+    goto(I77, IDENTIFICADOR) = I53
+    goto(I77, "(") = I54
+
+I78:
+    posfixo -> posfixo sufixo .
+
+I79:
+    sufixo -> "[" . expressao "]"
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I79, expressao) = I102
+    goto(I79, e_logico) = I34
+    goto(I79, igualdade) = I35
+    goto(I79, relacional) = I36
+    goto(I79, deslocamento) = I37
+    goto(I79, soma) = I38
+    goto(I79, produto) = I39
+    goto(I79, unario) = I40
+    goto(I79, "!") = I41
+    goto(I79, "+") = I42
+    goto(I79, "-") = I43
+    goto(I79, potencia) = I44
+    goto(I79, posfixo) = I45
+    goto(I79, primario) = I46
+    goto(I79, LIT_INTEIRO) = I47
+    goto(I79, LIT_REAL) = I48
+    goto(I79, LIT_TEXTO) = I49
+    goto(I79, LIT_CARACTERE) = I50
+    goto(I79, LIT_LOGICO) = I51
+    goto(I79, "nulo") = I52
+    goto(I79, IDENTIFICADOR) = I53
+    goto(I79, "(") = I54
+
+I80:
+    sufixo -> "." . IDENTIFICADOR
+    goto(I80, IDENTIFICADOR) = I103
+
+I81:
+    primario -> IDENTIFICADOR "(" . args_opt ")"
+    args_opt -> . argumentos
+    args_opt -> .
+    argumentos -> . argumentos "," expressao
+    argumentos -> . expressao
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I81, args_opt) = I104
+    goto(I81, argumentos) = I105
+    goto(I81, expressao) = I106
+    goto(I81, e_logico) = I34
+    goto(I81, igualdade) = I35
+    goto(I81, relacional) = I36
+    goto(I81, deslocamento) = I37
+    goto(I81, soma) = I38
+    goto(I81, produto) = I39
+    goto(I81, unario) = I40
+    goto(I81, "!") = I41
+    goto(I81, "+") = I42
+    goto(I81, "-") = I43
+    goto(I81, potencia) = I44
+    goto(I81, posfixo) = I45
+    goto(I81, primario) = I46
+    goto(I81, LIT_INTEIRO) = I47
+    goto(I81, LIT_REAL) = I48
+    goto(I81, LIT_TEXTO) = I49
+    goto(I81, LIT_CARACTERE) = I50
+    goto(I81, LIT_LOGICO) = I51
+    goto(I81, "nulo") = I52
+    goto(I81, IDENTIFICADOR) = I53
+    goto(I81, "(") = I54
+
+I82:
+    primario -> "(" expressao . ")"
+    expressao -> expressao . "||" e_logico
+    goto(I82, ")") = I107
+    goto(I82, "||") = I59
+
+I83:
+    funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" . tipo bloco
+    tipo -> . "inteiro"
+    tipo -> . "real"
+    tipo -> . "texto"
+    tipo -> . "caractere"
+    tipo -> . "logico"
+    goto(I83, tipo) = I108
+    goto(I83, "inteiro") = I22
+    goto(I83, "real") = I23
+    goto(I83, "texto") = I24
+    goto(I83, "caractere") = I25
+    goto(I83, "logico") = I26
+
+I84:
+    parametros -> parametros "," parametro .
+
+I85:
+    parametro -> IDENTIFICADOR ":" tipo .
+
+I86:
+    expressao -> expressao "||" e_logico .
+    e_logico -> e_logico . "&&" igualdade
+    goto(I86, "&&") = I60
+
+I87:
+    e_logico -> e_logico "&&" igualdade .
+    igualdade -> igualdade . "==" relacional
+    igualdade -> igualdade . "!=" relacional
+    goto(I87, "==") = I61
+    goto(I87, "!=") = I62
+
+I88:
+    igualdade -> igualdade "==" relacional .
+    relacional -> relacional . "<" deslocamento
+    relacional -> relacional . "<=" deslocamento
+    relacional -> relacional . ">" deslocamento
+    relacional -> relacional . ">=" deslocamento
+    goto(I88, "<") = I63
+    goto(I88, "<=") = I64
+    goto(I88, ">") = I65
+    goto(I88, ">=") = I66
+
+I89:
+    igualdade -> igualdade "!=" relacional .
+    relacional -> relacional . "<" deslocamento
+    relacional -> relacional . "<=" deslocamento
+    relacional -> relacional . ">" deslocamento
+    relacional -> relacional . ">=" deslocamento
+    goto(I89, "<") = I63
+    goto(I89, "<=") = I64
+    goto(I89, ">") = I65
+    goto(I89, ">=") = I66
+
+I90:
+    relacional -> relacional "<" deslocamento .
+    deslocamento -> deslocamento . "<<" soma
+    deslocamento -> deslocamento . ">>" soma
+    goto(I90, "<<") = I67
+    goto(I90, ">>") = I68
+
+I91:
+    relacional -> relacional "<=" deslocamento .
+    deslocamento -> deslocamento . "<<" soma
+    deslocamento -> deslocamento . ">>" soma
+    goto(I91, "<<") = I67
+    goto(I91, ">>") = I68
+
+I92:
+    relacional -> relacional ">" deslocamento .
+    deslocamento -> deslocamento . "<<" soma
+    deslocamento -> deslocamento . ">>" soma
+    goto(I92, "<<") = I67
+    goto(I92, ">>") = I68
+
+I93:
+    relacional -> relacional ">=" deslocamento .
+    deslocamento -> deslocamento . "<<" soma
+    deslocamento -> deslocamento . ">>" soma
+    goto(I93, "<<") = I67
+    goto(I93, ">>") = I68
+
+I94:
+    deslocamento -> deslocamento "<<" soma .
+    soma -> soma . "+" produto
+    soma -> soma . "-" produto
+    goto(I94, "+") = I69
+    goto(I94, "-") = I70
+
+I95:
+    deslocamento -> deslocamento ">>" soma .
+    soma -> soma . "+" produto
+    soma -> soma . "-" produto
+    goto(I95, "+") = I69
+    goto(I95, "-") = I70
+
+I96:
+    soma -> soma "+" produto .
+    produto -> produto . "*" unario
+    produto -> produto . "/" unario
+    produto -> produto . "%" unario
+    goto(I96, "*") = I71
+    goto(I96, "/") = I72
+    goto(I96, "%") = I73
+
+I97:
+    soma -> soma "-" produto .
+    produto -> produto . "*" unario
+    produto -> produto . "/" unario
+    produto -> produto . "%" unario
+    goto(I97, "*") = I71
+    goto(I97, "/") = I72
+    goto(I97, "%") = I73
+
+I98:
+    produto -> produto "*" unario .
+
+I99:
+    produto -> produto "/" unario .
+
+I100:
+    produto -> produto "%" unario .
+
+I101:
+    potencia -> posfixo "**" unario .
+
+I102:
+    sufixo -> "[" expressao . "]"
+    expressao -> expressao . "||" e_logico
+    goto(I102, "]") = I109
+    goto(I102, "||") = I59
+
+I103:
+    sufixo -> "." IDENTIFICADOR .
+
+I104:
+    primario -> IDENTIFICADOR "(" args_opt . ")"
+    goto(I104, ")") = I110
+
+I105:
+    args_opt -> argumentos .
+    argumentos -> argumentos . "," expressao
+    goto(I105, ",") = I111
+
+I106:
+    argumentos -> expressao .
+    expressao -> expressao . "||" e_logico
+    goto(I106, "||") = I59
+
+I107:
+    primario -> "(" expressao ")" .
+
+I108:
+    funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo . bloco
+    bloco -> . "{" comandos "}"
+    goto(I108, bloco) = I112
+    goto(I108, "{") = I113
+
+I109:
+    sufixo -> "[" expressao "]" .
+
+I110:
+    primario -> IDENTIFICADOR "(" args_opt ")" .
+
+I111:
+    argumentos -> argumentos "," . expressao
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I111, expressao) = I114
+    goto(I111, e_logico) = I34
+    goto(I111, igualdade) = I35
+    goto(I111, relacional) = I36
+    goto(I111, deslocamento) = I37
+    goto(I111, soma) = I38
+    goto(I111, produto) = I39
+    goto(I111, unario) = I40
+    goto(I111, "!") = I41
+    goto(I111, "+") = I42
+    goto(I111, "-") = I43
+    goto(I111, potencia) = I44
+    goto(I111, posfixo) = I45
+    goto(I111, primario) = I46
+    goto(I111, LIT_INTEIRO) = I47
+    goto(I111, LIT_REAL) = I48
+    goto(I111, LIT_TEXTO) = I49
+    goto(I111, LIT_CARACTERE) = I50
+    goto(I111, LIT_LOGICO) = I51
+    goto(I111, "nulo") = I52
+    goto(I111, IDENTIFICADOR) = I53
+    goto(I111, "(") = I54
+
+I112:
+    funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco .
+
+I113:
+    bloco -> "{" . comandos "}"
+    comandos -> . comandos comando
+    comandos -> .
+    goto(I113, comandos) = I115
+
+I114:
+    argumentos -> argumentos "," expressao .
+    expressao -> expressao . "||" e_logico
+    goto(I114, "||") = I59
+
+I115:
+    bloco -> "{" comandos . "}"
+    comandos -> comandos . comando
+    comando -> . declaracao
+    comando -> . condicional
+    comando -> . enquanto
+    comando -> . para
+    comando -> . leitura ";"
+    comando -> . escrita ";"
+    comando -> . retorno ";"
+    comando -> . IDENTIFICADOR "(" args_opt ")" ";"
+    comando -> . IDENTIFICADOR sufixos op_atribuicao expressao ";"
+    retorno -> . "retorne"
+    retorno -> . "retorne" expressao
+    escrita -> . "escreva" "(" args_opt ")"
+    leitura -> . "leia" "(" alvos ")"
+    para -> . "para" IDENTIFICADOR "=" expressao ".." expressao bloco
+    para -> . "para" IDENTIFICADOR "=" expressao ".." expressao "passo" expressao bloco
+    enquanto -> . "enquanto" "(" expressao ")" bloco
+    condicional -> . "se" "(" expressao ")" bloco
+    condicional -> . "se" "(" expressao ")" bloco "senao" condicional
+    condicional -> . "se" "(" expressao ")" bloco "senao" bloco
+    declaracao -> . "var" IDENTIFICADOR decl_tipo decl_valor ";"
+    declaracao -> . "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+    goto(I115, "}") = I116
+    goto(I115, comando) = I117
+    goto(I115, declaracao) = I118
+    goto(I115, condicional) = I119
+    goto(I115, enquanto) = I120
+    goto(I115, para) = I121
+    goto(I115, leitura) = I122
+    goto(I115, escrita) = I123
+    goto(I115, retorno) = I124
+    goto(I115, IDENTIFICADOR) = I125
+    goto(I115, "retorne") = I126
+    goto(I115, "escreva") = I127
+    goto(I115, "leia") = I128
+    goto(I115, "para") = I129
+    goto(I115, "enquanto") = I130
+    goto(I115, "se") = I131
+    goto(I115, "var") = I8
+    goto(I115, "constante") = I9
+
+I116:
+    bloco -> "{" comandos "}" .
+
+I117:
+    comandos -> comandos comando .
+
+I118:
+    comando -> declaracao .
+
+I119:
+    comando -> condicional .
+
+I120:
+    comando -> enquanto .
+
+I121:
+    comando -> para .
+
+I122:
+    comando -> leitura . ";"
+    goto(I122, ";") = I132
+
+I123:
+    comando -> escrita . ";"
+    goto(I123, ";") = I133
+
+I124:
+    comando -> retorno . ";"
+    goto(I124, ";") = I134
+
+I125:
+    comando -> IDENTIFICADOR . "(" args_opt ")" ";"
+    comando -> IDENTIFICADOR . sufixos op_atribuicao expressao ";"
+    sufixos -> . sufixos sufixo
+    sufixos -> .
+    goto(I125, "(") = I135
+    goto(I125, sufixos) = I136
+
+I126:
+    retorno -> "retorne" .
+    retorno -> "retorne" . expressao
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I126, expressao) = I137
+    goto(I126, e_logico) = I34
+    goto(I126, igualdade) = I35
+    goto(I126, relacional) = I36
+    goto(I126, deslocamento) = I37
+    goto(I126, soma) = I38
+    goto(I126, produto) = I39
+    goto(I126, unario) = I40
+    goto(I126, "!") = I41
+    goto(I126, "+") = I42
+    goto(I126, "-") = I43
+    goto(I126, potencia) = I44
+    goto(I126, posfixo) = I45
+    goto(I126, primario) = I46
+    goto(I126, LIT_INTEIRO) = I47
+    goto(I126, LIT_REAL) = I48
+    goto(I126, LIT_TEXTO) = I49
+    goto(I126, LIT_CARACTERE) = I50
+    goto(I126, LIT_LOGICO) = I51
+    goto(I126, "nulo") = I52
+    goto(I126, IDENTIFICADOR) = I53
+    goto(I126, "(") = I54
+
+I127:
+    escrita -> "escreva" . "(" args_opt ")"
+    goto(I127, "(") = I138
+
+I128:
+    leitura -> "leia" . "(" alvos ")"
+    goto(I128, "(") = I139
+
+I129:
+    para -> "para" . IDENTIFICADOR "=" expressao ".." expressao bloco
+    para -> "para" . IDENTIFICADOR "=" expressao ".." expressao "passo" expressao bloco
+    goto(I129, IDENTIFICADOR) = I140
+
+I130:
+    enquanto -> "enquanto" . "(" expressao ")" bloco
+    goto(I130, "(") = I141
+
+I131:
+    condicional -> "se" . "(" expressao ")" bloco
+    condicional -> "se" . "(" expressao ")" bloco "senao" condicional
+    condicional -> "se" . "(" expressao ")" bloco "senao" bloco
+    goto(I131, "(") = I142
+
+I132:
+    comando -> leitura ";" .
+
+I133:
+    comando -> escrita ";" .
+
+I134:
+    comando -> retorno ";" .
+
+I135:
+    comando -> IDENTIFICADOR "(" . args_opt ")" ";"
+    args_opt -> . argumentos
+    args_opt -> .
+    argumentos -> . argumentos "," expressao
+    argumentos -> . expressao
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I135, args_opt) = I143
+    goto(I135, argumentos) = I105
+    goto(I135, expressao) = I106
+    goto(I135, e_logico) = I34
+    goto(I135, igualdade) = I35
+    goto(I135, relacional) = I36
+    goto(I135, deslocamento) = I37
+    goto(I135, soma) = I38
+    goto(I135, produto) = I39
+    goto(I135, unario) = I40
+    goto(I135, "!") = I41
+    goto(I135, "+") = I42
+    goto(I135, "-") = I43
+    goto(I135, potencia) = I44
+    goto(I135, posfixo) = I45
+    goto(I135, primario) = I46
+    goto(I135, LIT_INTEIRO) = I47
+    goto(I135, LIT_REAL) = I48
+    goto(I135, LIT_TEXTO) = I49
+    goto(I135, LIT_CARACTERE) = I50
+    goto(I135, LIT_LOGICO) = I51
+    goto(I135, "nulo") = I52
+    goto(I135, IDENTIFICADOR) = I53
+    goto(I135, "(") = I54
+
+I136:
+    comando -> IDENTIFICADOR sufixos . op_atribuicao expressao ";"
+    sufixos -> sufixos . sufixo
+    sufixo -> . "[" expressao "]"
+    sufixo -> . "." IDENTIFICADOR
+    op_atribuicao -> . "="
+    op_atribuicao -> . "+="
+    op_atribuicao -> . "-="
+    op_atribuicao -> . "*="
+    op_atribuicao -> . "/="
+    op_atribuicao -> . "%="
+    op_atribuicao -> . "<<="
+    op_atribuicao -> . ">>="
+    goto(I136, op_atribuicao) = I144
+    goto(I136, sufixo) = I145
+    goto(I136, "[") = I79
+    goto(I136, ".") = I80
+    goto(I136, "=") = I146
+    goto(I136, "+=") = I147
+    goto(I136, "-=") = I148
+    goto(I136, "*=") = I149
+    goto(I136, "/=") = I150
+    goto(I136, "%=") = I151
+    goto(I136, "<<=") = I152
+    goto(I136, ">>=") = I153
+
+I137:
+    retorno -> "retorne" expressao .
+    expressao -> expressao . "||" e_logico
+    goto(I137, "||") = I59
+
+I138:
+    escrita -> "escreva" "(" . args_opt ")"
+    args_opt -> . argumentos
+    args_opt -> .
+    argumentos -> . argumentos "," expressao
+    argumentos -> . expressao
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I138, args_opt) = I154
+    goto(I138, argumentos) = I105
+    goto(I138, expressao) = I106
+    goto(I138, e_logico) = I34
+    goto(I138, igualdade) = I35
+    goto(I138, relacional) = I36
+    goto(I138, deslocamento) = I37
+    goto(I138, soma) = I38
+    goto(I138, produto) = I39
+    goto(I138, unario) = I40
+    goto(I138, "!") = I41
+    goto(I138, "+") = I42
+    goto(I138, "-") = I43
+    goto(I138, potencia) = I44
+    goto(I138, posfixo) = I45
+    goto(I138, primario) = I46
+    goto(I138, LIT_INTEIRO) = I47
+    goto(I138, LIT_REAL) = I48
+    goto(I138, LIT_TEXTO) = I49
+    goto(I138, LIT_CARACTERE) = I50
+    goto(I138, LIT_LOGICO) = I51
+    goto(I138, "nulo") = I52
+    goto(I138, IDENTIFICADOR) = I53
+    goto(I138, "(") = I54
+
+I139:
+    leitura -> "leia" "(" . alvos ")"
+    alvos -> . alvos "," alvo
+    alvos -> . alvo
+    alvo -> . IDENTIFICADOR sufixos
+    goto(I139, alvos) = I155
+    goto(I139, alvo) = I156
+    goto(I139, IDENTIFICADOR) = I157
+
+I140:
+    para -> "para" IDENTIFICADOR . "=" expressao ".." expressao bloco
+    para -> "para" IDENTIFICADOR . "=" expressao ".." expressao "passo" expressao bloco
+    goto(I140, "=") = I158
+
+I141:
+    enquanto -> "enquanto" "(" . expressao ")" bloco
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I141, expressao) = I159
+    goto(I141, e_logico) = I34
+    goto(I141, igualdade) = I35
+    goto(I141, relacional) = I36
+    goto(I141, deslocamento) = I37
+    goto(I141, soma) = I38
+    goto(I141, produto) = I39
+    goto(I141, unario) = I40
+    goto(I141, "!") = I41
+    goto(I141, "+") = I42
+    goto(I141, "-") = I43
+    goto(I141, potencia) = I44
+    goto(I141, posfixo) = I45
+    goto(I141, primario) = I46
+    goto(I141, LIT_INTEIRO) = I47
+    goto(I141, LIT_REAL) = I48
+    goto(I141, LIT_TEXTO) = I49
+    goto(I141, LIT_CARACTERE) = I50
+    goto(I141, LIT_LOGICO) = I51
+    goto(I141, "nulo") = I52
+    goto(I141, IDENTIFICADOR) = I53
+    goto(I141, "(") = I54
+
+I142:
+    condicional -> "se" "(" . expressao ")" bloco
+    condicional -> "se" "(" . expressao ")" bloco "senao" condicional
+    condicional -> "se" "(" . expressao ")" bloco "senao" bloco
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I142, expressao) = I160
+    goto(I142, e_logico) = I34
+    goto(I142, igualdade) = I35
+    goto(I142, relacional) = I36
+    goto(I142, deslocamento) = I37
+    goto(I142, soma) = I38
+    goto(I142, produto) = I39
+    goto(I142, unario) = I40
+    goto(I142, "!") = I41
+    goto(I142, "+") = I42
+    goto(I142, "-") = I43
+    goto(I142, potencia) = I44
+    goto(I142, posfixo) = I45
+    goto(I142, primario) = I46
+    goto(I142, LIT_INTEIRO) = I47
+    goto(I142, LIT_REAL) = I48
+    goto(I142, LIT_TEXTO) = I49
+    goto(I142, LIT_CARACTERE) = I50
+    goto(I142, LIT_LOGICO) = I51
+    goto(I142, "nulo") = I52
+    goto(I142, IDENTIFICADOR) = I53
+    goto(I142, "(") = I54
+
+I143:
+    comando -> IDENTIFICADOR "(" args_opt . ")" ";"
+    goto(I143, ")") = I161
+
+I144:
+    comando -> IDENTIFICADOR sufixos op_atribuicao . expressao ";"
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I144, expressao) = I162
+    goto(I144, e_logico) = I34
+    goto(I144, igualdade) = I35
+    goto(I144, relacional) = I36
+    goto(I144, deslocamento) = I37
+    goto(I144, soma) = I38
+    goto(I144, produto) = I39
+    goto(I144, unario) = I40
+    goto(I144, "!") = I41
+    goto(I144, "+") = I42
+    goto(I144, "-") = I43
+    goto(I144, potencia) = I44
+    goto(I144, posfixo) = I45
+    goto(I144, primario) = I46
+    goto(I144, LIT_INTEIRO) = I47
+    goto(I144, LIT_REAL) = I48
+    goto(I144, LIT_TEXTO) = I49
+    goto(I144, LIT_CARACTERE) = I50
+    goto(I144, LIT_LOGICO) = I51
+    goto(I144, "nulo") = I52
+    goto(I144, IDENTIFICADOR) = I53
+    goto(I144, "(") = I54
+
+I145:
+    sufixos -> sufixos sufixo .
+
+I146:
+    op_atribuicao -> "=" .
+
+I147:
+    op_atribuicao -> "+=" .
+
+I148:
+    op_atribuicao -> "-=" .
+
+I149:
+    op_atribuicao -> "*=" .
+
+I150:
+    op_atribuicao -> "/=" .
+
+I151:
+    op_atribuicao -> "%=" .
+
+I152:
+    op_atribuicao -> "<<=" .
+
+I153:
+    op_atribuicao -> ">>=" .
+
+I154:
+    escrita -> "escreva" "(" args_opt . ")"
+    goto(I154, ")") = I163
+
+I155:
+    leitura -> "leia" "(" alvos . ")"
+    alvos -> alvos . "," alvo
+    goto(I155, ")") = I164
+    goto(I155, ",") = I165
+
+I156:
+    alvos -> alvo .
+
+I157:
+    alvo -> IDENTIFICADOR . sufixos
+    sufixos -> . sufixos sufixo
+    sufixos -> .
+    goto(I157, sufixos) = I166
+
+I158:
+    para -> "para" IDENTIFICADOR "=" . expressao ".." expressao bloco
+    para -> "para" IDENTIFICADOR "=" . expressao ".." expressao "passo" expressao bloco
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I158, expressao) = I167
+    goto(I158, e_logico) = I34
+    goto(I158, igualdade) = I35
+    goto(I158, relacional) = I36
+    goto(I158, deslocamento) = I37
+    goto(I158, soma) = I38
+    goto(I158, produto) = I39
+    goto(I158, unario) = I40
+    goto(I158, "!") = I41
+    goto(I158, "+") = I42
+    goto(I158, "-") = I43
+    goto(I158, potencia) = I44
+    goto(I158, posfixo) = I45
+    goto(I158, primario) = I46
+    goto(I158, LIT_INTEIRO) = I47
+    goto(I158, LIT_REAL) = I48
+    goto(I158, LIT_TEXTO) = I49
+    goto(I158, LIT_CARACTERE) = I50
+    goto(I158, LIT_LOGICO) = I51
+    goto(I158, "nulo") = I52
+    goto(I158, IDENTIFICADOR) = I53
+    goto(I158, "(") = I54
+
+I159:
+    enquanto -> "enquanto" "(" expressao . ")" bloco
+    expressao -> expressao . "||" e_logico
+    goto(I159, ")") = I168
+    goto(I159, "||") = I59
+
+I160:
+    condicional -> "se" "(" expressao . ")" bloco
+    condicional -> "se" "(" expressao . ")" bloco "senao" condicional
+    condicional -> "se" "(" expressao . ")" bloco "senao" bloco
+    expressao -> expressao . "||" e_logico
+    goto(I160, ")") = I169
+    goto(I160, "||") = I59
+
+I161:
+    comando -> IDENTIFICADOR "(" args_opt ")" . ";"
+    goto(I161, ";") = I170
+
+I162:
+    comando -> IDENTIFICADOR sufixos op_atribuicao expressao . ";"
+    expressao -> expressao . "||" e_logico
+    goto(I162, ";") = I171
+    goto(I162, "||") = I59
+
+I163:
+    escrita -> "escreva" "(" args_opt ")" .
+
+I164:
+    leitura -> "leia" "(" alvos ")" .
+
+I165:
+    alvos -> alvos "," . alvo
+    alvo -> . IDENTIFICADOR sufixos
+    goto(I165, alvo) = I172
+    goto(I165, IDENTIFICADOR) = I157
+
+I166:
+    alvo -> IDENTIFICADOR sufixos .
+    sufixos -> sufixos . sufixo
+    sufixo -> . "[" expressao "]"
+    sufixo -> . "." IDENTIFICADOR
+    goto(I166, sufixo) = I145
+    goto(I166, "[") = I79
+    goto(I166, ".") = I80
+
+I167:
+    para -> "para" IDENTIFICADOR "=" expressao . ".." expressao bloco
+    para -> "para" IDENTIFICADOR "=" expressao . ".." expressao "passo" expressao bloco
+    expressao -> expressao . "||" e_logico
+    goto(I167, "..") = I173
+    goto(I167, "||") = I59
+
+I168:
+    enquanto -> "enquanto" "(" expressao ")" . bloco
+    bloco -> . "{" comandos "}"
+    goto(I168, bloco) = I174
+    goto(I168, "{") = I113
+
+I169:
+    condicional -> "se" "(" expressao ")" . bloco
+    condicional -> "se" "(" expressao ")" . bloco "senao" condicional
+    condicional -> "se" "(" expressao ")" . bloco "senao" bloco
+    bloco -> . "{" comandos "}"
+    goto(I169, bloco) = I175
+    goto(I169, "{") = I113
+
+I170:
+    comando -> IDENTIFICADOR "(" args_opt ")" ";" .
+
+I171:
+    comando -> IDENTIFICADOR sufixos op_atribuicao expressao ";" .
+
+I172:
+    alvos -> alvos "," alvo .
+
+I173:
+    para -> "para" IDENTIFICADOR "=" expressao ".." . expressao bloco
+    para -> "para" IDENTIFICADOR "=" expressao ".." . expressao "passo" expressao bloco
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I173, expressao) = I176
+    goto(I173, e_logico) = I34
+    goto(I173, igualdade) = I35
+    goto(I173, relacional) = I36
+    goto(I173, deslocamento) = I37
+    goto(I173, soma) = I38
+    goto(I173, produto) = I39
+    goto(I173, unario) = I40
+    goto(I173, "!") = I41
+    goto(I173, "+") = I42
+    goto(I173, "-") = I43
+    goto(I173, potencia) = I44
+    goto(I173, posfixo) = I45
+    goto(I173, primario) = I46
+    goto(I173, LIT_INTEIRO) = I47
+    goto(I173, LIT_REAL) = I48
+    goto(I173, LIT_TEXTO) = I49
+    goto(I173, LIT_CARACTERE) = I50
+    goto(I173, LIT_LOGICO) = I51
+    goto(I173, "nulo") = I52
+    goto(I173, IDENTIFICADOR) = I53
+    goto(I173, "(") = I54
+
+I174:
+    enquanto -> "enquanto" "(" expressao ")" bloco .
+
+I175:
+    condicional -> "se" "(" expressao ")" bloco .
+    condicional -> "se" "(" expressao ")" bloco . "senao" condicional
+    condicional -> "se" "(" expressao ")" bloco . "senao" bloco
+    goto(I175, "senao") = I177
+
+I176:
+    para -> "para" IDENTIFICADOR "=" expressao ".." expressao . bloco
+    para -> "para" IDENTIFICADOR "=" expressao ".." expressao . "passo" expressao bloco
+    expressao -> expressao . "||" e_logico
+    bloco -> . "{" comandos "}"
+    goto(I176, bloco) = I178
+    goto(I176, "passo") = I179
+    goto(I176, "||") = I59
+    goto(I176, "{") = I113
+
+I177:
+    condicional -> "se" "(" expressao ")" bloco "senao" . condicional
+    condicional -> "se" "(" expressao ")" bloco "senao" . bloco
+    bloco -> . "{" comandos "}"
+    condicional -> . "se" "(" expressao ")" bloco
+    condicional -> . "se" "(" expressao ")" bloco "senao" condicional
+    condicional -> . "se" "(" expressao ")" bloco "senao" bloco
+    goto(I177, condicional) = I180
+    goto(I177, bloco) = I181
+    goto(I177, "{") = I113
+    goto(I177, "se") = I131
+
+I178:
+    para -> "para" IDENTIFICADOR "=" expressao ".." expressao bloco .
+
+I179:
+    para -> "para" IDENTIFICADOR "=" expressao ".." expressao "passo" . expressao bloco
+    expressao -> . expressao "||" e_logico
+    expressao -> . e_logico
+    e_logico -> . e_logico "&&" igualdade
+    e_logico -> . igualdade
+    igualdade -> . igualdade "==" relacional
+    igualdade -> . igualdade "!=" relacional
+    igualdade -> . relacional
+    relacional -> . relacional "<" deslocamento
+    relacional -> . relacional "<=" deslocamento
+    relacional -> . relacional ">" deslocamento
+    relacional -> . relacional ">=" deslocamento
+    relacional -> . deslocamento
+    deslocamento -> . deslocamento "<<" soma
+    deslocamento -> . deslocamento ">>" soma
+    deslocamento -> . soma
+    soma -> . soma "+" produto
+    soma -> . soma "-" produto
+    soma -> . produto
+    produto -> . produto "*" unario
+    produto -> . produto "/" unario
+    produto -> . produto "%" unario
+    produto -> . unario
+    unario -> . "!" unario
+    unario -> . "+" unario
+    unario -> . "-" unario
+    unario -> . potencia
+    potencia -> . posfixo "**" unario
+    potencia -> . posfixo
+    posfixo -> . posfixo sufixo
+    posfixo -> . primario
+    primario -> . LIT_INTEIRO
+    primario -> . LIT_REAL
+    primario -> . LIT_TEXTO
+    primario -> . LIT_CARACTERE
+    primario -> . LIT_LOGICO
+    primario -> . "nulo"
+    primario -> . IDENTIFICADOR
+    primario -> . IDENTIFICADOR "(" args_opt ")"
+    primario -> . "(" expressao ")"
+    goto(I179, expressao) = I182
+    goto(I179, e_logico) = I34
+    goto(I179, igualdade) = I35
+    goto(I179, relacional) = I36
+    goto(I179, deslocamento) = I37
+    goto(I179, soma) = I38
+    goto(I179, produto) = I39
+    goto(I179, unario) = I40
+    goto(I179, "!") = I41
+    goto(I179, "+") = I42
+    goto(I179, "-") = I43
+    goto(I179, potencia) = I44
+    goto(I179, posfixo) = I45
+    goto(I179, primario) = I46
+    goto(I179, LIT_INTEIRO) = I47
+    goto(I179, LIT_REAL) = I48
+    goto(I179, LIT_TEXTO) = I49
+    goto(I179, LIT_CARACTERE) = I50
+    goto(I179, LIT_LOGICO) = I51
+    goto(I179, "nulo") = I52
+    goto(I179, IDENTIFICADOR) = I53
+    goto(I179, "(") = I54
+
+I180:
+    condicional -> "se" "(" expressao ")" bloco "senao" condicional .
+
+I181:
+    condicional -> "se" "(" expressao ")" bloco "senao" bloco .
+
+I182:
+    para -> "para" IDENTIFICADOR "=" expressao ".." expressao "passo" expressao . bloco
+    expressao -> expressao . "||" e_logico
+    bloco -> . "{" comandos "}"
+    goto(I182, bloco) = I183
+    goto(I182, "||") = I59
+    goto(I182, "{") = I113
+
+I183:
+    para -> "para" IDENTIFICADOR "=" expressao ".." expressao "passo" expressao bloco .
+
+==== TABELA DE ANALISE SLR(1) ====
+Tabela SLR(1)  (sN = deslocar para N, rN = reduzir pela producao N, acc = aceitar)
+  I0    "programa"=s2 programa->I1
+  I1    $=acc
+  I2    IDENTIFICADOR=s3
+  I3    ";"=s4
+  I4    "funcao"=r3 $=r3 "var"=r3 "constante"=r3 decls->I5
+  I5    "var"=s8 "constante"=s9 $=r5 "funcao"=r5 funcoes->I6 declaracao->I7
+  I6    "funcao"=s11 $=r1 funcao->I10
+  I7    "funcao"=r2 $=r2 "var"=r2 "constante"=r2
+  I8    IDENTIFICADOR=s12
+  I9    IDENTIFICADOR=s13
+  I10   $=r4 "funcao"=r4
+  I11   IDENTIFICADOR=s14
+  I12   ":"=s16 "="=r9 ";"=r9 decl_tipo->I15
+  I13   ":"=s16 "="=r9 ";"=r9 decl_tipo->I17
+  I14   "("=s18
+  I15   "="=s20 ";"=r11 decl_valor->I19
+  I16   "inteiro"=s22 "real"=s23 "texto"=s24 "caractere"=s25 "logico"=s26 tipo->I21
+  I17   "="=s20 ";"=r11 decl_valor->I27
+  I18   IDENTIFICADOR=s31 ")"=r19 params_opt->I28 parametros->I29 parametro->I30
+  I19   ";"=s32
+  I20   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I33 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I21   "="=r8 ";"=r8
+  I22   "="=r12 ";"=r12 "{"=r12 ")"=r12 ","=r12
+  I23   "="=r13 ";"=r13 "{"=r13 ")"=r13 ","=r13
+  I24   "="=r14 ";"=r14 "{"=r14 ")"=r14 ","=r14
+  I25   "="=r15 ";"=r15 "{"=r15 ")"=r15 ","=r15
+  I26   "="=r16 ";"=r16 "{"=r16 ")"=r16 ","=r16
+  I27   ";"=s55
+  I28   ")"=s56
+  I29   ","=s57 ")"=r18
+  I30   ")"=r21 ","=r21
+  I31   ":"=s58
+  I32   "funcao"=r6 $=r6 "var"=r6 "constante"=r6 "}"=r6 IDENTIFICADOR=r6 "se"=r6 "enquanto"=r6 "para"=r6 "leia"=r6 "escreva"=r6 "retorne"=r6
+  I33   "||"=s59 ";"=r10
+  I34   "&&"=s60 ";"=r65 ")"=r65 ".."=r65 "{"=r65 "passo"=r65 ","=r65 "]"=r65 "||"=r65
+  I35   "=="=s61 "!="=s62 ";"=r67 ")"=r67 ".."=r67 "{"=r67 "passo"=r67 ","=r67 "]"=r67 "||"=r67 "&&"=r67
+  I36   "<"=s63 "<="=s64 ">"=s65 ">="=s66 ";"=r70 ")"=r70 ".."=r70 "{"=r70 "passo"=r70 ","=r70 "]"=r70 "||"=r70 "&&"=r70 "=="=r70 "!="=r70
+  I37   "<<"=s67 ">>"=s68 ";"=r75 ")"=r75 ".."=r75 "{"=r75 "passo"=r75 ","=r75 "]"=r75 "||"=r75 "&&"=r75 "=="=r75 "!="=r75 "<"=r75 "<="=r75 ">"=r75 ">="=r75
+  I38   "+"=s69 "-"=s70 ";"=r78 ")"=r78 ".."=r78 "{"=r78 "passo"=r78 ","=r78 "]"=r78 "||"=r78 "&&"=r78 "=="=r78 "!="=r78 "<"=r78 "<="=r78 ">"=r78 ">="=r78 "<<"=r78 ">>"=r78
+  I39   "*"=s71 "/"=s72 "%"=s73 ";"=r81 ")"=r81 ".."=r81 "{"=r81 "passo"=r81 ","=r81 "]"=r81 "||"=r81 "&&"=r81 "=="=r81 "!="=r81 "<"=r81 "<="=r81 ">"=r81 ">="=r81 "<<"=r81 ">>"=r81 "+"=r81 "-"=r81
+  I40   ";"=r85 ")"=r85 ".."=r85 "{"=r85 "passo"=r85 ","=r85 "]"=r85 "||"=r85 "&&"=r85 "=="=r85 "!="=r85 "<"=r85 "<="=r85 ">"=r85 ">="=r85 "<<"=r85 ">>"=r85 "+"=r85 "-"=r85 "*"=r85 "/"=r85 "%"=r85
+  I41   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 unario->I74 potencia->I44 posfixo->I45 primario->I46
+  I42   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 unario->I75 potencia->I44 posfixo->I45 primario->I46
+  I43   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 unario->I76 potencia->I44 posfixo->I45 primario->I46
+  I44   ";"=r89 ")"=r89 ".."=r89 "{"=r89 "passo"=r89 ","=r89 "]"=r89 "||"=r89 "&&"=r89 "=="=r89 "!="=r89 "<"=r89 "<="=r89 ">"=r89 ">="=r89 "<<"=r89 ">>"=r89 "+"=r89 "-"=r89 "*"=r89 "/"=r89 "%"=r89
+  I45   "**"=s77 "["=s79 "."=s80 ";"=r91 ")"=r91 ".."=r91 "{"=r91 "passo"=r91 ","=r91 "]"=r91 "||"=r91 "&&"=r91 "=="=r91 "!="=r91 "<"=r91 "<="=r91 ">"=r91 ">="=r91 "<<"=r91 ">>"=r91 "+"=r91 "-"=r91 "*"=r91 "/"=r91 "%"=r91 sufixo->I78
+  I46   "**"=r93 ";"=r93 ")"=r93 ".."=r93 "{"=r93 "passo"=r93 ","=r93 "]"=r93 "||"=r93 "&&"=r93 "=="=r93 "!="=r93 "<"=r93 "<="=r93 ">"=r93 ">="=r93 "<<"=r93 ">>"=r93 "+"=r93 "-"=r93 "*"=r93 "/"=r93 "%"=r93 "["=r93 "."=r93
+  I47   "**"=r94 ";"=r94 ")"=r94 ".."=r94 "{"=r94 "passo"=r94 ","=r94 "]"=r94 "||"=r94 "&&"=r94 "=="=r94 "!="=r94 "<"=r94 "<="=r94 ">"=r94 ">="=r94 "<<"=r94 ">>"=r94 "+"=r94 "-"=r94 "*"=r94 "/"=r94 "%"=r94 "["=r94 "."=r94
+  I48   "**"=r95 ";"=r95 ")"=r95 ".."=r95 "{"=r95 "passo"=r95 ","=r95 "]"=r95 "||"=r95 "&&"=r95 "=="=r95 "!="=r95 "<"=r95 "<="=r95 ">"=r95 ">="=r95 "<<"=r95 ">>"=r95 "+"=r95 "-"=r95 "*"=r95 "/"=r95 "%"=r95 "["=r95 "."=r95
+  I49   "**"=r96 ";"=r96 ")"=r96 ".."=r96 "{"=r96 "passo"=r96 ","=r96 "]"=r96 "||"=r96 "&&"=r96 "=="=r96 "!="=r96 "<"=r96 "<="=r96 ">"=r96 ">="=r96 "<<"=r96 ">>"=r96 "+"=r96 "-"=r96 "*"=r96 "/"=r96 "%"=r96 "["=r96 "."=r96
+  I50   "**"=r97 ";"=r97 ")"=r97 ".."=r97 "{"=r97 "passo"=r97 ","=r97 "]"=r97 "||"=r97 "&&"=r97 "=="=r97 "!="=r97 "<"=r97 "<="=r97 ">"=r97 ">="=r97 "<<"=r97 ">>"=r97 "+"=r97 "-"=r97 "*"=r97 "/"=r97 "%"=r97 "["=r97 "."=r97
+  I51   "**"=r98 ";"=r98 ")"=r98 ".."=r98 "{"=r98 "passo"=r98 ","=r98 "]"=r98 "||"=r98 "&&"=r98 "=="=r98 "!="=r98 "<"=r98 "<="=r98 ">"=r98 ">="=r98 "<<"=r98 ">>"=r98 "+"=r98 "-"=r98 "*"=r98 "/"=r98 "%"=r98 "["=r98 "."=r98
+  I52   "**"=r99 ";"=r99 ")"=r99 ".."=r99 "{"=r99 "passo"=r99 ","=r99 "]"=r99 "||"=r99 "&&"=r99 "=="=r99 "!="=r99 "<"=r99 "<="=r99 ">"=r99 ">="=r99 "<<"=r99 ">>"=r99 "+"=r99 "-"=r99 "*"=r99 "/"=r99 "%"=r99 "["=r99 "."=r99
+  I53   "("=s81 "**"=r100 ";"=r100 ")"=r100 ".."=r100 "{"=r100 "passo"=r100 ","=r100 "]"=r100 "||"=r100 "&&"=r100 "=="=r100 "!="=r100 "<"=r100 "<="=r100 ">"=r100 ">="=r100 "<<"=r100 ">>"=r100 "+"=r100 "-"=r100 "*"=r100 "/"=r100 "%"=r100 "["=r100 "."=r100
+  I54   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I82 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I55   "funcao"=r7 $=r7 "var"=r7 "constante"=r7 "}"=r7 IDENTIFICADOR=r7 "se"=r7 "enquanto"=r7 "para"=r7 "leia"=r7 "escreva"=r7 "retorne"=r7
+  I56   "->"=s83
+  I57   IDENTIFICADOR=s31 parametro->I84
+  I58   "inteiro"=s22 "real"=s23 "texto"=s24 "caractere"=s25 "logico"=s26 tipo->I85
+  I59   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 e_logico->I86 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I60   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 igualdade->I87 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I61   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 relacional->I88 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I62   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 relacional->I89 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I63   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 deslocamento->I90 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I64   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 deslocamento->I91 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I65   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 deslocamento->I92 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I66   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 deslocamento->I93 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I67   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 soma->I94 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I68   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 soma->I95 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I69   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 produto->I96 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I70   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 produto->I97 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I71   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 unario->I98 potencia->I44 posfixo->I45 primario->I46
+  I72   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 unario->I99 potencia->I44 posfixo->I45 primario->I46
+  I73   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 unario->I100 potencia->I44 posfixo->I45 primario->I46
+  I74   ";"=r86 ")"=r86 ".."=r86 "{"=r86 "passo"=r86 ","=r86 "]"=r86 "||"=r86 "&&"=r86 "=="=r86 "!="=r86 "<"=r86 "<="=r86 ">"=r86 ">="=r86 "<<"=r86 ">>"=r86 "+"=r86 "-"=r86 "*"=r86 "/"=r86 "%"=r86
+  I75   ";"=r87 ")"=r87 ".."=r87 "{"=r87 "passo"=r87 ","=r87 "]"=r87 "||"=r87 "&&"=r87 "=="=r87 "!="=r87 "<"=r87 "<="=r87 ">"=r87 ">="=r87 "<<"=r87 ">>"=r87 "+"=r87 "-"=r87 "*"=r87 "/"=r87 "%"=r87
+  I76   ";"=r88 ")"=r88 ".."=r88 "{"=r88 "passo"=r88 ","=r88 "]"=r88 "||"=r88 "&&"=r88 "=="=r88 "!="=r88 "<"=r88 "<="=r88 ">"=r88 ">="=r88 "<<"=r88 ">>"=r88 "+"=r88 "-"=r88 "*"=r88 "/"=r88 "%"=r88
+  I77   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 unario->I101 potencia->I44 posfixo->I45 primario->I46
+  I78   "**"=r92 ";"=r92 ")"=r92 ".."=r92 "{"=r92 "passo"=r92 ","=r92 "]"=r92 "||"=r92 "&&"=r92 "=="=r92 "!="=r92 "<"=r92 "<="=r92 ">"=r92 ">="=r92 "<<"=r92 ">>"=r92 "+"=r92 "-"=r92 "*"=r92 "/"=r92 "%"=r92 "["=r92 "."=r92
+  I79   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I102 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I80   IDENTIFICADOR=s103
+  I81   "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 ")"=r57 args_opt->I104 argumentos->I105 expressao->I106 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I82   ")"=s107 "||"=s59
+  I83   "inteiro"=s22 "real"=s23 "texto"=s24 "caractere"=s25 "logico"=s26 tipo->I108
+  I84   ")"=r20 ","=r20
+  I85   ")"=r22 ","=r22
+  I86   "&&"=s60 ";"=r64 ")"=r64 ".."=r64 "{"=r64 "passo"=r64 ","=r64 "]"=r64 "||"=r64
+  I87   "=="=s61 "!="=s62 ";"=r66 ")"=r66 ".."=r66 "{"=r66 "passo"=r66 ","=r66 "]"=r66 "||"=r66 "&&"=r66
+  I88   "<"=s63 "<="=s64 ">"=s65 ">="=s66 ";"=r68 ")"=r68 ".."=r68 "{"=r68 "passo"=r68 ","=r68 "]"=r68 "||"=r68 "&&"=r68 "=="=r68 "!="=r68
+  I89   "<"=s63 "<="=s64 ">"=s65 ">="=s66 ";"=r69 ")"=r69 ".."=r69 "{"=r69 "passo"=r69 ","=r69 "]"=r69 "||"=r69 "&&"=r69 "=="=r69 "!="=r69
+  I90   "<<"=s67 ">>"=s68 ";"=r71 ")"=r71 ".."=r71 "{"=r71 "passo"=r71 ","=r71 "]"=r71 "||"=r71 "&&"=r71 "=="=r71 "!="=r71 "<"=r71 "<="=r71 ">"=r71 ">="=r71
+  I91   "<<"=s67 ">>"=s68 ";"=r72 ")"=r72 ".."=r72 "{"=r72 "passo"=r72 ","=r72 "]"=r72 "||"=r72 "&&"=r72 "=="=r72 "!="=r72 "<"=r72 "<="=r72 ">"=r72 ">="=r72
+  I92   "<<"=s67 ">>"=s68 ";"=r73 ")"=r73 ".."=r73 "{"=r73 "passo"=r73 ","=r73 "]"=r73 "||"=r73 "&&"=r73 "=="=r73 "!="=r73 "<"=r73 "<="=r73 ">"=r73 ">="=r73
+  I93   "<<"=s67 ">>"=s68 ";"=r74 ")"=r74 ".."=r74 "{"=r74 "passo"=r74 ","=r74 "]"=r74 "||"=r74 "&&"=r74 "=="=r74 "!="=r74 "<"=r74 "<="=r74 ">"=r74 ">="=r74
+  I94   "+"=s69 "-"=s70 ";"=r76 ")"=r76 ".."=r76 "{"=r76 "passo"=r76 ","=r76 "]"=r76 "||"=r76 "&&"=r76 "=="=r76 "!="=r76 "<"=r76 "<="=r76 ">"=r76 ">="=r76 "<<"=r76 ">>"=r76
+  I95   "+"=s69 "-"=s70 ";"=r77 ")"=r77 ".."=r77 "{"=r77 "passo"=r77 ","=r77 "]"=r77 "||"=r77 "&&"=r77 "=="=r77 "!="=r77 "<"=r77 "<="=r77 ">"=r77 ">="=r77 "<<"=r77 ">>"=r77
+  I96   "*"=s71 "/"=s72 "%"=s73 ";"=r79 ")"=r79 ".."=r79 "{"=r79 "passo"=r79 ","=r79 "]"=r79 "||"=r79 "&&"=r79 "=="=r79 "!="=r79 "<"=r79 "<="=r79 ">"=r79 ">="=r79 "<<"=r79 ">>"=r79 "+"=r79 "-"=r79
+  I97   "*"=s71 "/"=s72 "%"=s73 ";"=r80 ")"=r80 ".."=r80 "{"=r80 "passo"=r80 ","=r80 "]"=r80 "||"=r80 "&&"=r80 "=="=r80 "!="=r80 "<"=r80 "<="=r80 ">"=r80 ">="=r80 "<<"=r80 ">>"=r80 "+"=r80 "-"=r80
+  I98   ";"=r82 ")"=r82 ".."=r82 "{"=r82 "passo"=r82 ","=r82 "]"=r82 "||"=r82 "&&"=r82 "=="=r82 "!="=r82 "<"=r82 "<="=r82 ">"=r82 ">="=r82 "<<"=r82 ">>"=r82 "+"=r82 "-"=r82 "*"=r82 "/"=r82 "%"=r82
+  I99   ";"=r83 ")"=r83 ".."=r83 "{"=r83 "passo"=r83 ","=r83 "]"=r83 "||"=r83 "&&"=r83 "=="=r83 "!="=r83 "<"=r83 "<="=r83 ">"=r83 ">="=r83 "<<"=r83 ">>"=r83 "+"=r83 "-"=r83 "*"=r83 "/"=r83 "%"=r83
+  I100  ";"=r84 ")"=r84 ".."=r84 "{"=r84 "passo"=r84 ","=r84 "]"=r84 "||"=r84 "&&"=r84 "=="=r84 "!="=r84 "<"=r84 "<="=r84 ">"=r84 ">="=r84 "<<"=r84 ">>"=r84 "+"=r84 "-"=r84 "*"=r84 "/"=r84 "%"=r84
+  I101  ";"=r90 ")"=r90 ".."=r90 "{"=r90 "passo"=r90 ","=r90 "]"=r90 "||"=r90 "&&"=r90 "=="=r90 "!="=r90 "<"=r90 "<="=r90 ">"=r90 ">="=r90 "<<"=r90 ">>"=r90 "+"=r90 "-"=r90 "*"=r90 "/"=r90 "%"=r90
+  I102  "]"=s109 "||"=s59
+  I103  "="=r63 "+="=r63 "-="=r63 "*="=r63 "/="=r63 "%="=r63 "<<="=r63 ">>="=r63 ")"=r63 ","=r63 "["=r63 "."=r63 "**"=r63 ";"=r63 ".."=r63 "{"=r63 "passo"=r63 "]"=r63 "||"=r63 "&&"=r63 "=="=r63 "!="=r63 "<"=r63 "<="=r63 ">"=r63 ">="=r63 "<<"=r63 ">>"=r63 "+"=r63 "-"=r63 "*"=r63 "/"=r63 "%"=r63
+  I104  ")"=s110
+  I105  ","=s111 ")"=r56
+  I106  "||"=s59 ")"=r59 ","=r59
+  I107  "**"=r102 ";"=r102 ")"=r102 ".."=r102 "{"=r102 "passo"=r102 ","=r102 "]"=r102 "||"=r102 "&&"=r102 "=="=r102 "!="=r102 "<"=r102 "<="=r102 ">"=r102 ">="=r102 "<<"=r102 ">>"=r102 "+"=r102 "-"=r102 "*"=r102 "/"=r102 "%"=r102 "["=r102 "."=r102
+  I108  "{"=s113 bloco->I112
+  I109  "="=r62 "+="=r62 "-="=r62 "*="=r62 "/="=r62 "%="=r62 "<<="=r62 ">>="=r62 ")"=r62 ","=r62 "["=r62 "."=r62 "**"=r62 ";"=r62 ".."=r62 "{"=r62 "passo"=r62 "]"=r62 "||"=r62 "&&"=r62 "=="=r62 "!="=r62 "<"=r62 "<="=r62 ">"=r62 ">="=r62 "<<"=r62 ">>"=r62 "+"=r62 "-"=r62 "*"=r62 "/"=r62 "%"=r62
+  I110  "**"=r101 ";"=r101 ")"=r101 ".."=r101 "{"=r101 "passo"=r101 ","=r101 "]"=r101 "||"=r101 "&&"=r101 "=="=r101 "!="=r101 "<"=r101 "<="=r101 ">"=r101 ">="=r101 "<<"=r101 ">>"=r101 "+"=r101 "-"=r101 "*"=r101 "/"=r101 "%"=r101 "["=r101 "."=r101
+  I111  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I114 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I112  $=r17 "funcao"=r17
+  I113  "}"=r25 "var"=r25 "constante"=r25 IDENTIFICADOR=r25 "se"=r25 "enquanto"=r25 "para"=r25 "leia"=r25 "escreva"=r25 "retorne"=r25 comandos->I115
+  I114  "||"=s59 ")"=r58 ","=r58
+  I115  "}"=s116 IDENTIFICADOR=s125 "retorne"=s126 "escreva"=s127 "leia"=s128 "para"=s129 "enquanto"=s130 "se"=s131 "var"=s8 "constante"=s9 comando->I117 declaracao->I118 condicional->I119 enquanto->I120 para->I121 leitura->I122 escrita->I123 retorno->I124
+  I116  $=r23 "funcao"=r23 "}"=r23 "var"=r23 "constante"=r23 IDENTIFICADOR=r23 "se"=r23 "enquanto"=r23 "para"=r23 "leia"=r23 "escreva"=r23 "retorne"=r23 "senao"=r23
+  I117  "}"=r24 "var"=r24 "constante"=r24 IDENTIFICADOR=r24 "se"=r24 "enquanto"=r24 "para"=r24 "leia"=r24 "escreva"=r24 "retorne"=r24
+  I118  "}"=r26 "var"=r26 "constante"=r26 IDENTIFICADOR=r26 "se"=r26 "enquanto"=r26 "para"=r26 "leia"=r26 "escreva"=r26 "retorne"=r26
+  I119  "}"=r27 "var"=r27 "constante"=r27 IDENTIFICADOR=r27 "se"=r27 "enquanto"=r27 "para"=r27 "leia"=r27 "escreva"=r27 "retorne"=r27
+  I120  "}"=r28 "var"=r28 "constante"=r28 IDENTIFICADOR=r28 "se"=r28 "enquanto"=r28 "para"=r28 "leia"=r28 "escreva"=r28 "retorne"=r28
+  I121  "}"=r29 "var"=r29 "constante"=r29 IDENTIFICADOR=r29 "se"=r29 "enquanto"=r29 "para"=r29 "leia"=r29 "escreva"=r29 "retorne"=r29
+  I122  ";"=s132
+  I123  ";"=s133
+  I124  ";"=s134
+  I125  "("=s135 "="=r61 "+="=r61 "-="=r61 "*="=r61 "/="=r61 "%="=r61 "<<="=r61 ">>="=r61 ")"=r61 ","=r61 "["=r61 "."=r61 sufixos->I136
+  I126  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 ";"=r54 expressao->I137 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I127  "("=s138
+  I128  "("=s139
+  I129  IDENTIFICADOR=s140
+  I130  "("=s141
+  I131  "("=s142
+  I132  "}"=r30 "var"=r30 "constante"=r30 IDENTIFICADOR=r30 "se"=r30 "enquanto"=r30 "para"=r30 "leia"=r30 "escreva"=r30 "retorne"=r30
+  I133  "}"=r31 "var"=r31 "constante"=r31 IDENTIFICADOR=r31 "se"=r31 "enquanto"=r31 "para"=r31 "leia"=r31 "escreva"=r31 "retorne"=r31
+  I134  "}"=r32 "var"=r32 "constante"=r32 IDENTIFICADOR=r32 "se"=r32 "enquanto"=r32 "para"=r32 "leia"=r32 "escreva"=r32 "retorne"=r32
+  I135  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 ")"=r57 args_opt->I143 argumentos->I105 expressao->I106 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I136  "["=s79 "."=s80 "="=s146 "+="=s147 "-="=s148 "*="=s149 "/="=s150 "%="=s151 "<<="=s152 ">>="=s153 op_atribuicao->I144 sufixo->I145
+  I137  "||"=s59 ";"=r55
+  I138  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 ")"=r57 args_opt->I154 argumentos->I105 expressao->I106 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I139  IDENTIFICADOR=s157 alvos->I155 alvo->I156
+  I140  "="=s158
+  I141  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I159 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I142  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I160 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I143  ")"=s161
+  I144  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I162 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I145  "="=r60 "+="=r60 "-="=r60 "*="=r60 "/="=r60 "%="=r60 "<<="=r60 ">>="=r60 ")"=r60 ","=r60 "["=r60 "."=r60
+  I146  "!"=r35 "+"=r35 "-"=r35 LIT_INTEIRO=r35 LIT_REAL=r35 LIT_TEXTO=r35 LIT_CARACTERE=r35 LIT_LOGICO=r35 "nulo"=r35 IDENTIFICADOR=r35 "("=r35
+  I147  "!"=r36 "+"=r36 "-"=r36 LIT_INTEIRO=r36 LIT_REAL=r36 LIT_TEXTO=r36 LIT_CARACTERE=r36 LIT_LOGICO=r36 "nulo"=r36 IDENTIFICADOR=r36 "("=r36
+  I148  "!"=r37 "+"=r37 "-"=r37 LIT_INTEIRO=r37 LIT_REAL=r37 LIT_TEXTO=r37 LIT_CARACTERE=r37 LIT_LOGICO=r37 "nulo"=r37 IDENTIFICADOR=r37 "("=r37
+  I149  "!"=r38 "+"=r38 "-"=r38 LIT_INTEIRO=r38 LIT_REAL=r38 LIT_TEXTO=r38 LIT_CARACTERE=r38 LIT_LOGICO=r38 "nulo"=r38 IDENTIFICADOR=r38 "("=r38
+  I150  "!"=r39 "+"=r39 "-"=r39 LIT_INTEIRO=r39 LIT_REAL=r39 LIT_TEXTO=r39 LIT_CARACTERE=r39 LIT_LOGICO=r39 "nulo"=r39 IDENTIFICADOR=r39 "("=r39
+  I151  "!"=r40 "+"=r40 "-"=r40 LIT_INTEIRO=r40 LIT_REAL=r40 LIT_TEXTO=r40 LIT_CARACTERE=r40 LIT_LOGICO=r40 "nulo"=r40 IDENTIFICADOR=r40 "("=r40
+  I152  "!"=r41 "+"=r41 "-"=r41 LIT_INTEIRO=r41 LIT_REAL=r41 LIT_TEXTO=r41 LIT_CARACTERE=r41 LIT_LOGICO=r41 "nulo"=r41 IDENTIFICADOR=r41 "("=r41
+  I153  "!"=r42 "+"=r42 "-"=r42 LIT_INTEIRO=r42 LIT_REAL=r42 LIT_TEXTO=r42 LIT_CARACTERE=r42 LIT_LOGICO=r42 "nulo"=r42 IDENTIFICADOR=r42 "("=r42
+  I154  ")"=s163
+  I155  ")"=s164 ","=s165
+  I156  ")"=r51 ","=r51
+  I157  "="=r61 "+="=r61 "-="=r61 "*="=r61 "/="=r61 "%="=r61 "<<="=r61 ">>="=r61 ")"=r61 ","=r61 "["=r61 "."=r61 sufixos->I166
+  I158  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I167 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I159  ")"=s168 "||"=s59
+  I160  ")"=s169 "||"=s59
+  I161  ";"=s170
+  I162  ";"=s171 "||"=s59
+  I163  ";"=r53
+  I164  ";"=r49
+  I165  IDENTIFICADOR=s157 alvo->I172
+  I166  "["=s79 "."=s80 ")"=r52 ","=r52 sufixo->I145
+  I167  ".."=s173 "||"=s59
+  I168  "{"=s113 bloco->I174
+  I169  "{"=s113 bloco->I175
+  I170  "}"=r33 "var"=r33 "constante"=r33 IDENTIFICADOR=r33 "se"=r33 "enquanto"=r33 "para"=r33 "leia"=r33 "escreva"=r33 "retorne"=r33
+  I171  "}"=r34 "var"=r34 "constante"=r34 IDENTIFICADOR=r34 "se"=r34 "enquanto"=r34 "para"=r34 "leia"=r34 "escreva"=r34 "retorne"=r34
+  I172  ")"=r50 ","=r50
+  I173  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I176 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I174  "}"=r46 "var"=r46 "constante"=r46 IDENTIFICADOR=r46 "se"=r46 "enquanto"=r46 "para"=r46 "leia"=r46 "escreva"=r46 "retorne"=r46
+  I175  "senao"=s177 "}"=r43 "var"=r43 "constante"=r43 IDENTIFICADOR=r43 "se"=r43 "enquanto"=r43 "para"=r43 "leia"=r43 "escreva"=r43 "retorne"=r43
+  I176  "passo"=s179 "||"=s59 "{"=s113 bloco->I178
+  I177  "{"=s113 "se"=s131 condicional->I180 bloco->I181
+  I178  "}"=r47 "var"=r47 "constante"=r47 IDENTIFICADOR=r47 "se"=r47 "enquanto"=r47 "para"=r47 "leia"=r47 "escreva"=r47 "retorne"=r47
+  I179  "!"=s41 "+"=s42 "-"=s43 LIT_INTEIRO=s47 LIT_REAL=s48 LIT_TEXTO=s49 LIT_CARACTERE=s50 LIT_LOGICO=s51 "nulo"=s52 IDENTIFICADOR=s53 "("=s54 expressao->I182 e_logico->I34 igualdade->I35 relacional->I36 deslocamento->I37 soma->I38 produto->I39 unario->I40 potencia->I44 posfixo->I45 primario->I46
+  I180  "}"=r44 "var"=r44 "constante"=r44 IDENTIFICADOR=r44 "se"=r44 "enquanto"=r44 "para"=r44 "leia"=r44 "escreva"=r44 "retorne"=r44
+  I181  "}"=r45 "var"=r45 "constante"=r45 IDENTIFICADOR=r45 "se"=r45 "enquanto"=r45 "para"=r45 "leia"=r45 "escreva"=r45 "retorne"=r45
+  I182  "||"=s59 "{"=s113 bloco->I183
+  I183  "}"=r48 "var"=r48 "constante"=r48 IDENTIFICADOR=r48 "se"=r48 "enquanto"=r48 "para"=r48 "leia"=r48 "escreva"=r48 "retorne"=r48
+
+Resultado: nenhuma casela com duas acoes -> a gramatica E SLR(1).
+

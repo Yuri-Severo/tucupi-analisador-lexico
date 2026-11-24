@@ -1,0 +1,47 @@
+// ---------------------------------------------------------------------
+// 06_requisitos_minimos.tcp -- programa que cobre o MINIMO exigido pelo
+// trabalho, para os analisadores LL(1) e SLR(1):
+//   - declaracao de variaveis de tipos numericos e texto (inteiro, real, texto)
+//   - bloco de execucao principal (funcao principal)
+//   - blocos condicionais (se / senao)
+//   - equacoes matematicas (com precedencia)
+//   - regras logicas (&&, ||, !)
+// Tambem usa: constante, enquanto, para, chamada de funcao, leia, escreva.
+// ---------------------------------------------------------------------
+
+programa Requisitos;
+
+constante LIMITE : inteiro = 100;
+var taxa : real = 0.15;
+var rotulo : texto = "resultado";
+
+funcao dobro(n : inteiro) -> inteiro {
+    retorne n * 2;
+}
+
+funcao principal() -> inteiro {
+    var a : inteiro = 7;
+    var b : inteiro;
+    var media : real = (a + 3) * taxa - 2 ** 3 / 4;
+    var ativo : logico = !(a > LIMITE) && (a != 0 || b == 1);
+
+    b = dobro(a) + 1;
+
+    se (ativo && media >= 1.5) {
+        escreva(rotulo, media);
+    } senao se (a % 2 == 1) {
+        escreva("impar");
+    } senao {
+        escreva("par");
+    }
+
+    enquanto (b > 0) {
+        b -= 5;
+    }
+
+    para i = 1 .. 10 passo 2 {
+        a += i << 1;
+    }
+
+    retorne 0;
+}

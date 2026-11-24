@@ -1,0 +1,1784 @@
+==== LL(1) : exemplos/06_requisitos_minimos.tcp ====
+ACEITO pelo LL(1): 894 producoes na derivacao mais a esquerda.
+
+programa
+├── PR_PROGRAMA programa
+├── IDENTIFICADOR Requisitos
+├── DEL_PONTO_VIRGULA ;
+├── decls
+│   ├── declaracao
+│   │   ├── PR_CONSTANTE constante
+│   │   ├── IDENTIFICADOR LIMITE
+│   │   ├── decl_tipo
+│   │   │   ├── DEL_DOIS_PONTOS :
+│   │   │   └── tipo
+│   │   │       └── PR_INTEIRO inteiro
+│   │   ├── decl_valor
+│   │   │   ├── OP_ATRIBUI =
+│   │   │   └── expressao
+│   │   │       └── ou_logico
+│   │   │           ├── e_logico
+│   │   │           │   ├── igualdade
+│   │   │           │   │   ├── relacional
+│   │   │           │   │   │   ├── deslocamento
+│   │   │           │   │   │   │   ├── soma
+│   │   │           │   │   │   │   │   ├── produto
+│   │   │           │   │   │   │   │   │   ├── unario
+│   │   │           │   │   │   │   │   │   │   └── potencia
+│   │   │           │   │   │   │   │   │   │       ├── posfixo
+│   │   │           │   │   │   │   │   │   │       │   ├── primario
+│   │   │           │   │   │   │   │   │   │       │   │   └── LIT_INTEIRO 100
+│   │   │           │   │   │   │   │   │   │       │   └── sufixos
+│   │   │           │   │   │   │   │   │   │       └── pot_opt
+│   │   │           │   │   │   │   │   │   └── resto_prod
+│   │   │           │   │   │   │   │   └── resto_soma
+│   │   │           │   │   │   │   └── resto_desl
+│   │   │           │   │   │   └── resto_rel
+│   │   │           │   │   └── resto_igual
+│   │   │           │   └── resto_e
+│   │   │           └── resto_ou
+│   │   └── DEL_PONTO_VIRGULA ;
+│   └── decls
+│       ├── declaracao
+│       │   ├── PR_VAR var
+│       │   ├── IDENTIFICADOR taxa
+│       │   ├── decl_tipo
+│       │   │   ├── DEL_DOIS_PONTOS :
+│       │   │   └── tipo
+│       │   │       └── PR_REAL real
+│       │   ├── decl_valor
+│       │   │   ├── OP_ATRIBUI =
+│       │   │   └── expressao
+│       │   │       └── ou_logico
+│       │   │           ├── e_logico
+│       │   │           │   ├── igualdade
+│       │   │           │   │   ├── relacional
+│       │   │           │   │   │   ├── deslocamento
+│       │   │           │   │   │   │   ├── soma
+│       │   │           │   │   │   │   │   ├── produto
+│       │   │           │   │   │   │   │   │   ├── unario
+│       │   │           │   │   │   │   │   │   │   └── potencia
+│       │   │           │   │   │   │   │   │   │       ├── posfixo
+│       │   │           │   │   │   │   │   │   │       │   ├── primario
+│       │   │           │   │   │   │   │   │   │       │   │   └── LIT_REAL 0.15
+│       │   │           │   │   │   │   │   │   │       │   └── sufixos
+│       │   │           │   │   │   │   │   │   │       └── pot_opt
+│       │   │           │   │   │   │   │   │   └── resto_prod
+│       │   │           │   │   │   │   │   └── resto_soma
+│       │   │           │   │   │   │   └── resto_desl
+│       │   │           │   │   │   └── resto_rel
+│       │   │           │   │   └── resto_igual
+│       │   │           │   └── resto_e
+│       │   │           └── resto_ou
+│       │   └── DEL_PONTO_VIRGULA ;
+│       └── decls
+│           ├── declaracao
+│           │   ├── PR_VAR var
+│           │   ├── IDENTIFICADOR rotulo
+│           │   ├── decl_tipo
+│           │   │   ├── DEL_DOIS_PONTOS :
+│           │   │   └── tipo
+│           │   │       └── PR_TEXTO texto
+│           │   ├── decl_valor
+│           │   │   ├── OP_ATRIBUI =
+│           │   │   └── expressao
+│           │   │       └── ou_logico
+│           │   │           ├── e_logico
+│           │   │           │   ├── igualdade
+│           │   │           │   │   ├── relacional
+│           │   │           │   │   │   ├── deslocamento
+│           │   │           │   │   │   │   ├── soma
+│           │   │           │   │   │   │   │   ├── produto
+│           │   │           │   │   │   │   │   │   ├── unario
+│           │   │           │   │   │   │   │   │   │   └── potencia
+│           │   │           │   │   │   │   │   │   │       ├── posfixo
+│           │   │           │   │   │   │   │   │   │       │   ├── primario
+│           │   │           │   │   │   │   │   │   │       │   │   └── LIT_TEXTO "resultado"
+│           │   │           │   │   │   │   │   │   │       │   └── sufixos
+│           │   │           │   │   │   │   │   │   │       └── pot_opt
+│           │   │           │   │   │   │   │   │   └── resto_prod
+│           │   │           │   │   │   │   │   └── resto_soma
+│           │   │           │   │   │   │   └── resto_desl
+│           │   │           │   │   │   └── resto_rel
+│           │   │           │   │   └── resto_igual
+│           │   │           │   └── resto_e
+│           │   │           └── resto_ou
+│           │   └── DEL_PONTO_VIRGULA ;
+│           └── decls
+└── funcoes
+    ├── funcao
+    │   ├── PR_FUNCAO funcao
+    │   ├── IDENTIFICADOR dobro
+    │   ├── DEL_ABRE_PAR (
+    │   ├── params_opt
+    │   │   └── parametros
+    │   │       ├── parametro
+    │   │       │   ├── IDENTIFICADOR n
+    │   │       │   ├── DEL_DOIS_PONTOS :
+    │   │       │   └── tipo
+    │   │       │       └── PR_INTEIRO inteiro
+    │   │       └── mais_params
+    │   ├── DEL_FECHA_PAR )
+    │   ├── OP_SETA ->
+    │   ├── tipo
+    │   │   └── PR_INTEIRO inteiro
+    │   └── bloco
+    │       ├── DEL_ABRE_CHA {
+    │       ├── comandos
+    │       │   ├── comando
+    │       │   │   ├── retorno
+    │       │   │   │   ├── PR_RETORNE retorne
+    │       │   │   │   └── expr_opt
+    │       │   │   │       └── expressao
+    │       │   │   │           └── ou_logico
+    │       │   │   │               ├── e_logico
+    │       │   │   │               │   ├── igualdade
+    │       │   │   │               │   │   ├── relacional
+    │       │   │   │               │   │   │   ├── deslocamento
+    │       │   │   │               │   │   │   │   ├── soma
+    │       │   │   │               │   │   │   │   │   ├── produto
+    │       │   │   │               │   │   │   │   │   │   ├── unario
+    │       │   │   │               │   │   │   │   │   │   │   └── potencia
+    │       │   │   │               │   │   │   │   │   │   │       ├── posfixo
+    │       │   │   │               │   │   │   │   │   │   │       │   ├── primario
+    │       │   │   │               │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR n
+    │       │   │   │               │   │   │   │   │   │   │       │   │   └── chamada_opt
+    │       │   │   │               │   │   │   │   │   │   │       │   └── sufixos
+    │       │   │   │               │   │   │   │   │   │   │       └── pot_opt
+    │       │   │   │               │   │   │   │   │   │   └── resto_prod
+    │       │   │   │               │   │   │   │   │   │       ├── op_prod
+    │       │   │   │               │   │   │   │   │   │       │   └── OP_VEZES *
+    │       │   │   │               │   │   │   │   │   │       ├── unario
+    │       │   │   │               │   │   │   │   │   │       │   └── potencia
+    │       │   │   │               │   │   │   │   │   │       │       ├── posfixo
+    │       │   │   │               │   │   │   │   │   │       │       │   ├── primario
+    │       │   │   │               │   │   │   │   │   │       │       │   │   └── LIT_INTEIRO 2
+    │       │   │   │               │   │   │   │   │   │       │       │   └── sufixos
+    │       │   │   │               │   │   │   │   │   │       │       └── pot_opt
+    │       │   │   │               │   │   │   │   │   │       └── resto_prod
+    │       │   │   │               │   │   │   │   │   └── resto_soma
+    │       │   │   │               │   │   │   │   └── resto_desl
+    │       │   │   │               │   │   │   └── resto_rel
+    │       │   │   │               │   │   └── resto_igual
+    │       │   │   │               │   └── resto_e
+    │       │   │   │               └── resto_ou
+    │       │   │   └── DEL_PONTO_VIRGULA ;
+    │       │   └── comandos
+    │       └── DEL_FECHA_CHA }
+    └── funcoes
+        ├── funcao
+        │   ├── PR_FUNCAO funcao
+        │   ├── IDENTIFICADOR principal
+        │   ├── DEL_ABRE_PAR (
+        │   ├── params_opt
+        │   ├── DEL_FECHA_PAR )
+        │   ├── OP_SETA ->
+        │   ├── tipo
+        │   │   └── PR_INTEIRO inteiro
+        │   └── bloco
+        │       ├── DEL_ABRE_CHA {
+        │       ├── comandos
+        │       │   ├── comando
+        │       │   │   └── declaracao
+        │       │   │       ├── PR_VAR var
+        │       │   │       ├── IDENTIFICADOR a
+        │       │   │       ├── decl_tipo
+        │       │   │       │   ├── DEL_DOIS_PONTOS :
+        │       │   │       │   └── tipo
+        │       │   │       │       └── PR_INTEIRO inteiro
+        │       │   │       ├── decl_valor
+        │       │   │       │   ├── OP_ATRIBUI =
+        │       │   │       │   └── expressao
+        │       │   │       │       └── ou_logico
+        │       │   │       │           ├── e_logico
+        │       │   │       │           │   ├── igualdade
+        │       │   │       │           │   │   ├── relacional
+        │       │   │       │           │   │   │   ├── deslocamento
+        │       │   │       │           │   │   │   │   ├── soma
+        │       │   │       │           │   │   │   │   │   ├── produto
+        │       │   │       │           │   │   │   │   │   │   ├── unario
+        │       │   │       │           │   │   │   │   │   │   │   └── potencia
+        │       │   │       │           │   │   │   │   │   │   │       ├── posfixo
+        │       │   │       │           │   │   │   │   │   │   │       │   ├── primario
+        │       │   │       │           │   │   │   │   │   │   │       │   │   └── LIT_INTEIRO 7
+        │       │   │       │           │   │   │   │   │   │   │       │   └── sufixos
+        │       │   │       │           │   │   │   │   │   │   │       └── pot_opt
+        │       │   │       │           │   │   │   │   │   │   └── resto_prod
+        │       │   │       │           │   │   │   │   │   └── resto_soma
+        │       │   │       │           │   │   │   │   └── resto_desl
+        │       │   │       │           │   │   │   └── resto_rel
+        │       │   │       │           │   │   └── resto_igual
+        │       │   │       │           │   └── resto_e
+        │       │   │       │           └── resto_ou
+        │       │   │       └── DEL_PONTO_VIRGULA ;
+        │       │   └── comandos
+        │       │       ├── comando
+        │       │       │   └── declaracao
+        │       │       │       ├── PR_VAR var
+        │       │       │       ├── IDENTIFICADOR b
+        │       │       │       ├── decl_tipo
+        │       │       │       │   ├── DEL_DOIS_PONTOS :
+        │       │       │       │   └── tipo
+        │       │       │       │       └── PR_INTEIRO inteiro
+        │       │       │       ├── decl_valor
+        │       │       │       └── DEL_PONTO_VIRGULA ;
+        │       │       └── comandos
+        │       │           ├── comando
+        │       │           │   └── declaracao
+        │       │           │       ├── PR_VAR var
+        │       │           │       ├── IDENTIFICADOR media
+        │       │           │       ├── decl_tipo
+        │       │           │       │   ├── DEL_DOIS_PONTOS :
+        │       │           │       │   └── tipo
+        │       │           │       │       └── PR_REAL real
+        │       │           │       ├── decl_valor
+        │       │           │       │   ├── OP_ATRIBUI =
+        │       │           │       │   └── expressao
+        │       │           │       │       └── ou_logico
+        │       │           │       │           ├── e_logico
+        │       │           │       │           │   ├── igualdade
+        │       │           │       │           │   │   ├── relacional
+        │       │           │       │           │   │   │   ├── deslocamento
+        │       │           │       │           │   │   │   │   ├── soma
+        │       │           │       │           │   │   │   │   │   ├── produto
+        │       │           │       │           │   │   │   │   │   │   ├── unario
+        │       │           │       │           │   │   │   │   │   │   │   └── potencia
+        │       │           │       │           │   │   │   │   │   │   │       ├── posfixo
+        │       │           │       │           │   │   │   │   │   │   │       │   ├── primario
+        │       │           │       │           │   │   │   │   │   │   │       │   │   ├── DEL_ABRE_PAR (
+        │       │           │       │           │   │   │   │   │   │   │       │   │   ├── expressao
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │   └── ou_logico
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       ├── e_logico
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   ├── igualdade
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   ├── relacional
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   ├── deslocamento
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   ├── soma
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   ├── produto
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   ├── unario
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │   └── potencia
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       ├── posfixo
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       │   ├── primario
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR a
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       └── pot_opt
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   └── resto_prod
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │   └── resto_soma
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       ├── op_soma
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   └── OP_MAIS +
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       ├── produto
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   ├── unario
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   │   └── potencia
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   │       ├── posfixo
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   │       │   ├── primario
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   │       │   │   └── LIT_INTEIRO 3
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   │       │   └── sufixos
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   │       └── pot_opt
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       │   └── resto_prod
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   │       └── resto_soma
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   │   └── resto_desl
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   │   └── resto_rel
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   │   └── resto_igual
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       │   └── resto_e
+        │       │           │       │           │   │   │   │   │   │   │       │   │   │       └── resto_ou
+        │       │           │       │           │   │   │   │   │   │   │       │   │   └── DEL_FECHA_PAR )
+        │       │           │       │           │   │   │   │   │   │   │       │   └── sufixos
+        │       │           │       │           │   │   │   │   │   │   │       └── pot_opt
+        │       │           │       │           │   │   │   │   │   │   └── resto_prod
+        │       │           │       │           │   │   │   │   │   │       ├── op_prod
+        │       │           │       │           │   │   │   │   │   │       │   └── OP_VEZES *
+        │       │           │       │           │   │   │   │   │   │       ├── unario
+        │       │           │       │           │   │   │   │   │   │       │   └── potencia
+        │       │           │       │           │   │   │   │   │   │       │       ├── posfixo
+        │       │           │       │           │   │   │   │   │   │       │       │   ├── primario
+        │       │           │       │           │   │   │   │   │   │       │       │   │   ├── IDENTIFICADOR taxa
+        │       │           │       │           │   │   │   │   │   │       │       │   │   └── chamada_opt
+        │       │           │       │           │   │   │   │   │   │       │       │   └── sufixos
+        │       │           │       │           │   │   │   │   │   │       │       └── pot_opt
+        │       │           │       │           │   │   │   │   │   │       └── resto_prod
+        │       │           │       │           │   │   │   │   │   └── resto_soma
+        │       │           │       │           │   │   │   │   │       ├── op_soma
+        │       │           │       │           │   │   │   │   │       │   └── OP_MENOS -
+        │       │           │       │           │   │   │   │   │       ├── produto
+        │       │           │       │           │   │   │   │   │       │   ├── unario
+        │       │           │       │           │   │   │   │   │       │   │   └── potencia
+        │       │           │       │           │   │   │   │   │       │   │       ├── posfixo
+        │       │           │       │           │   │   │   │   │       │   │       │   ├── primario
+        │       │           │       │           │   │   │   │   │       │   │       │   │   └── LIT_INTEIRO 2
+        │       │           │       │           │   │   │   │   │       │   │       │   └── sufixos
+        │       │           │       │           │   │   │   │   │       │   │       └── pot_opt
+        │       │           │       │           │   │   │   │   │       │   │           ├── OP_POTENCIA **
+        │       │           │       │           │   │   │   │   │       │   │           └── unario
+        │       │           │       │           │   │   │   │   │       │   │               └── potencia
+        │       │           │       │           │   │   │   │   │       │   │                   ├── posfixo
+        │       │           │       │           │   │   │   │   │       │   │                   │   ├── primario
+        │       │           │       │           │   │   │   │   │       │   │                   │   │   └── LIT_INTEIRO 3
+        │       │           │       │           │   │   │   │   │       │   │                   │   └── sufixos
+        │       │           │       │           │   │   │   │   │       │   │                   └── pot_opt
+        │       │           │       │           │   │   │   │   │       │   └── resto_prod
+        │       │           │       │           │   │   │   │   │       │       ├── op_prod
+        │       │           │       │           │   │   │   │   │       │       │   └── OP_DIVIDE /
+        │       │           │       │           │   │   │   │   │       │       ├── unario
+        │       │           │       │           │   │   │   │   │       │       │   └── potencia
+        │       │           │       │           │   │   │   │   │       │       │       ├── posfixo
+        │       │           │       │           │   │   │   │   │       │       │       │   ├── primario
+        │       │           │       │           │   │   │   │   │       │       │       │   │   └── LIT_INTEIRO 4
+        │       │           │       │           │   │   │   │   │       │       │       │   └── sufixos
+        │       │           │       │           │   │   │   │   │       │       │       └── pot_opt
+        │       │           │       │           │   │   │   │   │       │       └── resto_prod
+        │       │           │       │           │   │   │   │   │       └── resto_soma
+        │       │           │       │           │   │   │   │   └── resto_desl
+        │       │           │       │           │   │   │   └── resto_rel
+        │       │           │       │           │   │   └── resto_igual
+        │       │           │       │           │   └── resto_e
+        │       │           │       │           └── resto_ou
+        │       │           │       └── DEL_PONTO_VIRGULA ;
+        │       │           └── comandos
+        │       │               ├── comando
+        │       │               │   └── declaracao
+        │       │               │       ├── PR_VAR var
+        │       │               │       ├── IDENTIFICADOR ativo
+        │       │               │       ├── decl_tipo
+        │       │               │       │   ├── DEL_DOIS_PONTOS :
+        │       │               │       │   └── tipo
+        │       │               │       │       └── PR_LOGICO logico
+        │       │               │       ├── decl_valor
+        │       │               │       │   ├── OP_ATRIBUI =
+        │       │               │       │   └── expressao
+        │       │               │       │       └── ou_logico
+        │       │               │       │           ├── e_logico
+        │       │               │       │           │   ├── igualdade
+        │       │               │       │           │   │   ├── relacional
+        │       │               │       │           │   │   │   ├── deslocamento
+        │       │               │       │           │   │   │   │   ├── soma
+        │       │               │       │           │   │   │   │   │   ├── produto
+        │       │               │       │           │   │   │   │   │   │   ├── unario
+        │       │               │       │           │   │   │   │   │   │   │   ├── op_unario
+        │       │               │       │           │   │   │   │   │   │   │   │   └── OP_NAO_LOGICO !
+        │       │               │       │           │   │   │   │   │   │   │   └── unario
+        │       │               │       │           │   │   │   │   │   │   │       └── potencia
+        │       │               │       │           │   │   │   │   │   │   │           ├── posfixo
+        │       │               │       │           │   │   │   │   │   │   │           │   ├── primario
+        │       │               │       │           │   │   │   │   │   │   │           │   │   ├── DEL_ABRE_PAR (
+        │       │               │       │           │   │   │   │   │   │   │           │   │   ├── expressao
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │   └── ou_logico
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       ├── e_logico
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   ├── igualdade
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   ├── relacional
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   ├── deslocamento
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   ├── soma
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   ├── produto
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   ├── unario
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   │   └── potencia
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   │       ├── posfixo
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   │       │   ├── primario
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR a
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   │       └── pot_opt
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   │   └── resto_prod
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   │   └── resto_soma
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   │   └── resto_desl
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │   └── resto_rel
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       ├── op_rel
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   └── OP_MAIOR >
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       ├── deslocamento
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   ├── soma
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   ├── produto
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   ├── unario
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   │   └── potencia
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   │       ├── posfixo
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   │       │   ├── primario
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   │       │   │   ├── IDENTIFICADOR LIMITE
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   │       │   │   └── chamada_opt
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   │       │   └── sufixos
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   │       └── pot_opt
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   │   └── resto_prod
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   │   └── resto_soma
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       │   └── resto_desl
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   │       └── resto_rel
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   │   └── resto_igual
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       │   └── resto_e
+        │       │               │       │           │   │   │   │   │   │   │           │   │   │       └── resto_ou
+        │       │               │       │           │   │   │   │   │   │   │           │   │   └── DEL_FECHA_PAR )
+        │       │               │       │           │   │   │   │   │   │   │           │   └── sufixos
+        │       │               │       │           │   │   │   │   │   │   │           └── pot_opt
+        │       │               │       │           │   │   │   │   │   │   └── resto_prod
+        │       │               │       │           │   │   │   │   │   └── resto_soma
+        │       │               │       │           │   │   │   │   └── resto_desl
+        │       │               │       │           │   │   │   └── resto_rel
+        │       │               │       │           │   │   └── resto_igual
+        │       │               │       │           │   └── resto_e
+        │       │               │       │           │       ├── OP_E_LOGICO &&
+        │       │               │       │           │       ├── igualdade
+        │       │               │       │           │       │   ├── relacional
+        │       │               │       │           │       │   │   ├── deslocamento
+        │       │               │       │           │       │   │   │   ├── soma
+        │       │               │       │           │       │   │   │   │   ├── produto
+        │       │               │       │           │       │   │   │   │   │   ├── unario
+        │       │               │       │           │       │   │   │   │   │   │   └── potencia
+        │       │               │       │           │       │   │   │   │   │   │       ├── posfixo
+        │       │               │       │           │       │   │   │   │   │   │       │   ├── primario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   ├── DEL_ABRE_PAR (
+        │       │               │       │           │       │   │   │   │   │   │       │   │   ├── expressao
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │   └── ou_logico
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       ├── e_logico
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   ├── igualdade
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   ├── relacional
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   ├── deslocamento
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   ├── soma
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   ├── produto
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   ├── unario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │   └── potencia
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       ├── posfixo
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       │   ├── primario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR a
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   │       └── pot_opt
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   │   └── resto_prod
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   │   └── resto_soma
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   │   └── resto_desl
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   │   └── resto_rel
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │   └── resto_igual
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       ├── op_igual
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   └── OP_DIFERENTE !=
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       ├── relacional
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   ├── deslocamento
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   ├── soma
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   ├── produto
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   │   ├── unario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   │   │   └── potencia
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   │   │       ├── posfixo
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   │   │       │   ├── primario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   │   │       │   │   └── LIT_INTEIRO 0
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   │   │       │   └── sufixos
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   │   │       └── pot_opt
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   │   └── resto_prod
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   │   └── resto_soma
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   │   └── resto_desl
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       │   └── resto_rel
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   │       └── resto_igual
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       │   └── resto_e
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │       └── resto_ou
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           ├── OP_OU_LOGICO ||
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           ├── e_logico
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   ├── igualdade
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   ├── relacional
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   ├── deslocamento
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   ├── soma
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   ├── produto
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   ├── unario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   │   └── potencia
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   │       ├── posfixo
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   │       │   ├── primario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR b
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   │       │   └── sufixos
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   │       └── pot_opt
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   │   └── resto_prod
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   │   └── resto_soma
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   │   └── resto_desl
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   │   └── resto_rel
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │   └── resto_igual
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       ├── op_igual
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   └── OP_IGUAL ==
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       ├── relacional
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   ├── deslocamento
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   ├── soma
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   ├── produto
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   │   ├── unario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   │   │   └── potencia
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   │   │       ├── posfixo
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   │   │       │   ├── primario
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   │   │       │   │   └── LIT_INTEIRO 1
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   │   │       │   └── sufixos
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   │   │       └── pot_opt
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   │   └── resto_prod
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   │   └── resto_soma
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   │   └── resto_desl
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       │   └── resto_rel
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   │       └── resto_igual
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           │   └── resto_e
+        │       │               │       │           │       │   │   │   │   │   │       │   │   │           └── resto_ou
+        │       │               │       │           │       │   │   │   │   │   │       │   │   └── DEL_FECHA_PAR )
+        │       │               │       │           │       │   │   │   │   │   │       │   └── sufixos
+        │       │               │       │           │       │   │   │   │   │   │       └── pot_opt
+        │       │               │       │           │       │   │   │   │   │   └── resto_prod
+        │       │               │       │           │       │   │   │   │   └── resto_soma
+        │       │               │       │           │       │   │   │   └── resto_desl
+        │       │               │       │           │       │   │   └── resto_rel
+        │       │               │       │           │       │   └── resto_igual
+        │       │               │       │           │       └── resto_e
+        │       │               │       │           └── resto_ou
+        │       │               │       └── DEL_PONTO_VIRGULA ;
+        │       │               └── comandos
+        │       │                   ├── comando
+        │       │                   │   ├── IDENTIFICADOR b
+        │       │                   │   ├── resto_ident
+        │       │                   │   │   ├── sufixos
+        │       │                   │   │   ├── op_atribuicao
+        │       │                   │   │   │   └── OP_ATRIBUI =
+        │       │                   │   │   └── expressao
+        │       │                   │   │       └── ou_logico
+        │       │                   │   │           ├── e_logico
+        │       │                   │   │           │   ├── igualdade
+        │       │                   │   │           │   │   ├── relacional
+        │       │                   │   │           │   │   │   ├── deslocamento
+        │       │                   │   │           │   │   │   │   ├── soma
+        │       │                   │   │           │   │   │   │   │   ├── produto
+        │       │                   │   │           │   │   │   │   │   │   ├── unario
+        │       │                   │   │           │   │   │   │   │   │   │   └── potencia
+        │       │                   │   │           │   │   │   │   │   │   │       ├── posfixo
+        │       │                   │   │           │   │   │   │   │   │   │       │   ├── primario
+        │       │                   │   │           │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR dobro
+        │       │                   │   │           │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       ├── DEL_ABRE_PAR (
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       ├── args_opt
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │   └── argumentos
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       ├── expressao
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │   └── ou_logico
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       ├── e_logico
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   ├── igualdade
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   ├── relacional
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   ├── deslocamento
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   ├── soma
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   ├── produto
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   ├── unario
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   │   └── potencia
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR a
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   │   └── resto_prod
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   │   └── resto_soma
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   │   └── resto_desl
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   │   └── resto_rel
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   │   └── resto_igual
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       │   └── resto_e
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       │       └── resto_ou
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       │       └── mais_args
+        │       │                   │   │           │   │   │   │   │   │   │       │   │       └── DEL_FECHA_PAR )
+        │       │                   │   │           │   │   │   │   │   │   │       │   └── sufixos
+        │       │                   │   │           │   │   │   │   │   │   │       └── pot_opt
+        │       │                   │   │           │   │   │   │   │   │   └── resto_prod
+        │       │                   │   │           │   │   │   │   │   └── resto_soma
+        │       │                   │   │           │   │   │   │   │       ├── op_soma
+        │       │                   │   │           │   │   │   │   │       │   └── OP_MAIS +
+        │       │                   │   │           │   │   │   │   │       ├── produto
+        │       │                   │   │           │   │   │   │   │       │   ├── unario
+        │       │                   │   │           │   │   │   │   │       │   │   └── potencia
+        │       │                   │   │           │   │   │   │   │       │   │       ├── posfixo
+        │       │                   │   │           │   │   │   │   │       │   │       │   ├── primario
+        │       │                   │   │           │   │   │   │   │       │   │       │   │   └── LIT_INTEIRO 1
+        │       │                   │   │           │   │   │   │   │       │   │       │   └── sufixos
+        │       │                   │   │           │   │   │   │   │       │   │       └── pot_opt
+        │       │                   │   │           │   │   │   │   │       │   └── resto_prod
+        │       │                   │   │           │   │   │   │   │       └── resto_soma
+        │       │                   │   │           │   │   │   │   └── resto_desl
+        │       │                   │   │           │   │   │   └── resto_rel
+        │       │                   │   │           │   │   └── resto_igual
+        │       │                   │   │           │   └── resto_e
+        │       │                   │   │           └── resto_ou
+        │       │                   │   └── DEL_PONTO_VIRGULA ;
+        │       │                   └── comandos
+        │       │                       ├── comando
+        │       │                       │   └── condicional
+        │       │                       │       ├── PR_SE se
+        │       │                       │       ├── DEL_ABRE_PAR (
+        │       │                       │       ├── expressao
+        │       │                       │       │   └── ou_logico
+        │       │                       │       │       ├── e_logico
+        │       │                       │       │       │   ├── igualdade
+        │       │                       │       │       │   │   ├── relacional
+        │       │                       │       │       │   │   │   ├── deslocamento
+        │       │                       │       │       │   │   │   │   ├── soma
+        │       │                       │       │       │   │   │   │   │   ├── produto
+        │       │                       │       │       │   │   │   │   │   │   ├── unario
+        │       │                       │       │       │   │   │   │   │   │   │   └── potencia
+        │       │                       │       │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                       │       │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                       │       │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR ativo
+        │       │                       │       │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                       │       │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                       │       │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                       │       │       │   │   │   │   │   │   └── resto_prod
+        │       │                       │       │       │   │   │   │   │   └── resto_soma
+        │       │                       │       │       │   │   │   │   └── resto_desl
+        │       │                       │       │       │   │   │   └── resto_rel
+        │       │                       │       │       │   │   └── resto_igual
+        │       │                       │       │       │   └── resto_e
+        │       │                       │       │       │       ├── OP_E_LOGICO &&
+        │       │                       │       │       │       ├── igualdade
+        │       │                       │       │       │       │   ├── relacional
+        │       │                       │       │       │       │   │   ├── deslocamento
+        │       │                       │       │       │       │   │   │   ├── soma
+        │       │                       │       │       │       │   │   │   │   ├── produto
+        │       │                       │       │       │       │   │   │   │   │   ├── unario
+        │       │                       │       │       │       │   │   │   │   │   │   └── potencia
+        │       │                       │       │       │       │   │   │   │   │   │       ├── posfixo
+        │       │                       │       │       │       │   │   │   │   │   │       │   ├── primario
+        │       │                       │       │       │       │   │   │   │   │   │       │   │   ├── IDENTIFICADOR media
+        │       │                       │       │       │       │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                       │       │       │       │   │   │   │   │   │       │   └── sufixos
+        │       │                       │       │       │       │   │   │   │   │   │       └── pot_opt
+        │       │                       │       │       │       │   │   │   │   │   └── resto_prod
+        │       │                       │       │       │       │   │   │   │   └── resto_soma
+        │       │                       │       │       │       │   │   │   └── resto_desl
+        │       │                       │       │       │       │   │   └── resto_rel
+        │       │                       │       │       │       │   │       ├── op_rel
+        │       │                       │       │       │       │   │       │   └── OP_MAIOR_IGUAL >=
+        │       │                       │       │       │       │   │       ├── deslocamento
+        │       │                       │       │       │       │   │       │   ├── soma
+        │       │                       │       │       │       │   │       │   │   ├── produto
+        │       │                       │       │       │       │   │       │   │   │   ├── unario
+        │       │                       │       │       │       │   │       │   │   │   │   └── potencia
+        │       │                       │       │       │       │   │       │   │   │   │       ├── posfixo
+        │       │                       │       │       │       │   │       │   │   │   │       │   ├── primario
+        │       │                       │       │       │       │   │       │   │   │   │       │   │   └── LIT_REAL 1.5
+        │       │                       │       │       │       │   │       │   │   │   │       │   └── sufixos
+        │       │                       │       │       │       │   │       │   │   │   │       └── pot_opt
+        │       │                       │       │       │       │   │       │   │   │   └── resto_prod
+        │       │                       │       │       │       │   │       │   │   └── resto_soma
+        │       │                       │       │       │       │   │       │   └── resto_desl
+        │       │                       │       │       │       │   │       └── resto_rel
+        │       │                       │       │       │       │   └── resto_igual
+        │       │                       │       │       │       └── resto_e
+        │       │                       │       │       └── resto_ou
+        │       │                       │       ├── DEL_FECHA_PAR )
+        │       │                       │       ├── bloco
+        │       │                       │       │   ├── DEL_ABRE_CHA {
+        │       │                       │       │   ├── comandos
+        │       │                       │       │   │   ├── comando
+        │       │                       │       │   │   │   ├── escrita
+        │       │                       │       │   │   │   │   ├── PR_ESCREVA escreva
+        │       │                       │       │   │   │   │   ├── DEL_ABRE_PAR (
+        │       │                       │       │   │   │   │   ├── args_opt
+        │       │                       │       │   │   │   │   │   └── argumentos
+        │       │                       │       │   │   │   │   │       ├── expressao
+        │       │                       │       │   │   │   │   │       │   └── ou_logico
+        │       │                       │       │   │   │   │   │       │       ├── e_logico
+        │       │                       │       │   │   │   │   │       │       │   ├── igualdade
+        │       │                       │       │   │   │   │   │       │       │   │   ├── relacional
+        │       │                       │       │   │   │   │   │       │       │   │   │   ├── deslocamento
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   ├── soma
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   ├── produto
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   ├── unario
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   │   └── potencia
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR rotulo
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   │   └── resto_prod
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   │   └── resto_soma
+        │       │                       │       │   │   │   │   │       │       │   │   │   │   └── resto_desl
+        │       │                       │       │   │   │   │   │       │       │   │   │   └── resto_rel
+        │       │                       │       │   │   │   │   │       │       │   │   └── resto_igual
+        │       │                       │       │   │   │   │   │       │       │   └── resto_e
+        │       │                       │       │   │   │   │   │       │       └── resto_ou
+        │       │                       │       │   │   │   │   │       └── mais_args
+        │       │                       │       │   │   │   │   │           ├── DEL_VIRGULA ,
+        │       │                       │       │   │   │   │   │           ├── expressao
+        │       │                       │       │   │   │   │   │           │   └── ou_logico
+        │       │                       │       │   │   │   │   │           │       ├── e_logico
+        │       │                       │       │   │   │   │   │           │       │   ├── igualdade
+        │       │                       │       │   │   │   │   │           │       │   │   ├── relacional
+        │       │                       │       │   │   │   │   │           │       │   │   │   ├── deslocamento
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   ├── soma
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   ├── produto
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   ├── unario
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   │   └── potencia
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR media
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   │   └── resto_prod
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   │   └── resto_soma
+        │       │                       │       │   │   │   │   │           │       │   │   │   │   └── resto_desl
+        │       │                       │       │   │   │   │   │           │       │   │   │   └── resto_rel
+        │       │                       │       │   │   │   │   │           │       │   │   └── resto_igual
+        │       │                       │       │   │   │   │   │           │       │   └── resto_e
+        │       │                       │       │   │   │   │   │           │       └── resto_ou
+        │       │                       │       │   │   │   │   │           └── mais_args
+        │       │                       │       │   │   │   │   └── DEL_FECHA_PAR )
+        │       │                       │       │   │   │   └── DEL_PONTO_VIRGULA ;
+        │       │                       │       │   │   └── comandos
+        │       │                       │       │   └── DEL_FECHA_CHA }
+        │       │                       │       └── senao_opt
+        │       │                       │           ├── PR_SENAO senao
+        │       │                       │           └── ramo_senao
+        │       │                       │               └── condicional
+        │       │                       │                   ├── PR_SE se
+        │       │                       │                   ├── DEL_ABRE_PAR (
+        │       │                       │                   ├── expressao
+        │       │                       │                   │   └── ou_logico
+        │       │                       │                   │       ├── e_logico
+        │       │                       │                   │       │   ├── igualdade
+        │       │                       │                   │       │   │   ├── relacional
+        │       │                       │                   │       │   │   │   ├── deslocamento
+        │       │                       │                   │       │   │   │   │   ├── soma
+        │       │                       │                   │       │   │   │   │   │   ├── produto
+        │       │                       │                   │       │   │   │   │   │   │   ├── unario
+        │       │                       │                   │       │   │   │   │   │   │   │   └── potencia
+        │       │                       │                   │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                       │                   │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                       │                   │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR a
+        │       │                       │                   │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                       │                   │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                       │                   │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                       │                   │       │   │   │   │   │   │   └── resto_prod
+        │       │                       │                   │       │   │   │   │   │   │       ├── op_prod
+        │       │                       │                   │       │   │   │   │   │   │       │   └── OP_RESTO %
+        │       │                       │                   │       │   │   │   │   │   │       ├── unario
+        │       │                       │                   │       │   │   │   │   │   │       │   └── potencia
+        │       │                       │                   │       │   │   │   │   │   │       │       ├── posfixo
+        │       │                       │                   │       │   │   │   │   │   │       │       │   ├── primario
+        │       │                       │                   │       │   │   │   │   │   │       │       │   │   └── LIT_INTEIRO 2
+        │       │                       │                   │       │   │   │   │   │   │       │       │   └── sufixos
+        │       │                       │                   │       │   │   │   │   │   │       │       └── pot_opt
+        │       │                       │                   │       │   │   │   │   │   │       └── resto_prod
+        │       │                       │                   │       │   │   │   │   │   └── resto_soma
+        │       │                       │                   │       │   │   │   │   └── resto_desl
+        │       │                       │                   │       │   │   │   └── resto_rel
+        │       │                       │                   │       │   │   └── resto_igual
+        │       │                       │                   │       │   │       ├── op_igual
+        │       │                       │                   │       │   │       │   └── OP_IGUAL ==
+        │       │                       │                   │       │   │       ├── relacional
+        │       │                       │                   │       │   │       │   ├── deslocamento
+        │       │                       │                   │       │   │       │   │   ├── soma
+        │       │                       │                   │       │   │       │   │   │   ├── produto
+        │       │                       │                   │       │   │       │   │   │   │   ├── unario
+        │       │                       │                   │       │   │       │   │   │   │   │   └── potencia
+        │       │                       │                   │       │   │       │   │   │   │   │       ├── posfixo
+        │       │                       │                   │       │   │       │   │   │   │   │       │   ├── primario
+        │       │                       │                   │       │   │       │   │   │   │   │       │   │   └── LIT_INTEIRO 1
+        │       │                       │                   │       │   │       │   │   │   │   │       │   └── sufixos
+        │       │                       │                   │       │   │       │   │   │   │   │       └── pot_opt
+        │       │                       │                   │       │   │       │   │   │   │   └── resto_prod
+        │       │                       │                   │       │   │       │   │   │   └── resto_soma
+        │       │                       │                   │       │   │       │   │   └── resto_desl
+        │       │                       │                   │       │   │       │   └── resto_rel
+        │       │                       │                   │       │   │       └── resto_igual
+        │       │                       │                   │       │   └── resto_e
+        │       │                       │                   │       └── resto_ou
+        │       │                       │                   ├── DEL_FECHA_PAR )
+        │       │                       │                   ├── bloco
+        │       │                       │                   │   ├── DEL_ABRE_CHA {
+        │       │                       │                   │   ├── comandos
+        │       │                       │                   │   │   ├── comando
+        │       │                       │                   │   │   │   ├── escrita
+        │       │                       │                   │   │   │   │   ├── PR_ESCREVA escreva
+        │       │                       │                   │   │   │   │   ├── DEL_ABRE_PAR (
+        │       │                       │                   │   │   │   │   ├── args_opt
+        │       │                       │                   │   │   │   │   │   └── argumentos
+        │       │                       │                   │   │   │   │   │       ├── expressao
+        │       │                       │                   │   │   │   │   │       │   └── ou_logico
+        │       │                       │                   │   │   │   │   │       │       ├── e_logico
+        │       │                       │                   │   │   │   │   │       │       │   ├── igualdade
+        │       │                       │                   │   │   │   │   │       │       │   │   ├── relacional
+        │       │                       │                   │   │   │   │   │       │       │   │   │   ├── deslocamento
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   ├── soma
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   ├── produto
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   │   ├── unario
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   │   │   └── potencia
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   │   │       │   │   └── LIT_TEXTO "impar"
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   │   └── resto_prod
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   │   └── resto_soma
+        │       │                       │                   │   │   │   │   │       │       │   │   │   │   └── resto_desl
+        │       │                       │                   │   │   │   │   │       │       │   │   │   └── resto_rel
+        │       │                       │                   │   │   │   │   │       │       │   │   └── resto_igual
+        │       │                       │                   │   │   │   │   │       │       │   └── resto_e
+        │       │                       │                   │   │   │   │   │       │       └── resto_ou
+        │       │                       │                   │   │   │   │   │       └── mais_args
+        │       │                       │                   │   │   │   │   └── DEL_FECHA_PAR )
+        │       │                       │                   │   │   │   └── DEL_PONTO_VIRGULA ;
+        │       │                       │                   │   │   └── comandos
+        │       │                       │                   │   └── DEL_FECHA_CHA }
+        │       │                       │                   └── senao_opt
+        │       │                       │                       ├── PR_SENAO senao
+        │       │                       │                       └── ramo_senao
+        │       │                       │                           └── bloco
+        │       │                       │                               ├── DEL_ABRE_CHA {
+        │       │                       │                               ├── comandos
+        │       │                       │                               │   ├── comando
+        │       │                       │                               │   │   ├── escrita
+        │       │                       │                               │   │   │   ├── PR_ESCREVA escreva
+        │       │                       │                               │   │   │   ├── DEL_ABRE_PAR (
+        │       │                       │                               │   │   │   ├── args_opt
+        │       │                       │                               │   │   │   │   └── argumentos
+        │       │                       │                               │   │   │   │       ├── expressao
+        │       │                       │                               │   │   │   │       │   └── ou_logico
+        │       │                       │                               │   │   │   │       │       ├── e_logico
+        │       │                       │                               │   │   │   │       │       │   ├── igualdade
+        │       │                       │                               │   │   │   │       │       │   │   ├── relacional
+        │       │                       │                               │   │   │   │       │       │   │   │   ├── deslocamento
+        │       │                       │                               │   │   │   │       │       │   │   │   │   ├── soma
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   ├── produto
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   │   ├── unario
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   │   │   └── potencia
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   │   │       │   │   └── LIT_TEXTO "par"
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   │   └── resto_prod
+        │       │                       │                               │   │   │   │       │       │   │   │   │   │   └── resto_soma
+        │       │                       │                               │   │   │   │       │       │   │   │   │   └── resto_desl
+        │       │                       │                               │   │   │   │       │       │   │   │   └── resto_rel
+        │       │                       │                               │   │   │   │       │       │   │   └── resto_igual
+        │       │                       │                               │   │   │   │       │       │   └── resto_e
+        │       │                       │                               │   │   │   │       │       └── resto_ou
+        │       │                       │                               │   │   │   │       └── mais_args
+        │       │                       │                               │   │   │   └── DEL_FECHA_PAR )
+        │       │                       │                               │   │   └── DEL_PONTO_VIRGULA ;
+        │       │                       │                               │   └── comandos
+        │       │                       │                               └── DEL_FECHA_CHA }
+        │       │                       └── comandos
+        │       │                           ├── comando
+        │       │                           │   └── enquanto
+        │       │                           │       ├── PR_ENQUANTO enquanto
+        │       │                           │       ├── DEL_ABRE_PAR (
+        │       │                           │       ├── expressao
+        │       │                           │       │   └── ou_logico
+        │       │                           │       │       ├── e_logico
+        │       │                           │       │       │   ├── igualdade
+        │       │                           │       │       │   │   ├── relacional
+        │       │                           │       │       │   │   │   ├── deslocamento
+        │       │                           │       │       │   │   │   │   ├── soma
+        │       │                           │       │       │   │   │   │   │   ├── produto
+        │       │                           │       │       │   │   │   │   │   │   ├── unario
+        │       │                           │       │       │   │   │   │   │   │   │   └── potencia
+        │       │                           │       │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                           │       │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                           │       │       │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR b
+        │       │                           │       │       │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                           │       │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                           │       │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                           │       │       │   │   │   │   │   │   └── resto_prod
+        │       │                           │       │       │   │   │   │   │   └── resto_soma
+        │       │                           │       │       │   │   │   │   └── resto_desl
+        │       │                           │       │       │   │   │   └── resto_rel
+        │       │                           │       │       │   │   │       ├── op_rel
+        │       │                           │       │       │   │   │       │   └── OP_MAIOR >
+        │       │                           │       │       │   │   │       ├── deslocamento
+        │       │                           │       │       │   │   │       │   ├── soma
+        │       │                           │       │       │   │   │       │   │   ├── produto
+        │       │                           │       │       │   │   │       │   │   │   ├── unario
+        │       │                           │       │       │   │   │       │   │   │   │   └── potencia
+        │       │                           │       │       │   │   │       │   │   │   │       ├── posfixo
+        │       │                           │       │       │   │   │       │   │   │   │       │   ├── primario
+        │       │                           │       │       │   │   │       │   │   │   │       │   │   └── LIT_INTEIRO 0
+        │       │                           │       │       │   │   │       │   │   │   │       │   └── sufixos
+        │       │                           │       │       │   │   │       │   │   │   │       └── pot_opt
+        │       │                           │       │       │   │   │       │   │   │   └── resto_prod
+        │       │                           │       │       │   │   │       │   │   └── resto_soma
+        │       │                           │       │       │   │   │       │   └── resto_desl
+        │       │                           │       │       │   │   │       └── resto_rel
+        │       │                           │       │       │   │   └── resto_igual
+        │       │                           │       │       │   └── resto_e
+        │       │                           │       │       └── resto_ou
+        │       │                           │       ├── DEL_FECHA_PAR )
+        │       │                           │       └── bloco
+        │       │                           │           ├── DEL_ABRE_CHA {
+        │       │                           │           ├── comandos
+        │       │                           │           │   ├── comando
+        │       │                           │           │   │   ├── IDENTIFICADOR b
+        │       │                           │           │   │   ├── resto_ident
+        │       │                           │           │   │   │   ├── sufixos
+        │       │                           │           │   │   │   ├── op_atribuicao
+        │       │                           │           │   │   │   │   └── OP_MENOS_ATRIBUI -=
+        │       │                           │           │   │   │   └── expressao
+        │       │                           │           │   │   │       └── ou_logico
+        │       │                           │           │   │   │           ├── e_logico
+        │       │                           │           │   │   │           │   ├── igualdade
+        │       │                           │           │   │   │           │   │   ├── relacional
+        │       │                           │           │   │   │           │   │   │   ├── deslocamento
+        │       │                           │           │   │   │           │   │   │   │   ├── soma
+        │       │                           │           │   │   │           │   │   │   │   │   ├── produto
+        │       │                           │           │   │   │           │   │   │   │   │   │   ├── unario
+        │       │                           │           │   │   │           │   │   │   │   │   │   │   └── potencia
+        │       │                           │           │   │   │           │   │   │   │   │   │   │       ├── posfixo
+        │       │                           │           │   │   │           │   │   │   │   │   │   │       │   ├── primario
+        │       │                           │           │   │   │           │   │   │   │   │   │   │       │   │   └── LIT_INTEIRO 5
+        │       │                           │           │   │   │           │   │   │   │   │   │   │       │   └── sufixos
+        │       │                           │           │   │   │           │   │   │   │   │   │   │       └── pot_opt
+        │       │                           │           │   │   │           │   │   │   │   │   │   └── resto_prod
+        │       │                           │           │   │   │           │   │   │   │   │   └── resto_soma
+        │       │                           │           │   │   │           │   │   │   │   └── resto_desl
+        │       │                           │           │   │   │           │   │   │   └── resto_rel
+        │       │                           │           │   │   │           │   │   └── resto_igual
+        │       │                           │           │   │   │           │   └── resto_e
+        │       │                           │           │   │   │           └── resto_ou
+        │       │                           │           │   │   └── DEL_PONTO_VIRGULA ;
+        │       │                           │           │   └── comandos
+        │       │                           │           └── DEL_FECHA_CHA }
+        │       │                           └── comandos
+        │       │                               ├── comando
+        │       │                               │   └── para
+        │       │                               │       ├── PR_PARA para
+        │       │                               │       ├── IDENTIFICADOR i
+        │       │                               │       ├── OP_ATRIBUI =
+        │       │                               │       ├── expressao
+        │       │                               │       │   └── ou_logico
+        │       │                               │       │       ├── e_logico
+        │       │                               │       │       │   ├── igualdade
+        │       │                               │       │       │   │   ├── relacional
+        │       │                               │       │       │   │   │   ├── deslocamento
+        │       │                               │       │       │   │   │   │   ├── soma
+        │       │                               │       │       │   │   │   │   │   ├── produto
+        │       │                               │       │       │   │   │   │   │   │   ├── unario
+        │       │                               │       │       │   │   │   │   │   │   │   └── potencia
+        │       │                               │       │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                               │       │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                               │       │       │   │   │   │   │   │   │       │   │   └── LIT_INTEIRO 1
+        │       │                               │       │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                               │       │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                               │       │       │   │   │   │   │   │   └── resto_prod
+        │       │                               │       │       │   │   │   │   │   └── resto_soma
+        │       │                               │       │       │   │   │   │   └── resto_desl
+        │       │                               │       │       │   │   │   └── resto_rel
+        │       │                               │       │       │   │   └── resto_igual
+        │       │                               │       │       │   └── resto_e
+        │       │                               │       │       └── resto_ou
+        │       │                               │       ├── OP_INTERVALO ..
+        │       │                               │       ├── expressao
+        │       │                               │       │   └── ou_logico
+        │       │                               │       │       ├── e_logico
+        │       │                               │       │       │   ├── igualdade
+        │       │                               │       │       │   │   ├── relacional
+        │       │                               │       │       │   │   │   ├── deslocamento
+        │       │                               │       │       │   │   │   │   ├── soma
+        │       │                               │       │       │   │   │   │   │   ├── produto
+        │       │                               │       │       │   │   │   │   │   │   ├── unario
+        │       │                               │       │       │   │   │   │   │   │   │   └── potencia
+        │       │                               │       │       │   │   │   │   │   │   │       ├── posfixo
+        │       │                               │       │       │   │   │   │   │   │   │       │   ├── primario
+        │       │                               │       │       │   │   │   │   │   │   │       │   │   └── LIT_INTEIRO 10
+        │       │                               │       │       │   │   │   │   │   │   │       │   └── sufixos
+        │       │                               │       │       │   │   │   │   │   │   │       └── pot_opt
+        │       │                               │       │       │   │   │   │   │   │   └── resto_prod
+        │       │                               │       │       │   │   │   │   │   └── resto_soma
+        │       │                               │       │       │   │   │   │   └── resto_desl
+        │       │                               │       │       │   │   │   └── resto_rel
+        │       │                               │       │       │   │   └── resto_igual
+        │       │                               │       │       │   └── resto_e
+        │       │                               │       │       └── resto_ou
+        │       │                               │       ├── passo_opt
+        │       │                               │       │   ├── PR_PASSO passo
+        │       │                               │       │   └── expressao
+        │       │                               │       │       └── ou_logico
+        │       │                               │       │           ├── e_logico
+        │       │                               │       │           │   ├── igualdade
+        │       │                               │       │           │   │   ├── relacional
+        │       │                               │       │           │   │   │   ├── deslocamento
+        │       │                               │       │           │   │   │   │   ├── soma
+        │       │                               │       │           │   │   │   │   │   ├── produto
+        │       │                               │       │           │   │   │   │   │   │   ├── unario
+        │       │                               │       │           │   │   │   │   │   │   │   └── potencia
+        │       │                               │       │           │   │   │   │   │   │   │       ├── posfixo
+        │       │                               │       │           │   │   │   │   │   │   │       │   ├── primario
+        │       │                               │       │           │   │   │   │   │   │   │       │   │   └── LIT_INTEIRO 2
+        │       │                               │       │           │   │   │   │   │   │   │       │   └── sufixos
+        │       │                               │       │           │   │   │   │   │   │   │       └── pot_opt
+        │       │                               │       │           │   │   │   │   │   │   └── resto_prod
+        │       │                               │       │           │   │   │   │   │   └── resto_soma
+        │       │                               │       │           │   │   │   │   └── resto_desl
+        │       │                               │       │           │   │   │   └── resto_rel
+        │       │                               │       │           │   │   └── resto_igual
+        │       │                               │       │           │   └── resto_e
+        │       │                               │       │           └── resto_ou
+        │       │                               │       └── bloco
+        │       │                               │           ├── DEL_ABRE_CHA {
+        │       │                               │           ├── comandos
+        │       │                               │           │   ├── comando
+        │       │                               │           │   │   ├── IDENTIFICADOR a
+        │       │                               │           │   │   ├── resto_ident
+        │       │                               │           │   │   │   ├── sufixos
+        │       │                               │           │   │   │   ├── op_atribuicao
+        │       │                               │           │   │   │   │   └── OP_MAIS_ATRIBUI +=
+        │       │                               │           │   │   │   └── expressao
+        │       │                               │           │   │   │       └── ou_logico
+        │       │                               │           │   │   │           ├── e_logico
+        │       │                               │           │   │   │           │   ├── igualdade
+        │       │                               │           │   │   │           │   │   ├── relacional
+        │       │                               │           │   │   │           │   │   │   ├── deslocamento
+        │       │                               │           │   │   │           │   │   │   │   ├── soma
+        │       │                               │           │   │   │           │   │   │   │   │   ├── produto
+        │       │                               │           │   │   │           │   │   │   │   │   │   ├── unario
+        │       │                               │           │   │   │           │   │   │   │   │   │   │   └── potencia
+        │       │                               │           │   │   │           │   │   │   │   │   │   │       ├── posfixo
+        │       │                               │           │   │   │           │   │   │   │   │   │   │       │   ├── primario
+        │       │                               │           │   │   │           │   │   │   │   │   │   │       │   │   ├── IDENTIFICADOR i
+        │       │                               │           │   │   │           │   │   │   │   │   │   │       │   │   └── chamada_opt
+        │       │                               │           │   │   │           │   │   │   │   │   │   │       │   └── sufixos
+        │       │                               │           │   │   │           │   │   │   │   │   │   │       └── pot_opt
+        │       │                               │           │   │   │           │   │   │   │   │   │   └── resto_prod
+        │       │                               │           │   │   │           │   │   │   │   │   └── resto_soma
+        │       │                               │           │   │   │           │   │   │   │   └── resto_desl
+        │       │                               │           │   │   │           │   │   │   │       ├── op_desl
+        │       │                               │           │   │   │           │   │   │   │       │   └── OP_DESLOCA_ESQ <<
+        │       │                               │           │   │   │           │   │   │   │       ├── soma
+        │       │                               │           │   │   │           │   │   │   │       │   ├── produto
+        │       │                               │           │   │   │           │   │   │   │       │   │   ├── unario
+        │       │                               │           │   │   │           │   │   │   │       │   │   │   └── potencia
+        │       │                               │           │   │   │           │   │   │   │       │   │   │       ├── posfixo
+        │       │                               │           │   │   │           │   │   │   │       │   │   │       │   ├── primario
+        │       │                               │           │   │   │           │   │   │   │       │   │   │       │   │   └── LIT_INTEIRO 1
+        │       │                               │           │   │   │           │   │   │   │       │   │   │       │   └── sufixos
+        │       │                               │           │   │   │           │   │   │   │       │   │   │       └── pot_opt
+        │       │                               │           │   │   │           │   │   │   │       │   │   └── resto_prod
+        │       │                               │           │   │   │           │   │   │   │       │   └── resto_soma
+        │       │                               │           │   │   │           │   │   │   │       └── resto_desl
+        │       │                               │           │   │   │           │   │   │   └── resto_rel
+        │       │                               │           │   │   │           │   │   └── resto_igual
+        │       │                               │           │   │   │           │   └── resto_e
+        │       │                               │           │   │   │           └── resto_ou
+        │       │                               │           │   │   └── DEL_PONTO_VIRGULA ;
+        │       │                               │           │   └── comandos
+        │       │                               │           └── DEL_FECHA_CHA }
+        │       │                               └── comandos
+        │       │                                   ├── comando
+        │       │                                   │   ├── retorno
+        │       │                                   │   │   ├── PR_RETORNE retorne
+        │       │                                   │   │   └── expr_opt
+        │       │                                   │   │       └── expressao
+        │       │                                   │   │           └── ou_logico
+        │       │                                   │   │               ├── e_logico
+        │       │                                   │   │               │   ├── igualdade
+        │       │                                   │   │               │   │   ├── relacional
+        │       │                                   │   │               │   │   │   ├── deslocamento
+        │       │                                   │   │               │   │   │   │   ├── soma
+        │       │                                   │   │               │   │   │   │   │   ├── produto
+        │       │                                   │   │               │   │   │   │   │   │   ├── unario
+        │       │                                   │   │               │   │   │   │   │   │   │   └── potencia
+        │       │                                   │   │               │   │   │   │   │   │   │       ├── posfixo
+        │       │                                   │   │               │   │   │   │   │   │   │       │   ├── primario
+        │       │                                   │   │               │   │   │   │   │   │   │       │   │   └── LIT_INTEIRO 0
+        │       │                                   │   │               │   │   │   │   │   │   │       │   └── sufixos
+        │       │                                   │   │               │   │   │   │   │   │   │       └── pot_opt
+        │       │                                   │   │               │   │   │   │   │   │   └── resto_prod
+        │       │                                   │   │               │   │   │   │   │   └── resto_soma
+        │       │                                   │   │               │   │   │   │   └── resto_desl
+        │       │                                   │   │               │   │   │   └── resto_rel
+        │       │                                   │   │               │   │   └── resto_igual
+        │       │                                   │   │               │   └── resto_e
+        │       │                                   │   │               └── resto_ou
+        │       │                                   │   └── DEL_PONTO_VIRGULA ;
+        │       │                                   └── comandos
+        │       └── DEL_FECHA_CHA }
+        └── funcoes
+==== SLR(1) : exemplos/06_requisitos_minimos.tcp ====
+ACEITO pelo SLR(1): 520 reducoes.
+
+programa
+├── PR_PROGRAMA programa
+├── IDENTIFICADOR Requisitos
+├── DEL_PONTO_VIRGULA ;
+├── decls
+│   ├── decls
+│   │   ├── decls
+│   │   │   ├── decls
+│   │   │   └── declaracao
+│   │   │       ├── PR_CONSTANTE constante
+│   │   │       ├── IDENTIFICADOR LIMITE
+│   │   │       ├── decl_tipo
+│   │   │       │   ├── DEL_DOIS_PONTOS :
+│   │   │       │   └── tipo
+│   │   │       │       └── PR_INTEIRO inteiro
+│   │   │       ├── decl_valor
+│   │   │       │   ├── OP_ATRIBUI =
+│   │   │       │   └── expressao
+│   │   │       │       └── e_logico
+│   │   │       │           └── igualdade
+│   │   │       │               └── relacional
+│   │   │       │                   └── deslocamento
+│   │   │       │                       └── soma
+│   │   │       │                           └── produto
+│   │   │       │                               └── unario
+│   │   │       │                                   └── potencia
+│   │   │       │                                       └── posfixo
+│   │   │       │                                           └── primario
+│   │   │       │                                               └── LIT_INTEIRO 100
+│   │   │       └── DEL_PONTO_VIRGULA ;
+│   │   └── declaracao
+│   │       ├── PR_VAR var
+│   │       ├── IDENTIFICADOR taxa
+│   │       ├── decl_tipo
+│   │       │   ├── DEL_DOIS_PONTOS :
+│   │       │   └── tipo
+│   │       │       └── PR_REAL real
+│   │       ├── decl_valor
+│   │       │   ├── OP_ATRIBUI =
+│   │       │   └── expressao
+│   │       │       └── e_logico
+│   │       │           └── igualdade
+│   │       │               └── relacional
+│   │       │                   └── deslocamento
+│   │       │                       └── soma
+│   │       │                           └── produto
+│   │       │                               └── unario
+│   │       │                                   └── potencia
+│   │       │                                       └── posfixo
+│   │       │                                           └── primario
+│   │       │                                               └── LIT_REAL 0.15
+│   │       └── DEL_PONTO_VIRGULA ;
+│   └── declaracao
+│       ├── PR_VAR var
+│       ├── IDENTIFICADOR rotulo
+│       ├── decl_tipo
+│       │   ├── DEL_DOIS_PONTOS :
+│       │   └── tipo
+│       │       └── PR_TEXTO texto
+│       ├── decl_valor
+│       │   ├── OP_ATRIBUI =
+│       │   └── expressao
+│       │       └── e_logico
+│       │           └── igualdade
+│       │               └── relacional
+│       │                   └── deslocamento
+│       │                       └── soma
+│       │                           └── produto
+│       │                               └── unario
+│       │                                   └── potencia
+│       │                                       └── posfixo
+│       │                                           └── primario
+│       │                                               └── LIT_TEXTO "resultado"
+│       └── DEL_PONTO_VIRGULA ;
+└── funcoes
+    ├── funcoes
+    │   ├── funcoes
+    │   └── funcao
+    │       ├── PR_FUNCAO funcao
+    │       ├── IDENTIFICADOR dobro
+    │       ├── DEL_ABRE_PAR (
+    │       ├── params_opt
+    │       │   └── parametros
+    │       │       └── parametro
+    │       │           ├── IDENTIFICADOR n
+    │       │           ├── DEL_DOIS_PONTOS :
+    │       │           └── tipo
+    │       │               └── PR_INTEIRO inteiro
+    │       ├── DEL_FECHA_PAR )
+    │       ├── OP_SETA ->
+    │       ├── tipo
+    │       │   └── PR_INTEIRO inteiro
+    │       └── bloco
+    │           ├── DEL_ABRE_CHA {
+    │           ├── comandos
+    │           │   ├── comandos
+    │           │   └── comando
+    │           │       ├── retorno
+    │           │       │   ├── PR_RETORNE retorne
+    │           │       │   └── expressao
+    │           │       │       └── e_logico
+    │           │       │           └── igualdade
+    │           │       │               └── relacional
+    │           │       │                   └── deslocamento
+    │           │       │                       └── soma
+    │           │       │                           └── produto
+    │           │       │                               ├── produto
+    │           │       │                               │   └── unario
+    │           │       │                               │       └── potencia
+    │           │       │                               │           └── posfixo
+    │           │       │                               │               └── primario
+    │           │       │                               │                   └── IDENTIFICADOR n
+    │           │       │                               ├── OP_VEZES *
+    │           │       │                               └── unario
+    │           │       │                                   └── potencia
+    │           │       │                                       └── posfixo
+    │           │       │                                           └── primario
+    │           │       │                                               └── LIT_INTEIRO 2
+    │           │       └── DEL_PONTO_VIRGULA ;
+    │           └── DEL_FECHA_CHA }
+    └── funcao
+        ├── PR_FUNCAO funcao
+        ├── IDENTIFICADOR principal
+        ├── DEL_ABRE_PAR (
+        ├── params_opt
+        ├── DEL_FECHA_PAR )
+        ├── OP_SETA ->
+        ├── tipo
+        │   └── PR_INTEIRO inteiro
+        └── bloco
+            ├── DEL_ABRE_CHA {
+            ├── comandos
+            │   ├── comandos
+            │   │   ├── comandos
+            │   │   │   ├── comandos
+            │   │   │   │   ├── comandos
+            │   │   │   │   │   ├── comandos
+            │   │   │   │   │   │   ├── comandos
+            │   │   │   │   │   │   │   ├── comandos
+            │   │   │   │   │   │   │   │   ├── comandos
+            │   │   │   │   │   │   │   │   │   ├── comandos
+            │   │   │   │   │   │   │   │   │   └── comando
+            │   │   │   │   │   │   │   │   │       └── declaracao
+            │   │   │   │   │   │   │   │   │           ├── PR_VAR var
+            │   │   │   │   │   │   │   │   │           ├── IDENTIFICADOR a
+            │   │   │   │   │   │   │   │   │           ├── decl_tipo
+            │   │   │   │   │   │   │   │   │           │   ├── DEL_DOIS_PONTOS :
+            │   │   │   │   │   │   │   │   │           │   └── tipo
+            │   │   │   │   │   │   │   │   │           │       └── PR_INTEIRO inteiro
+            │   │   │   │   │   │   │   │   │           ├── decl_valor
+            │   │   │   │   │   │   │   │   │           │   ├── OP_ATRIBUI =
+            │   │   │   │   │   │   │   │   │           │   └── expressao
+            │   │   │   │   │   │   │   │   │           │       └── e_logico
+            │   │   │   │   │   │   │   │   │           │           └── igualdade
+            │   │   │   │   │   │   │   │   │           │               └── relacional
+            │   │   │   │   │   │   │   │   │           │                   └── deslocamento
+            │   │   │   │   │   │   │   │   │           │                       └── soma
+            │   │   │   │   │   │   │   │   │           │                           └── produto
+            │   │   │   │   │   │   │   │   │           │                               └── unario
+            │   │   │   │   │   │   │   │   │           │                                   └── potencia
+            │   │   │   │   │   │   │   │   │           │                                       └── posfixo
+            │   │   │   │   │   │   │   │   │           │                                           └── primario
+            │   │   │   │   │   │   │   │   │           │                                               └── LIT_INTEIRO 7
+            │   │   │   │   │   │   │   │   │           └── DEL_PONTO_VIRGULA ;
+            │   │   │   │   │   │   │   │   └── comando
+            │   │   │   │   │   │   │   │       └── declaracao
+            │   │   │   │   │   │   │   │           ├── PR_VAR var
+            │   │   │   │   │   │   │   │           ├── IDENTIFICADOR b
+            │   │   │   │   │   │   │   │           ├── decl_tipo
+            │   │   │   │   │   │   │   │           │   ├── DEL_DOIS_PONTOS :
+            │   │   │   │   │   │   │   │           │   └── tipo
+            │   │   │   │   │   │   │   │           │       └── PR_INTEIRO inteiro
+            │   │   │   │   │   │   │   │           ├── decl_valor
+            │   │   │   │   │   │   │   │           └── DEL_PONTO_VIRGULA ;
+            │   │   │   │   │   │   │   └── comando
+            │   │   │   │   │   │   │       └── declaracao
+            │   │   │   │   │   │   │           ├── PR_VAR var
+            │   │   │   │   │   │   │           ├── IDENTIFICADOR media
+            │   │   │   │   │   │   │           ├── decl_tipo
+            │   │   │   │   │   │   │           │   ├── DEL_DOIS_PONTOS :
+            │   │   │   │   │   │   │           │   └── tipo
+            │   │   │   │   │   │   │           │       └── PR_REAL real
+            │   │   │   │   │   │   │           ├── decl_valor
+            │   │   │   │   │   │   │           │   ├── OP_ATRIBUI =
+            │   │   │   │   │   │   │           │   └── expressao
+            │   │   │   │   │   │   │           │       └── e_logico
+            │   │   │   │   │   │   │           │           └── igualdade
+            │   │   │   │   │   │   │           │               └── relacional
+            │   │   │   │   │   │   │           │                   └── deslocamento
+            │   │   │   │   │   │   │           │                       └── soma
+            │   │   │   │   │   │   │           │                           ├── soma
+            │   │   │   │   │   │   │           │                           │   └── produto
+            │   │   │   │   │   │   │           │                           │       ├── produto
+            │   │   │   │   │   │   │           │                           │       │   └── unario
+            │   │   │   │   │   │   │           │                           │       │       └── potencia
+            │   │   │   │   │   │   │           │                           │       │           └── posfixo
+            │   │   │   │   │   │   │           │                           │       │               └── primario
+            │   │   │   │   │   │   │           │                           │       │                   ├── DEL_ABRE_PAR (
+            │   │   │   │   │   │   │           │                           │       │                   ├── expressao
+            │   │   │   │   │   │   │           │                           │       │                   │   └── e_logico
+            │   │   │   │   │   │   │           │                           │       │                   │       └── igualdade
+            │   │   │   │   │   │   │           │                           │       │                   │           └── relacional
+            │   │   │   │   │   │   │           │                           │       │                   │               └── deslocamento
+            │   │   │   │   │   │   │           │                           │       │                   │                   └── soma
+            │   │   │   │   │   │   │           │                           │       │                   │                       ├── soma
+            │   │   │   │   │   │   │           │                           │       │                   │                       │   └── produto
+            │   │   │   │   │   │   │           │                           │       │                   │                       │       └── unario
+            │   │   │   │   │   │   │           │                           │       │                   │                       │           └── potencia
+            │   │   │   │   │   │   │           │                           │       │                   │                       │               └── posfixo
+            │   │   │   │   │   │   │           │                           │       │                   │                       │                   └── primario
+            │   │   │   │   │   │   │           │                           │       │                   │                       │                       └── IDENTIFICADOR a
+            │   │   │   │   │   │   │           │                           │       │                   │                       ├── OP_MAIS +
+            │   │   │   │   │   │   │           │                           │       │                   │                       └── produto
+            │   │   │   │   │   │   │           │                           │       │                   │                           └── unario
+            │   │   │   │   │   │   │           │                           │       │                   │                               └── potencia
+            │   │   │   │   │   │   │           │                           │       │                   │                                   └── posfixo
+            │   │   │   │   │   │   │           │                           │       │                   │                                       └── primario
+            │   │   │   │   │   │   │           │                           │       │                   │                                           └── LIT_INTEIRO 3
+            │   │   │   │   │   │   │           │                           │       │                   └── DEL_FECHA_PAR )
+            │   │   │   │   │   │   │           │                           │       ├── OP_VEZES *
+            │   │   │   │   │   │   │           │                           │       └── unario
+            │   │   │   │   │   │   │           │                           │           └── potencia
+            │   │   │   │   │   │   │           │                           │               └── posfixo
+            │   │   │   │   │   │   │           │                           │                   └── primario
+            │   │   │   │   │   │   │           │                           │                       └── IDENTIFICADOR taxa
+            │   │   │   │   │   │   │           │                           ├── OP_MENOS -
+            │   │   │   │   │   │   │           │                           └── produto
+            │   │   │   │   │   │   │           │                               ├── produto
+            │   │   │   │   │   │   │           │                               │   └── unario
+            │   │   │   │   │   │   │           │                               │       └── potencia
+            │   │   │   │   │   │   │           │                               │           ├── posfixo
+            │   │   │   │   │   │   │           │                               │           │   └── primario
+            │   │   │   │   │   │   │           │                               │           │       └── LIT_INTEIRO 2
+            │   │   │   │   │   │   │           │                               │           ├── OP_POTENCIA **
+            │   │   │   │   │   │   │           │                               │           └── unario
+            │   │   │   │   │   │   │           │                               │               └── potencia
+            │   │   │   │   │   │   │           │                               │                   └── posfixo
+            │   │   │   │   │   │   │           │                               │                       └── primario
+            │   │   │   │   │   │   │           │                               │                           └── LIT_INTEIRO 3
+            │   │   │   │   │   │   │           │                               ├── OP_DIVIDE /
+            │   │   │   │   │   │   │           │                               └── unario
+            │   │   │   │   │   │   │           │                                   └── potencia
+            │   │   │   │   │   │   │           │                                       └── posfixo
+            │   │   │   │   │   │   │           │                                           └── primario
+            │   │   │   │   │   │   │           │                                               └── LIT_INTEIRO 4
+            │   │   │   │   │   │   │           └── DEL_PONTO_VIRGULA ;
+            │   │   │   │   │   │   └── comando
+            │   │   │   │   │   │       └── declaracao
+            │   │   │   │   │   │           ├── PR_VAR var
+            │   │   │   │   │   │           ├── IDENTIFICADOR ativo
+            │   │   │   │   │   │           ├── decl_tipo
+            │   │   │   │   │   │           │   ├── DEL_DOIS_PONTOS :
+            │   │   │   │   │   │           │   └── tipo
+            │   │   │   │   │   │           │       └── PR_LOGICO logico
+            │   │   │   │   │   │           ├── decl_valor
+            │   │   │   │   │   │           │   ├── OP_ATRIBUI =
+            │   │   │   │   │   │           │   └── expressao
+            │   │   │   │   │   │           │       └── e_logico
+            │   │   │   │   │   │           │           ├── e_logico
+            │   │   │   │   │   │           │           │   └── igualdade
+            │   │   │   │   │   │           │           │       └── relacional
+            │   │   │   │   │   │           │           │           └── deslocamento
+            │   │   │   │   │   │           │           │               └── soma
+            │   │   │   │   │   │           │           │                   └── produto
+            │   │   │   │   │   │           │           │                       └── unario
+            │   │   │   │   │   │           │           │                           ├── OP_NAO_LOGICO !
+            │   │   │   │   │   │           │           │                           └── unario
+            │   │   │   │   │   │           │           │                               └── potencia
+            │   │   │   │   │   │           │           │                                   └── posfixo
+            │   │   │   │   │   │           │           │                                       └── primario
+            │   │   │   │   │   │           │           │                                           ├── DEL_ABRE_PAR (
+            │   │   │   │   │   │           │           │                                           ├── expressao
+            │   │   │   │   │   │           │           │                                           │   └── e_logico
+            │   │   │   │   │   │           │           │                                           │       └── igualdade
+            │   │   │   │   │   │           │           │                                           │           └── relacional
+            │   │   │   │   │   │           │           │                                           │               ├── relacional
+            │   │   │   │   │   │           │           │                                           │               │   └── deslocamento
+            │   │   │   │   │   │           │           │                                           │               │       └── soma
+            │   │   │   │   │   │           │           │                                           │               │           └── produto
+            │   │   │   │   │   │           │           │                                           │               │               └── unario
+            │   │   │   │   │   │           │           │                                           │               │                   └── potencia
+            │   │   │   │   │   │           │           │                                           │               │                       └── posfixo
+            │   │   │   │   │   │           │           │                                           │               │                           └── primario
+            │   │   │   │   │   │           │           │                                           │               │                               └── IDENTIFICADOR a
+            │   │   │   │   │   │           │           │                                           │               ├── OP_MAIOR >
+            │   │   │   │   │   │           │           │                                           │               └── deslocamento
+            │   │   │   │   │   │           │           │                                           │                   └── soma
+            │   │   │   │   │   │           │           │                                           │                       └── produto
+            │   │   │   │   │   │           │           │                                           │                           └── unario
+            │   │   │   │   │   │           │           │                                           │                               └── potencia
+            │   │   │   │   │   │           │           │                                           │                                   └── posfixo
+            │   │   │   │   │   │           │           │                                           │                                       └── primario
+            │   │   │   │   │   │           │           │                                           │                                           └── IDENTIFICADOR LIMITE
+            │   │   │   │   │   │           │           │                                           └── DEL_FECHA_PAR )
+            │   │   │   │   │   │           │           ├── OP_E_LOGICO &&
+            │   │   │   │   │   │           │           └── igualdade
+            │   │   │   │   │   │           │               └── relacional
+            │   │   │   │   │   │           │                   └── deslocamento
+            │   │   │   │   │   │           │                       └── soma
+            │   │   │   │   │   │           │                           └── produto
+            │   │   │   │   │   │           │                               └── unario
+            │   │   │   │   │   │           │                                   └── potencia
+            │   │   │   │   │   │           │                                       └── posfixo
+            │   │   │   │   │   │           │                                           └── primario
+            │   │   │   │   │   │           │                                               ├── DEL_ABRE_PAR (
+            │   │   │   │   │   │           │                                               ├── expressao
+            │   │   │   │   │   │           │                                               │   ├── expressao
+            │   │   │   │   │   │           │                                               │   │   └── e_logico
+            │   │   │   │   │   │           │                                               │   │       └── igualdade
+            │   │   │   │   │   │           │                                               │   │           ├── igualdade
+            │   │   │   │   │   │           │                                               │   │           │   └── relacional
+            │   │   │   │   │   │           │                                               │   │           │       └── deslocamento
+            │   │   │   │   │   │           │                                               │   │           │           └── soma
+            │   │   │   │   │   │           │                                               │   │           │               └── produto
+            │   │   │   │   │   │           │                                               │   │           │                   └── unario
+            │   │   │   │   │   │           │                                               │   │           │                       └── potencia
+            │   │   │   │   │   │           │                                               │   │           │                           └── posfixo
+            │   │   │   │   │   │           │                                               │   │           │                               └── primario
+            │   │   │   │   │   │           │                                               │   │           │                                   └── IDENTIFICADOR a
+            │   │   │   │   │   │           │                                               │   │           ├── OP_DIFERENTE !=
+            │   │   │   │   │   │           │                                               │   │           └── relacional
+            │   │   │   │   │   │           │                                               │   │               └── deslocamento
+            │   │   │   │   │   │           │                                               │   │                   └── soma
+            │   │   │   │   │   │           │                                               │   │                       └── produto
+            │   │   │   │   │   │           │                                               │   │                           └── unario
+            │   │   │   │   │   │           │                                               │   │                               └── potencia
+            │   │   │   │   │   │           │                                               │   │                                   └── posfixo
+            │   │   │   │   │   │           │                                               │   │                                       └── primario
+            │   │   │   │   │   │           │                                               │   │                                           └── LIT_INTEIRO 0
+            │   │   │   │   │   │           │                                               │   ├── OP_OU_LOGICO ||
+            │   │   │   │   │   │           │                                               │   └── e_logico
+            │   │   │   │   │   │           │                                               │       └── igualdade
+            │   │   │   │   │   │           │                                               │           ├── igualdade
+            │   │   │   │   │   │           │                                               │           │   └── relacional
+            │   │   │   │   │   │           │                                               │           │       └── deslocamento
+            │   │   │   │   │   │           │                                               │           │           └── soma
+            │   │   │   │   │   │           │                                               │           │               └── produto
+            │   │   │   │   │   │           │                                               │           │                   └── unario
+            │   │   │   │   │   │           │                                               │           │                       └── potencia
+            │   │   │   │   │   │           │                                               │           │                           └── posfixo
+            │   │   │   │   │   │           │                                               │           │                               └── primario
+            │   │   │   │   │   │           │                                               │           │                                   └── IDENTIFICADOR b
+            │   │   │   │   │   │           │                                               │           ├── OP_IGUAL ==
+            │   │   │   │   │   │           │                                               │           └── relacional
+            │   │   │   │   │   │           │                                               │               └── deslocamento
+            │   │   │   │   │   │           │                                               │                   └── soma
+            │   │   │   │   │   │           │                                               │                       └── produto
+            │   │   │   │   │   │           │                                               │                           └── unario
+            │   │   │   │   │   │           │                                               │                               └── potencia
+            │   │   │   │   │   │           │                                               │                                   └── posfixo
+            │   │   │   │   │   │           │                                               │                                       └── primario
+            │   │   │   │   │   │           │                                               │                                           └── LIT_INTEIRO 1
+            │   │   │   │   │   │           │                                               └── DEL_FECHA_PAR )
+            │   │   │   │   │   │           └── DEL_PONTO_VIRGULA ;
+            │   │   │   │   │   └── comando
+            │   │   │   │   │       ├── IDENTIFICADOR b
+            │   │   │   │   │       ├── sufixos
+            │   │   │   │   │       ├── op_atribuicao
+            │   │   │   │   │       │   └── OP_ATRIBUI =
+            │   │   │   │   │       ├── expressao
+            │   │   │   │   │       │   └── e_logico
+            │   │   │   │   │       │       └── igualdade
+            │   │   │   │   │       │           └── relacional
+            │   │   │   │   │       │               └── deslocamento
+            │   │   │   │   │       │                   └── soma
+            │   │   │   │   │       │                       ├── soma
+            │   │   │   │   │       │                       │   └── produto
+            │   │   │   │   │       │                       │       └── unario
+            │   │   │   │   │       │                       │           └── potencia
+            │   │   │   │   │       │                       │               └── posfixo
+            │   │   │   │   │       │                       │                   └── primario
+            │   │   │   │   │       │                       │                       ├── IDENTIFICADOR dobro
+            │   │   │   │   │       │                       │                       ├── DEL_ABRE_PAR (
+            │   │   │   │   │       │                       │                       ├── args_opt
+            │   │   │   │   │       │                       │                       │   └── argumentos
+            │   │   │   │   │       │                       │                       │       └── expressao
+            │   │   │   │   │       │                       │                       │           └── e_logico
+            │   │   │   │   │       │                       │                       │               └── igualdade
+            │   │   │   │   │       │                       │                       │                   └── relacional
+            │   │   │   │   │       │                       │                       │                       └── deslocamento
+            │   │   │   │   │       │                       │                       │                           └── soma
+            │   │   │   │   │       │                       │                       │                               └── produto
+            │   │   │   │   │       │                       │                       │                                   └── unario
+            │   │   │   │   │       │                       │                       │                                       └── potencia
+            │   │   │   │   │       │                       │                       │                                           └── posfixo
+            │   │   │   │   │       │                       │                       │                                               └── primario
+            │   │   │   │   │       │                       │                       │                                                   └── IDENTIFICADOR a
+            │   │   │   │   │       │                       │                       └── DEL_FECHA_PAR )
+            │   │   │   │   │       │                       ├── OP_MAIS +
+            │   │   │   │   │       │                       └── produto
+            │   │   │   │   │       │                           └── unario
+            │   │   │   │   │       │                               └── potencia
+            │   │   │   │   │       │                                   └── posfixo
+            │   │   │   │   │       │                                       └── primario
+            │   │   │   │   │       │                                           └── LIT_INTEIRO 1
+            │   │   │   │   │       └── DEL_PONTO_VIRGULA ;
+            │   │   │   │   └── comando
+            │   │   │   │       └── condicional
+            │   │   │   │           ├── PR_SE se
+            │   │   │   │           ├── DEL_ABRE_PAR (
+            │   │   │   │           ├── expressao
+            │   │   │   │           │   └── e_logico
+            │   │   │   │           │       ├── e_logico
+            │   │   │   │           │       │   └── igualdade
+            │   │   │   │           │       │       └── relacional
+            │   │   │   │           │       │           └── deslocamento
+            │   │   │   │           │       │               └── soma
+            │   │   │   │           │       │                   └── produto
+            │   │   │   │           │       │                       └── unario
+            │   │   │   │           │       │                           └── potencia
+            │   │   │   │           │       │                               └── posfixo
+            │   │   │   │           │       │                                   └── primario
+            │   │   │   │           │       │                                       └── IDENTIFICADOR ativo
+            │   │   │   │           │       ├── OP_E_LOGICO &&
+            │   │   │   │           │       └── igualdade
+            │   │   │   │           │           └── relacional
+            │   │   │   │           │               ├── relacional
+            │   │   │   │           │               │   └── deslocamento
+            │   │   │   │           │               │       └── soma
+            │   │   │   │           │               │           └── produto
+            │   │   │   │           │               │               └── unario
+            │   │   │   │           │               │                   └── potencia
+            │   │   │   │           │               │                       └── posfixo
+            │   │   │   │           │               │                           └── primario
+            │   │   │   │           │               │                               └── IDENTIFICADOR media
+            │   │   │   │           │               ├── OP_MAIOR_IGUAL >=
+            │   │   │   │           │               └── deslocamento
+            │   │   │   │           │                   └── soma
+            │   │   │   │           │                       └── produto
+            │   │   │   │           │                           └── unario
+            │   │   │   │           │                               └── potencia
+            │   │   │   │           │                                   └── posfixo
+            │   │   │   │           │                                       └── primario
+            │   │   │   │           │                                           └── LIT_REAL 1.5
+            │   │   │   │           ├── DEL_FECHA_PAR )
+            │   │   │   │           ├── bloco
+            │   │   │   │           │   ├── DEL_ABRE_CHA {
+            │   │   │   │           │   ├── comandos
+            │   │   │   │           │   │   ├── comandos
+            │   │   │   │           │   │   └── comando
+            │   │   │   │           │   │       ├── escrita
+            │   │   │   │           │   │       │   ├── PR_ESCREVA escreva
+            │   │   │   │           │   │       │   ├── DEL_ABRE_PAR (
+            │   │   │   │           │   │       │   ├── args_opt
+            │   │   │   │           │   │       │   │   └── argumentos
+            │   │   │   │           │   │       │   │       ├── argumentos
+            │   │   │   │           │   │       │   │       │   └── expressao
+            │   │   │   │           │   │       │   │       │       └── e_logico
+            │   │   │   │           │   │       │   │       │           └── igualdade
+            │   │   │   │           │   │       │   │       │               └── relacional
+            │   │   │   │           │   │       │   │       │                   └── deslocamento
+            │   │   │   │           │   │       │   │       │                       └── soma
+            │   │   │   │           │   │       │   │       │                           └── produto
+            │   │   │   │           │   │       │   │       │                               └── unario
+            │   │   │   │           │   │       │   │       │                                   └── potencia
+            │   │   │   │           │   │       │   │       │                                       └── posfixo
+            │   │   │   │           │   │       │   │       │                                           └── primario
+            │   │   │   │           │   │       │   │       │                                               └── IDENTIFICADOR rotulo
+            │   │   │   │           │   │       │   │       ├── DEL_VIRGULA ,
+            │   │   │   │           │   │       │   │       └── expressao
+            │   │   │   │           │   │       │   │           └── e_logico
+            │   │   │   │           │   │       │   │               └── igualdade
+            │   │   │   │           │   │       │   │                   └── relacional
+            │   │   │   │           │   │       │   │                       └── deslocamento
+            │   │   │   │           │   │       │   │                           └── soma
+            │   │   │   │           │   │       │   │                               └── produto
+            │   │   │   │           │   │       │   │                                   └── unario
+            │   │   │   │           │   │       │   │                                       └── potencia
+            │   │   │   │           │   │       │   │                                           └── posfixo
+            │   │   │   │           │   │       │   │                                               └── primario
+            │   │   │   │           │   │       │   │                                                   └── IDENTIFICADOR media
+            │   │   │   │           │   │       │   └── DEL_FECHA_PAR )
+            │   │   │   │           │   │       └── DEL_PONTO_VIRGULA ;
+            │   │   │   │           │   └── DEL_FECHA_CHA }
+            │   │   │   │           ├── PR_SENAO senao
+            │   │   │   │           └── condicional
+            │   │   │   │               ├── PR_SE se
+            │   │   │   │               ├── DEL_ABRE_PAR (
+            │   │   │   │               ├── expressao
+            │   │   │   │               │   └── e_logico
+            │   │   │   │               │       └── igualdade
+            │   │   │   │               │           ├── igualdade
+            │   │   │   │               │           │   └── relacional
+            │   │   │   │               │           │       └── deslocamento
+            │   │   │   │               │           │           └── soma
+            │   │   │   │               │           │               └── produto
+            │   │   │   │               │           │                   ├── produto
+            │   │   │   │               │           │                   │   └── unario
+            │   │   │   │               │           │                   │       └── potencia
+            │   │   │   │               │           │                   │           └── posfixo
+            │   │   │   │               │           │                   │               └── primario
+            │   │   │   │               │           │                   │                   └── IDENTIFICADOR a
+            │   │   │   │               │           │                   ├── OP_RESTO %
+            │   │   │   │               │           │                   └── unario
+            │   │   │   │               │           │                       └── potencia
+            │   │   │   │               │           │                           └── posfixo
+            │   │   │   │               │           │                               └── primario
+            │   │   │   │               │           │                                   └── LIT_INTEIRO 2
+            │   │   │   │               │           ├── OP_IGUAL ==
+            │   │   │   │               │           └── relacional
+            │   │   │   │               │               └── deslocamento
+            │   │   │   │               │                   └── soma
+            │   │   │   │               │                       └── produto
+            │   │   │   │               │                           └── unario
+            │   │   │   │               │                               └── potencia
+            │   │   │   │               │                                   └── posfixo
+            │   │   │   │               │                                       └── primario
+            │   │   │   │               │                                           └── LIT_INTEIRO 1
+            │   │   │   │               ├── DEL_FECHA_PAR )
+            │   │   │   │               ├── bloco
+            │   │   │   │               │   ├── DEL_ABRE_CHA {
+            │   │   │   │               │   ├── comandos
+            │   │   │   │               │   │   ├── comandos
+            │   │   │   │               │   │   └── comando
+            │   │   │   │               │   │       ├── escrita
+            │   │   │   │               │   │       │   ├── PR_ESCREVA escreva
+            │   │   │   │               │   │       │   ├── DEL_ABRE_PAR (
+            │   │   │   │               │   │       │   ├── args_opt
+            │   │   │   │               │   │       │   │   └── argumentos
+            │   │   │   │               │   │       │   │       └── expressao
+            │   │   │   │               │   │       │   │           └── e_logico
+            │   │   │   │               │   │       │   │               └── igualdade
+            │   │   │   │               │   │       │   │                   └── relacional
+            │   │   │   │               │   │       │   │                       └── deslocamento
+            │   │   │   │               │   │       │   │                           └── soma
+            │   │   │   │               │   │       │   │                               └── produto
+            │   │   │   │               │   │       │   │                                   └── unario
+            │   │   │   │               │   │       │   │                                       └── potencia
+            │   │   │   │               │   │       │   │                                           └── posfixo
+            │   │   │   │               │   │       │   │                                               └── primario
+            │   │   │   │               │   │       │   │                                                   └── LIT_TEXTO "impar"
+            │   │   │   │               │   │       │   └── DEL_FECHA_PAR )
+            │   │   │   │               │   │       └── DEL_PONTO_VIRGULA ;
+            │   │   │   │               │   └── DEL_FECHA_CHA }
+            │   │   │   │               ├── PR_SENAO senao
+            │   │   │   │               └── bloco
+            │   │   │   │                   ├── DEL_ABRE_CHA {
+            │   │   │   │                   ├── comandos
+            │   │   │   │                   │   ├── comandos
+            │   │   │   │                   │   └── comando
+            │   │   │   │                   │       ├── escrita
+            │   │   │   │                   │       │   ├── PR_ESCREVA escreva
+            │   │   │   │                   │       │   ├── DEL_ABRE_PAR (
+            │   │   │   │                   │       │   ├── args_opt
+            │   │   │   │                   │       │   │   └── argumentos
+            │   │   │   │                   │       │   │       └── expressao
+            │   │   │   │                   │       │   │           └── e_logico
+            │   │   │   │                   │       │   │               └── igualdade
+            │   │   │   │                   │       │   │                   └── relacional
+            │   │   │   │                   │       │   │                       └── deslocamento
+            │   │   │   │                   │       │   │                           └── soma
+            │   │   │   │                   │       │   │                               └── produto
+            │   │   │   │                   │       │   │                                   └── unario
+            │   │   │   │                   │       │   │                                       └── potencia
+            │   │   │   │                   │       │   │                                           └── posfixo
+            │   │   │   │                   │       │   │                                               └── primario
+            │   │   │   │                   │       │   │                                                   └── LIT_TEXTO "par"
+            │   │   │   │                   │       │   └── DEL_FECHA_PAR )
+            │   │   │   │                   │       └── DEL_PONTO_VIRGULA ;
+            │   │   │   │                   └── DEL_FECHA_CHA }
+            │   │   │   └── comando
+            │   │   │       └── enquanto
+            │   │   │           ├── PR_ENQUANTO enquanto
+            │   │   │           ├── DEL_ABRE_PAR (
+            │   │   │           ├── expressao
+            │   │   │           │   └── e_logico
+            │   │   │           │       └── igualdade
+            │   │   │           │           └── relacional
+            │   │   │           │               ├── relacional
+            │   │   │           │               │   └── deslocamento
+            │   │   │           │               │       └── soma
+            │   │   │           │               │           └── produto
+            │   │   │           │               │               └── unario
+            │   │   │           │               │                   └── potencia
+            │   │   │           │               │                       └── posfixo
+            │   │   │           │               │                           └── primario
+            │   │   │           │               │                               └── IDENTIFICADOR b
+            │   │   │           │               ├── OP_MAIOR >
+            │   │   │           │               └── deslocamento
+            │   │   │           │                   └── soma
+            │   │   │           │                       └── produto
+            │   │   │           │                           └── unario
+            │   │   │           │                               └── potencia
+            │   │   │           │                                   └── posfixo
+            │   │   │           │                                       └── primario
+            │   │   │           │                                           └── LIT_INTEIRO 0
+            │   │   │           ├── DEL_FECHA_PAR )
+            │   │   │           └── bloco
+            │   │   │               ├── DEL_ABRE_CHA {
+            │   │   │               ├── comandos
+            │   │   │               │   ├── comandos
+            │   │   │               │   └── comando
+            │   │   │               │       ├── IDENTIFICADOR b
+            │   │   │               │       ├── sufixos
+            │   │   │               │       ├── op_atribuicao
+            │   │   │               │       │   └── OP_MENOS_ATRIBUI -=
+            │   │   │               │       ├── expressao
+            │   │   │               │       │   └── e_logico
+            │   │   │               │       │       └── igualdade
+            │   │   │               │       │           └── relacional
+            │   │   │               │       │               └── deslocamento
+            │   │   │               │       │                   └── soma
+            │   │   │               │       │                       └── produto
+            │   │   │               │       │                           └── unario
+            │   │   │               │       │                               └── potencia
+            │   │   │               │       │                                   └── posfixo
+            │   │   │               │       │                                       └── primario
+            │   │   │               │       │                                           └── LIT_INTEIRO 5
+            │   │   │               │       └── DEL_PONTO_VIRGULA ;
+            │   │   │               └── DEL_FECHA_CHA }
+            │   │   └── comando
+            │   │       └── para
+            │   │           ├── PR_PARA para
+            │   │           ├── IDENTIFICADOR i
+            │   │           ├── OP_ATRIBUI =
+            │   │           ├── expressao
+            │   │           │   └── e_logico
+            │   │           │       └── igualdade
+            │   │           │           └── relacional
+            │   │           │               └── deslocamento
+            │   │           │                   └── soma
+            │   │           │                       └── produto
+            │   │           │                           └── unario
+            │   │           │                               └── potencia
+            │   │           │                                   └── posfixo
+            │   │           │                                       └── primario
+            │   │           │                                           └── LIT_INTEIRO 1
+            │   │           ├── OP_INTERVALO ..
+            │   │           ├── expressao
+            │   │           │   └── e_logico
+            │   │           │       └── igualdade
+            │   │           │           └── relacional
+            │   │           │               └── deslocamento
+            │   │           │                   └── soma
+            │   │           │                       └── produto
+            │   │           │                           └── unario
+            │   │           │                               └── potencia
+            │   │           │                                   └── posfixo
+            │   │           │                                       └── primario
+            │   │           │                                           └── LIT_INTEIRO 10
+            │   │           ├── PR_PASSO passo
+            │   │           ├── expressao
+            │   │           │   └── e_logico
+            │   │           │       └── igualdade
+            │   │           │           └── relacional
+            │   │           │               └── deslocamento
+            │   │           │                   └── soma
+            │   │           │                       └── produto
+            │   │           │                           └── unario
+            │   │           │                               └── potencia
+            │   │           │                                   └── posfixo
+            │   │           │                                       └── primario
+            │   │           │                                           └── LIT_INTEIRO 2
+            │   │           └── bloco
+            │   │               ├── DEL_ABRE_CHA {
+            │   │               ├── comandos
+            │   │               │   ├── comandos
+            │   │               │   └── comando
+            │   │               │       ├── IDENTIFICADOR a
+            │   │               │       ├── sufixos
+            │   │               │       ├── op_atribuicao
+            │   │               │       │   └── OP_MAIS_ATRIBUI +=
+            │   │               │       ├── expressao
+            │   │               │       │   └── e_logico
+            │   │               │       │       └── igualdade
+            │   │               │       │           └── relacional
+            │   │               │       │               └── deslocamento
+            │   │               │       │                   ├── deslocamento
+            │   │               │       │                   │   └── soma
+            │   │               │       │                   │       └── produto
+            │   │               │       │                   │           └── unario
+            │   │               │       │                   │               └── potencia
+            │   │               │       │                   │                   └── posfixo
+            │   │               │       │                   │                       └── primario
+            │   │               │       │                   │                           └── IDENTIFICADOR i
+            │   │               │       │                   ├── OP_DESLOCA_ESQ <<
+            │   │               │       │                   └── soma
+            │   │               │       │                       └── produto
+            │   │               │       │                           └── unario
+            │   │               │       │                               └── potencia
+            │   │               │       │                                   └── posfixo
+            │   │               │       │                                       └── primario
+            │   │               │       │                                           └── LIT_INTEIRO 1
+            │   │               │       └── DEL_PONTO_VIRGULA ;
+            │   │               └── DEL_FECHA_CHA }
+            │   └── comando
+            │       ├── retorno
+            │       │   ├── PR_RETORNE retorne
+            │       │   └── expressao
+            │       │       └── e_logico
+            │       │           └── igualdade
+            │       │               └── relacional
+            │       │                   └── deslocamento
+            │       │                       └── soma
+            │       │                           └── produto
+            │       │                               └── unario
+            │       │                                   └── potencia
+            │       │                                       └── posfixo
+            │       │                                           └── primario
+            │       │                                               └── LIT_INTEIRO 0
+            │       └── DEL_PONTO_VIRGULA ;
+            └── DEL_FECHA_CHA }

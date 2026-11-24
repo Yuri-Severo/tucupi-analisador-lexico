@@ -47,6 +47,13 @@ javac -encoding UTF-8 -d out $(find src/main/java src/test/java gen -name '*.jav
 echo ">> testes do analisador sintatico"
 java -cp out "${PKG}.TestesSintaticos" testes/sintatico || true
 
+echo ">> testes LL(1) e SLR(1)"
+java -cp out "${PKG}.TestesLL1SLR" testes/sintatico || true
+
+echo ""
+echo "############ LL(1) e SLR(1): exemplos/06_requisitos_minimos.tcp ############"
+java -cp out "${PKG}.MainAnalisadores" --resumo exemplos/06_requisitos_minimos.tcp || true
+
 for arquivo in exemplos/04_sintatico_valido.tcp exemplos/05_sintatico_erro.tcp; do
   echo ""
   echo "############ ${arquivo} ############"

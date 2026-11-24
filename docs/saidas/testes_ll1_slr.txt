@@ -1,0 +1,50 @@
+
+== 1. Conjuntos FIRST/FOLLOW e deteccao de conflitos (livro-texto) ==
+  [PASSOU] FIRST(E) = { (, id }
+  [PASSOU] FOLLOW(E) = { ), $ }
+  [PASSOU] FOLLOW(T) = { +, ), $ }
+  [PASSOU] FOLLOW(F) = { *, +, ), $ }
+  [PASSOU] EP e anulavel (eps)
+  [PASSOU] tabela LL(1) do livro-texto nao tem conflito
+  [PASSOU] recursao a esquerda e DETECTADA como nao-LL(1)
+  [PASSOU] gramatica ambigua e DETECTADA como nao-SLR(1)
+  [PASSOU] expressoes do livro-texto sao SLR(1)
+  [PASSOU] SLR(1) aceita "x + y * (z + w)"
+  [PASSOU] SLR(1) rejeita "x + * y" em 1:5
+
+== 2. Gramaticas da Tucupi: LL(1) e SLR(1) sem conflitos ==
+  [PASSOU] gramatica LL(1) da Tucupi: 0 conflitos
+  [PASSOU] gramatica SLR(1) da Tucupi: 0 conflitos
+
+== 3. Casos validos: aceitos pelos analisadores LL(1) e SLR(1) ==
+  [PASSOU] 01_declaracao_simples.tcp          LL(1): aceito                 SLR(1): aceito
+  [PASSOU] 02_precedencia.tcp                 LL(1): aceito                 SLR(1): aceito
+  [PASSOU] 03_se.tcp                          LL(1): aceito                 SLR(1): aceito
+  [PASSOU] 04_se_senao.tcp                    LL(1): aceito                 SLR(1): aceito
+  [PASSOU] 05_enquanto.tcp                    LL(1): aceito                 SLR(1): aceito
+  [PASSOU] 06_funcao.tcp                      LL(1): aceito                 SLR(1): aceito
+  [PASSOU] 07_chamada.tcp                     LL(1): aceito                 SLR(1): aceito
+  [PASSOU] 08_principal.tcp                   LL(1): aceito                 SLR(1): aceito
+  [PASSOU] 09_para_e_atribuicoes.tcp          LL(1): aceito                 SLR(1): aceito
+
+== 4. Casos invalidos: rejeitados na posicao indicada (espera-erro) ==
+  [PASSOU] 01_ponto_virgula_ausente.tcp       LL(1): rejeitado em 5:5       SLR(1): rejeitado em 5:5
+  [PASSOU] 02_fecha_parentese_ausente.tcp     LL(1): rejeitado em 4:15      SLR(1): rejeitado em 4:15
+  [PASSOU] 03_fecha_chave_ausente.tcp         LL(1): rejeitado em 6:1       SLR(1): rejeitado em 6:1
+  [PASSOU] 04_expressao_incompleta.tcp        LL(1): rejeitado em 4:27      SLR(1): rejeitado em 4:27
+  [PASSOU] 05_token_inesperado.tcp            LL(1): rejeitado em 4:15      SLR(1): rejeitado em 4:15
+  [PASSOU] 06_senao_sem_se.tcp                LL(1): rejeitado em 4:5       SLR(1): rejeitado em 4:5
+  [PASSOU] 07_declaracao_apos_funcao.tcp      LL(1): rejeitado em 4:1       SLR(1): rejeitado em 4:1
+  [PASSOU] 08_sem_tipo_de_retorno.tcp         LL(1): rejeitado em 3:20      SLR(1): rejeitado em 3:20
+  [PASSOU] 09_comparacao_como_comando.tcp     LL(1): rejeitado em 4:7       SLR(1): rejeitado em 4:7
+  [PASSOU] 10_sem_cabecalho.tcp               LL(1): rejeitado em 2:1       SLR(1): rejeitado em 2:1
+
+== 5. Exemplos: mesmo veredito nos tres analisadores (recursivo, LL(1), SLR(1)) ==
+  [PASSOU] 01_valido.tcp                      recursivo=aceito LL(1)=aceito SLR(1)=aceito
+  [PASSOU] 02_erros.tcp                       recursivo=rejeitado em 12:23 LL(1)=rejeitado em 12:23 SLR(1)=rejeitado em 12:23
+  [PASSOU] 03_unicode.tcp                     recursivo=aceito LL(1)=aceito SLR(1)=aceito
+  [PASSOU] 04_sintatico_valido.tcp            recursivo=aceito LL(1)=aceito SLR(1)=aceito
+  [PASSOU] 05_sintatico_erro.tcp              recursivo=rejeitado em 6:5 LL(1)=rejeitado em 6:5 SLR(1)=rejeitado em 6:5
+  [PASSOU] 06_requisitos_minimos.tcp          recursivo=aceito LL(1)=aceito SLR(1)=aceito
+
+Resumo: 38 passaram, 0 falharam.
