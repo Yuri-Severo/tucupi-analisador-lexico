@@ -64,7 +64,7 @@ Belém, PA, Brasil}}
 \maketitle
 
 \begin{abstract}
-Este trabalho apresenta a Tucupi, uma linguagem imperativa experimental com palavras reservadas em português, e três analisadores para ela. O analisador léxico é gerado pelo JFlex~1.9.1. A gramática foi transformada, na ordem exigida pela disciplina (eliminação de ambiguidade, precedência e associatividade, remoção da recursão à esquerda e fatoração), até ser LL(1). Sobre ela foram implementados em Java puro o cálculo de FIRST e FOLLOW, a tabela de análise LL(1) e o analisador com pilha e operação MATCH. Para a análise ascendente, a mesma linguagem foi reescrita para SLR(1): construíram-se a coleção canônica de 184 estados de itens LR(0), a tabela ACTION/GOTO e o algoritmo de deslocamento e redução. A tabela LL(1) tem 450 casas preenchidas e nenhum conflito; a SLR(1) não tem conflito. Os 38 casos novos de teste passaram, assim como os 19 casos da etapa anterior, e os três analisadores (descida recursiva, LL(1) e SLR(1)) dão o mesmo veredito em todos os exemplos. Uma limitação importante é a ausência da construção \cod{do/while}.
+Este trabalho apresenta a Tucupi, uma linguagem imperativa experimental com palavras reservadas em português, e três analisadores para ela. O analisador léxico é gerado pelo JFlex~1.9.1. A gramática foi transformada, na ordem exigida pela disciplina (eliminação de ambiguidade, precedência e associatividade, remoção da recursão à esquerda e fatoração), até ser LL(1). Sobre ela foram implementados em Java puro o cálculo de FIRST e FOLLOW, a tabela de análise LL(1) e o analisador com pilha e operação MATCH. Para a análise ascendente, a mesma linguagem foi reescrita para SLR(1): construíram-se a coleção canônica de 184 estados de itens LR(0), a tabela ACTION/GOTO e o algoritmo de deslocamento e redução. A tabela LL(1) tem 450 casas preenchidas e nenhum conflito; a tabela SLR(1) não tem conflito. Os 38 casos novos de teste passaram, assim como os 19 casos da etapa anterior, e os três analisadores (descida recursiva, LL(1) e SLR(1)) dão o mesmo veredito em todos os exemplos. Uma limitação importante é a ausência da construção \cod{do/while}.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -73,39 +73,64 @@ análise léxica, JFlex, análise sintática LL(1), análise sintática SLR(1), 
 
 \section{Introdução}
 
+Um compilador costuma ser organizado em fases. As duas primeiras, a análise léxica e a análise sintática, formam a base do \emph{front-end}~\cite{aho2006}. A análise léxica agrupa caracteres em \emph{tokens}; a análise sintática verifica se a sequência de tokens obedece à estrutura da linguagem, descrita por uma gramática livre de contexto~\cite{chomsky1956}. Neste trabalho, o JFlex gera o analisador léxico, e a fase sintática é implementada à mão.
+
 O trabalho pede a implementação de um analisador léxico e de dois analisadores sintáticos para uma linguagem escolhida pela equipe: um LL(1) e um SLR(1). Os algoritmos devem ser implementados em programação pura, sem geradores de analisadores sintáticos. A equipe tem quatro integrantes, o que dispensa o conversor automático de gramática exigido de equipes maiores, mas a transformação da gramática até LL(1) é exigida e foi feita e documentada.
 
-A Tabela~\ref{tab:requisitos} relaciona cada exigência do enunciado com a parte do projeto que a atende.
+As contribuições desta versão são: (i) a transformação documentada da gramática até LL(1), na ordem exigida; (ii) o cálculo automático de FIRST e FOLLOW; (iii) a tabela de análise LL(1) e o analisador com pilha e MATCH; (iv) a reescrita da linguagem para SLR(1), a coleção de itens LR(0), a tabela ACTION/GOTO e o analisador SLR(1); e (v) um conjunto de testes que compara os três analisadores. O analisador de descida recursiva da etapa anterior foi mantido como referência. O código é uma implementação própria, feita pelos integrantes da equipe, e está no repositório do projeto: \url{https://github.com/Yuri-Severo/tucupi-analisador-lexico}. A Tabela~\ref{tab:exigencias} indica onde cada exigência do trabalho é atendida.
 
 \begin{table}[t]
 \caption{Exigências do trabalho e onde são atendidas}
-\label{tab:requisitos}
+\label{tab:exigencias}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{3.6cm}p{3.9cm}@{}}
+\begin{tabular}{@{}ll@{}}
 \toprule
-Exigência & Onde está \\
+Exigência & Onde está no artigo \\
 \midrule
-Analisador léxico (JFlex) & \cod{tucupi.flex} (sem alterações) \\
-Gramática LL(1) transformada & seção~\ref{sec:transformacao} \\
-FIRST, FOLLOW, tabela, MATCH & seção~\ref{sec:ll1} \\
-Gramática SLR(1), itens LR(0), tabela & seção~\ref{sec:slr} \\
-Declarações (\cod{inteiro}, \cod{real}) & Listagem~\ref{lst:requisitos} \\
-Bloco principal & \cod{funcao principal()} \\
-Condicionais \cod{se}/\cod{senao} & Listagem~\ref{lst:requisitos} \\
-Equações matemáticas e regras lógicas & Listagem~\ref{lst:requisitos} \\
-Teste dos analisadores & seção~\ref{sec:resultados} \\
+Analisador léxico (JFlex) & Seção III (especificação inalterada) \\
+Gramática LL(1) transformada & Seção IV \\
+FIRST, FOLLOW, tabela e MATCH & Seção V \\
+Gramática SLR(1), itens LR(0) e tabela & Seção VI \\
+Declarações (inteiro, real) & Listagem 1 \\
+Bloco principal (\cod{principal}) & Listagem 1 \\
+Condicionais se/senao & Listagem 1 \\
+Equações e regras lógicas & Listagem 1 \\
+Testes dos analisadores & Seção XI \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-As contribuições desta versão são: (i)~a transformação documentada da gramática até LL(1), na ordem exigida; (ii)~o cálculo automático de FIRST e FOLLOW; (iii)~a tabela de análise LL(1) e o analisador com pilha e MATCH; (iv)~a reescrita da linguagem para SLR(1), a coleção de itens LR(0), a tabela ACTION/GOTO e o analisador SLR(1); e (v)~um conjunto de testes que compara os três analisadores. O analisador de descida recursiva da etapa anterior foi mantido como referência. O código e as saídas citadas estão no repositório do projeto\footnote{\url{https://github.com/Yuri-Severo/tucupi-analisador-lexico}}.
-
 \section{A Linguagem Tucupi}
 
-A Tucupi é imperativa, tem palavras reservadas em português e cinco tipos primitivos: \cod{inteiro}, \cod{real}, \cod{texto}, \cod{caractere} e \cod{logico}. Um programa começa com \cod{programa Nome;}, segue com declarações globais e termina com uma lista de funções. Não há palavra reservada \cod{main}: o bloco de execução principal é a função chamada \cod{principal}.
+A Tucupi é imperativa, tem palavras reservadas em português e cinco tipos primitivos: \cod{inteiro}, \cod{real}, \cod{texto}, \cod{caractere} e \cod{logico}. Um programa começa com \cod{programa Nome;}, segue com declarações globais e termina com uma lista de funções. Não há palavra reservada \cod{main}: o bloco de execução principal é a função chamada \cod{principal}. A Tabela~\ref{tab:recursos} resume os recursos reconhecidos pelos analisadores sintáticos.
 
-A Listagem~\ref{lst:requisitos} mostra um programa que reúne os recursos exigidos pelo enunciado. Ele é o exemplo \cod{exemplos/06\_requisitos\_minimos.tcp} e é aceito pelos três analisadores.
+\begin{table}[t]
+\caption{Recursos da Tucupi reconhecidos pelos analisadores sintáticos}
+\label{tab:recursos}
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Recurso & Exemplo \\
+\midrule
+Declaração & \cod{var x : inteiro = 10;} \\
+Constante & \cod{constante LIMITE : inteiro = 100;} \\
+Função & \cod{funcao principal() -> inteiro} \\
+Condicional & \cod{se (...) \{ ... \} senao \{ ... \}} \\
+Repetição & \cod{enquanto (n > 0) \{ ... \}} \\
+Repetição com contador & \cod{para i = 1 .. 10 passo 2 \{ ... \}} \\
+Aritmética & \cod{x + y * 2}, \cod{2.0 ** 10} \\
+Comparação e lógica & \cod{x > 10 \&\& ativo} \\
+Atribuição composta & \cod{soma += i << 1;} \\
+Chamada & \cod{dobro(dobro(3) + 1)} \\
+Índice e campo & \cod{dados[i]}, \cod{sensor.valor} \\
+Entrada e saída & \cod{leia(x);}~ \cod{escreva("ok");} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Listagem~\ref{lst:requisitos} mostra um programa que reúne os recursos exigidos pelo enunciado. Ele é o arquivo \cod{exemplos/06\_requisitos\_minimos.tcp} e é aceito pelos três analisadores.
 
 \begin{lstlisting}[float=tb,style=tucupi,caption={Programa com os recursos mínimos exigidos},label={lst:requisitos},numbers=left,numberstyle=\tiny\color{cinza},numbersep=4pt,xleftmargin=12pt]
 programa Requisitos;
@@ -146,70 +171,74 @@ funcao principal() -> inteiro {
 }
 \end{lstlisting}
 
-A Tabela~\ref{tab:recursos} resume os recursos. A construção \cod{do/while}, citada como exemplo no enunciado, \emph{não} faz parte da linguagem; ela é tratada na seção de limitações.
-
-\begin{table}[t]
-\caption{Recursos da Tucupi reconhecidos pelos analisadores}
-\label{tab:recursos}
-\centering
-\footnotesize
-\begin{tabular}{@{}ll@{}}
-\toprule
-Recurso & Exemplo \\
-\midrule
-Declaração & \cod{var x : inteiro = 10;} \\
-Constante & \cod{constante LIMITE : inteiro = 100;} \\
-Função & \cod{funcao principal() -> inteiro} \\
-Condicional & \cod{se (...) \{ ... \} senao \{ ... \}} \\
-Repetição & \cod{enquanto (n > 0) \{ ... \}} \\
-Repetição com contador & \cod{para i = 1 .. 10 passo 2 \{ ... \}} \\
-Aritmética & \cod{x + y * 2}, \cod{2.0 ** 10} \\
-Comparação e lógica & \cod{x > 10 \&\& ativo} \\
-Atribuição composta & \cod{soma += i << 1;} \\
-Chamada & \cod{dobro(dobro(3) + 1)} \\
-Índice e campo & \cod{dados[i]}, \cod{sensor.valor} \\
-Entrada e saída & \cod{leia(x);}~ \cod{escreva("ok");} \\
-\bottomrule
-\end{tabular}
-\end{table}
+A construção \cod{do/while}, citada como exemplo de repetição no enunciado, não faz parte da linguagem; ela é tratada na seção de limitações.
 
 \section{Análise Léxica}
 
-A análise léxica foi mantida sem alterações desde a etapa anterior. O \emph{lexema} é a sequência de caracteres reconhecida (por exemplo, \cod{limite}). A \emph{classe} é a categoria do lexema (identificador). O \emph{token} é a unidade entregue ao analisador sintático e reúne tipo, lexema, valor convertido, quando existe, e posição de início (linha e coluna).
+A análise léxica foi mantida da etapa anterior. Três conceitos orientam esta fase. O \emph{lexema} é a sequência de caracteres reconhecida (por exemplo, \cod{limite}). A \emph{classe} é a categoria à qual o lexema pertence (identificador). O \emph{token} é a unidade entregue ao analisador sintático e reúne o tipo, o lexema, o valor já convertido (quando existe) e a posição de início (linha e coluna).
 
-O scanner é descrito em \cod{tucupi.flex} por expressões regulares com ações em Java. O JFlex converte a especificação em um autômato finito determinístico minimizado com 212 estados e gera a classe \cod{TucupiLexer}. A enumeração \cod{TokenType} define 64 tipos de token: 19 palavras reservadas, 1 de identificador, 5 de literais, 27 operadores, 10 delimitadores e 2 especiais (\cod{EOF} e \cod{ERRO}).
+O scanner é descrito no arquivo \cod{tucupi.flex} por expressões regulares associadas a ações em Java. O JFlex converte essa especificação em um autômato finito determinístico e gera a classe \cod{TucupiLexer}; na especificação atual, o autômato finito determinístico minimizado tem 212 estados. As diretivas \cod{\%line} e \cod{\%column} fazem o JFlex acompanhar a posição de cada token, e \cod{\%unicode} estende o alfabeto a todo o Unicode~\cite{jflexmanual}. Para confirmar que a etapa léxica não mudou, o scanner foi gerado novamente com o JFlex~1.9.1: o arquivo resultante é idêntico ao versionado no repositório, e as saídas léxicas de referência continuam iguais.
+
+A enumeração \cod{TokenType} define 64 tipos de token: 19 palavras reservadas, 1 de identificador, 5 de literais, 27 operadores, 10 delimitadores e 2 especiais (\cod{EOF} e \cod{ERRO}). A Tabela~\ref{tab:tokens} mostra exemplos de lexemas, classes e tokens.
+
+\begin{table}[t]
+\caption{Lexema, classe e token (exemplos)}
+\label{tab:tokens}
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lexema & Classe & Token \\
+\midrule
+\cod{var} & palavra reservada & \cod{PR\_VAR} \\
+\cod{limite} & identificador & \cod{IDENTIFICADOR} \\
+\cod{10} & literal inteiro & \cod{LIT\_INTEIRO} \\
+\cod{"maior"} & literal de texto & \cod{LIT\_TEXTO} \\
+\cod{+} & operador aritmético & \cod{OP\_MAIS} \\
+\cod{\&\&} & operador lógico & \cod{OP\_E\_LOGICO} \\
+\cod{;} & delimitador & \cod{DEL\_PONTO\_VIRGULA} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Os identificadores são reconhecidos pela expressão regular
 \begin{lstlisting}
 Identificador = [:jletter:] [:jletterdigit:]*
 \end{lstlisting}
-As classes \cod{[:jletter:]} e \cod{[:jletterdigit:]} correspondem a \cod{Character.isJavaIdentifierStart} e \cod{Character.isJavaIdentifierPart}. Com \cod{\%unicode}, nomes como \cod{vazão\_média} são identificadores válidos. As palavras reservadas aparecem antes dessa regra, e o JFlex escolhe a regra que aparece primeiro quando duas casam com o mesmo comprimento.
+em que as classes \cod{[:jletter:]} e \cod{[:jletterdigit:]} correspondem a \cod{Character.isJavaIdentifierStart} e \cod{Character.isJavaIdentifierPart}~\cite{jflexmanual}. Com \cod{\%unicode}, nomes como \cod{vazão\_média} são identificadores válidos. As palavras reservadas aparecem antes dessa regra na especificação; como \cod{var} casa com as duas regras com o mesmo comprimento, o JFlex escolhe a que aparece primeiro.
 
-A saída da etapa léxica é a cadeia de tokens. A Listagem~\ref{lst:tokens} mostra o início da cadeia do arquivo \cod{06\_requisitos\_minimos.tcp}, obtida com \cod{--tokens}; o número à esquerda é a linha do arquivo, e o programa não produziu erros léxicos.
+A saída da etapa léxica é a cadeia de tokens. A Listagem~\ref{lst:tokens} mostra o início da cadeia do arquivo \cod{06\_requisitos\_minimos.tcp}, na saída real da opção \cod{--tokens} (as quebras marcadas com $\hookrightarrow$ foram inseridas para caber na coluna). O número à esquerda é a linha do arquivo. O programa não produziu erros léxicos.
 
-\begin{lstlisting}[style=saida,caption={Cadeia de tokens (início de \cod{06\_requisitos\_minimos.tcp}, saída real)},label={lst:tokens}]
- 12 | PR_PROGRAMA IDENTIFICADOR(Requisitos) DEL_PONTO_VIRGULA
- 14 | PR_CONSTANTE IDENTIFICADOR(LIMITE) DEL_DOIS_PONTOS PR_INTEIRO OP_ATRIBUI LIT_INTEIRO(100) DEL_PONTO_VIRGULA
- 15 | PR_VAR IDENTIFICADOR(taxa) DEL_DOIS_PONTOS PR_REAL OP_ATRIBUI LIT_REAL(0.15) DEL_PONTO_VIRGULA
- 16 | PR_VAR IDENTIFICADOR(rotulo) DEL_DOIS_PONTOS PR_TEXTO OP_ATRIBUI LIT_TEXTO("resultado") DEL_PONTO_VIRGULA
+\begin{lstlisting}[float=tb,style=saida,caption={Início da cadeia de tokens (saída real)},label={lst:tokens}]
+12 | PR_PROGRAMA IDENTIFICADOR(Requisitos)
+   ,-> DEL_PONTO_VIRGULA
+14 | PR_CONSTANTE IDENTIFICADOR(LIMITE) DEL_DOIS_PONTOS
+   ,-> PR_INTEIRO OP_ATRIBUI LIT_INTEIRO(100)
+   ,-> DEL_PONTO_VIRGULA
+15 | PR_VAR IDENTIFICADOR(taxa) DEL_DOIS_PONTOS PR_REAL
+   ,-> OP_ATRIBUI LIT_REAL(0.15) DEL_PONTO_VIRGULA
+16 | PR_VAR IDENTIFICADOR(rotulo) DEL_DOIS_PONTOS PR_TEXTO
+   ,-> OP_ATRIBUI LIT_TEXTO("resultado")
+   ,-> DEL_PONTO_VIRGULA
 \end{lstlisting}
 
 \section{Transformação da Gramática}
 \label{sec:transformacao}
 
-Uma Gramática Livre de Contexto (GLC) tem terminais, não terminais, um símbolo inicial e produções~\cite{chomsky1956}. Os terminais são as classes de token do scanner. Antes de implementar o LL(1), a gramática foi transformada na ordem exigida pelo enunciado.
+Uma Gramática Livre de Contexto (GLC) tem terminais, não terminais, um símbolo inicial e produções~\cite{chomsky1956}. Os terminais são as classes de token do scanner. Antes de implementar o LL(1), a gramática foi transformada na ordem exigida pelo enunciado: (a) eliminação de ambiguidade, (b) precedência e associatividade, (c) eliminação da recursão à esquerda e (d) fatoração.
 
-\subsection{(a) Eliminação de ambiguidade}
+\subsection{Eliminação de ambiguidade}
 
-Uma gramática ingênua para expressões,
+Uma gramática ingênua para expressões tem a forma
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-E -> E "+" E | E "-" E | E "*" E | E "/" E | E "**" E | "-" E | "(" E ")" | IDENTIFICADOR
+E -> E "+" E | E "-" E | E "*" E | E "/" E
+   | E "**" E | "-" E | "(" E ")" | IDENTIFICADOR
 \end{lstlisting}
-é ambígua: a frase \cod{1 - 2 - 3} tem duas árvores, \cod{(1 - 2) - 3} e \cod{1 - (2 - 3)}, e \cod{1 + 2 * 3} também. A ambiguidade não é aceitável num compilador, pois a mesma frase teria dois significados. Há ainda a ambiguidade clássica do \emph{senão pendente}, em \cod{se (a) se (b) x = 1; senao x = 2;}. A Tucupi evita essa ambiguidade por construção: o corpo de \cod{se} é sempre um bloco entre chaves, de modo que cada \cod{senao} tem um único dono.
+Ela é ambígua: a frase \cod{1 - 2 - 3} tem duas árvores, \cod{(1 - 2) - 3} e \cod{1 - (2 - 3)}, e \cod{1 + 2 * 3} também. Um compilador precisa de um único significado para cada frase. Há ainda a ambiguidade do senão pendente em \cod{se (a) se (b) x = 1; senao x = 2;}. A Tucupi evita essa ambiguidade por construção: o corpo de \cod{se} é sempre um bloco entre chaves, de modo que cada \cod{senao} tem um único dono.
 
-\subsection{(b) Precedência e associatividade}
+\subsection{Precedência e associatividade}
 
-Cada nível de precedência recebe um não terminal, do menos para o mais prioritário:
+Cada nível de precedência recebe um não terminal, do menos para o mais prioritário (Tabela~\ref{tab:precedencia}). Quanto mais fundo o nível, mais cedo o operador é agrupado: \cod{1 + 2 * 3} vira \cod{1 + (2 * 3)}. A regra \cod{potencia} chama \cod{unario} do lado direito do \cod{**}, o que torna a operação associativa à direita: \cod{2 ** 3 ** 2 = 2 ** (3 ** 2)}. O nível \cod{unario} fica acima de \cod{potencia}, de modo que \cod{-2 ** 2 = -(2 ** 2)}.
 
 \begin{table}[t]
 \caption{Níveis de precedência e associatividade}
@@ -227,90 +256,106 @@ Não terminal & Operadores & Associatividade \\
 \cod{deslocamento} & \cod{<<} \cod{>>} & esquerda \\
 \cod{soma} & \cod{+} \cod{-} (binários) & esquerda \\
 \cod{produto} & \cod{*} \cod{/} \cod{\%} & esquerda \\
-\cod{unario} & \cod{!} \cod{+} \cod{-} (prefixos) & --- \\
-\cod{potencia} & \cod{**} & \textbf{direita} \\
-\cod{posfixo} & \cod{[i]} \cod{.campo} & --- \\
-\cod{primario} & literal, \cod{nulo}, identificador, chamada, \cod{( )} & --- \\
+\cod{unario} & \cod{!} \cod{+} \cod{-} (prefixos) & não se aplica \\
+\cod{potencia} & \cod{**} & direita \\
+\cod{posfixo} & índice \cod{[i]}, campo \cod{.campo} & não se aplica \\
+\cod{primario} & literal, \cod{nulo}, identificador, chamada, \cod{( )} & não se aplica \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Quanto mais fundo o nível, mais cedo o operador é agrupado: \cod{1 + 2 * 3} vira \cod{1 + (2 * 3)}. A regra \cod{potencia} chama \cod{unario} do lado direito do \cod{**}, o que torna a operação associativa à direita: \cod{2 ** 3 ** 2 = 2 ** (3 ** 2)}. O nível \cod{unario} fica acima de \cod{potencia}, de modo que \cod{-2 ** 2 = -(2 ** 2)}.
+\subsection{Eliminação da recursão à esquerda}
 
-\subsection{(c) Eliminação da recursão à esquerda}
-
-Uma regra \cod{A -> A alfa | beta} faz um analisador descendente entrar em laço infinito. Ela é substituída por
+Uma regra $A \rightarrow A\,\alpha \mid \beta$ faz um analisador descendente entrar em laço infinito. Ela é substituída por $A \rightarrow \beta\,A'$ e $A' \rightarrow \alpha\,A' \mid \varepsilon$. No nível da soma,
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
-A  -> beta A'
-A' -> alfa A' | eps
+soma -> soma "+" produto | produto
 \end{lstlisting}
-No nível da soma, \cod{soma -> soma "+" produto | produto} vira \cod{soma -> produto resto\_soma} com \cod{resto\_soma -> op\_soma produto resto\_soma | eps}. O mesmo procedimento se aplica a todos os níveis de expressão. A associatividade à esquerda é preservada, porque o laço do \cod{resto\_soma} consome os operadores na ordem em que aparecem.
+vira
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+soma       -> produto resto_soma
+resto_soma -> op_soma produto resto_soma | eps
+\end{lstlisting}
+O mesmo procedimento se aplica a todos os níveis de expressão. A associatividade à esquerda é preservada, porque o laço de \cod{resto\_soma} consome os operadores na ordem em que aparecem.
 
-\subsection{(d) Fatoração}
+\subsection{Fatoração}
 
 Quando duas alternativas começam com o mesmo prefixo, um analisador LL(1) não consegue escolher com um único token de lookahead. Dois casos da Tucupi:
-\begin{itemize}
-\item \emph{Atribuição e chamada}: ambas começam com \cod{IDENTIFICADOR}. A regra \cod{comando -> IDENTIFICADOR resto\_ident} deixa para \cod{resto\_ident} a decisão: \cod{"("} indica chamada; \cod{=}, \cod{+=}, \cod{[} ou \cod{.} indicam atribuição.
-\item \emph{Identificador em expressão}: \cod{primario -> IDENTIFICADOR | IDENTIFICADOR "(" ... ")"} vira \cod{primario -> IDENTIFICADOR chamada\_opt}, com \cod{chamada\_opt -> "(" args\_opt ")" | eps}.
-\end{itemize}
-Os opcionais \cod{senao}, \cod{passo}, o valor de retorno e a lista de parâmetros seguem o mesmo padrão, com a alternativa \cod{eps}.
+\begin{enumerate}
+\item Atribuição e chamada começam ambas com \cod{IDENTIFICADOR}. A regra \cod{comando -> IDENTIFICADOR resto\_ident} deixa a decisão para \cod{resto\_ident}: \cod{(} indica chamada; \cod{=}, \cod{+=}, \cod{[} ou \cod{.} indicam atribuição.
+\item Em expressões, \cod{primario -> IDENTIFICADOR | IDENTIFICADOR "(" ... ")"} vira \cod{primario -> IDENTIFICADOR chamada\_opt} e \cod{chamada\_opt -> "(" args\_opt ")" | eps}.
+\end{enumerate}
+Os opcionais \cod{senao}, \cod{passo}, o valor de retorno e a lista de parâmetros seguem o mesmo padrão, com a alternativa $\varepsilon$.
+
+A gramática LL(1) final tem 124 produções e 62 não terminais. A gramática SLR(1), para a mesma linguagem, tem 102 produções e 38 não terminais, e é apresentada na Seção VI. A gramática EBNF~\cite{iso14977} de referência, usada na etapa anterior, continua no repositório em \cod{docs/gramatica.ebnf}.
 
 \section{Analisador LL(1)}
 \label{sec:ll1}
 
-A gramática LL(1) final tem 124 produções e 62 não terminais. Ela está em \cod{GramaticasTucupi.LL1}, no código. A implementação segue a ordem exigida: (a) cálculo de FIRST e FOLLOW, (b) construção da tabela e (c) análise com pilha e MATCH.
+\subsection{FIRST e FOLLOW}
 
-\subsection{Conjuntos FIRST e FOLLOW}
+Os conjuntos FIRST e FOLLOW são calculados por ponto fixo: a regra é aplicada repetidamente até que nenhum conjunto mude~\cite{aho2006}. FIRST de um não terminal reúne os terminais que iniciam as cadeias derivadas dele. FOLLOW de um não terminal reúne os terminais que podem seguir esse não terminal numa forma sentencial, e inclui \$ para o símbolo inicial. A Listagem~\ref{lst:first} traz resultados reais do programa.
 
-Os conjuntos são calculados por ponto fixo: repete-se a regra até que nenhum conjunto mude. Para cada não terminal \cod{A} e cada produção \cod{A -> X1 ... Xn}, FIRST recebe os terminais que iniciam as formas de \cod{X1 ... Xn}; FOLLOW recebe os terminais que podem seguir \cod{A}, incluindo \cod{\$} para o símbolo inicial. Resultados reais do programa:
-\begin{lstlisting}[style=saida]
-FIRST(comando)  = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne" }
-FOLLOW(comando) = { "var", "constante", IDENTIFICADOR, "se", "enquanto", "para", "leia", "escreva", "retorne", "}" }
-FIRST(primario) = { LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR, "(" }
-FOLLOW(decls)   = { "funcao", $ }
+\begin{lstlisting}[float=tb,style=saida,caption={Conjuntos FIRST e FOLLOW calculados (saída real)},label={lst:first}]
+FIRST(comando) = { "var", "constante", IDENTIFICADOR,
+   ,-> "se", "enquanto", "para", "leia", "escreva",
+   ,-> "retorne" }
+FOLLOW(comando) = { "var", "constante", IDENTIFICADOR,
+   ,-> "se", "enquanto", "para", "leia", "escreva",
+   ,-> "retorne", "}" }
+FIRST(primario) = { LIT_INTEIRO, LIT_REAL, LIT_TEXTO,
+   ,-> LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR,
+   ,-> "(" }
+FOLLOW(decls) = { "funcao", $ }
 \end{lstlisting}
-Os cálculos foram validados com o exemplo clássico de Aho et al.~\cite{aho2006} (\cod{E -> T E'}, \cod{T -> F T'}, \cod{F -> ( E ) | id}), cujos conjuntos são conhecidos.
+
+Os cálculos foram validados com o exemplo clássico do livro de Aho et al.~\cite{aho2006} ($E \rightarrow T E'$, $T \rightarrow F T'$, $F \rightarrow ( E ) \mid \mathrm{id}$), cujos conjuntos são conhecidos.
 
 \subsection{Tabela de análise}
 
-A tabela \cod{M[A, a]} recebe, para cada produção \cod{A -> alfa}: a produção em cada terminal \cod{a} de FIRST(alfa); e, se \cod{alfa} é anulável, a produção em cada terminal de FOLLOW(\cod{A}). Se uma casela recebe duas produções, a gramática não é LL(1)~\cite{lewis1968,knuth1971}. A tabela da Tucupi tem 450 casas preenchidas e nenhum conflito. O mecanismo de detecção foi testado: a recursão à esquerda \cod{E -> E + T | T} é rejeitada como não LL(1).
+A tabela $M[A, a]$ recebe, para cada produção $A \rightarrow \alpha$: a produção em cada terminal $a$ de FIRST$(\alpha)$; e, se $\alpha$ é anulável, a produção em cada terminal de FOLLOW$(A)$~\cite{aho2006,lewis1968}. Se uma casela recebe duas produções, a gramática não é LL(1)~\cite{knuth1971}. A tabela da Tucupi tem 450 casas preenchidas e nenhum conflito. A detecção de conflitos foi testada: a recursão à esquerda $E \rightarrow E + T \mid T$ é rejeitada como não LL(1).
 
-\subsection{Análise com pilha e MATCH}
+\subsection{Pilha e MATCH}
 
-O algoritmo mantém uma pilha de símbolos, iniciada com o símbolo inicial. Enquanto a pilha não estiver vazia, examina o topo \cod{X} e o token atual \cod{a}:
-\begin{itemize}
-\item se \cod{X} é terminal e \cod{X = a}, a operação MATCH desempilha \cod{X} e consome o token; se não, há erro;
-\item se \cod{X} é não terminal e \cod{M[X, a]} existe, desempilha \cod{X} e empilha o corpo da produção ao contrário; se não existe, há erro.
-\end{itemize}
-A entrada é aceita se a pilha se esvazia no fim do arquivo. O analisador registra cada produção aplicada, o que dá a derivação mais à esquerda: 289 produções para o arquivo \cod{02\_precedencia.tcp} e 894 para o programa da Listagem~\ref{lst:requisitos}.
+O algoritmo mantém uma pilha de símbolos, iniciada com o símbolo inicial. Enquanto a pilha não estiver vazia, examina o topo $X$ e o token atual $a$. Se $X$ é terminal e $X = a$, a operação MATCH desempilha $X$ e consome o token; se não, há erro. Se $X$ é não terminal e $M[X, a]$ existe, desempilha $X$ e empilha o corpo da produção ao contrário; se não existe, há erro. A entrada é aceita quando a pilha se esvazia no fim do arquivo. O analisador registra cada produção aplicada, o que dá a derivação mais à esquerda: 289 produções para o arquivo \cod{02\_precedencia.tcp} e 894 para o programa da Listagem~\ref{lst:requisitos}.
 
 \section{Analisador SLR(1)}
 \label{sec:slr}
 
 \subsection{Adaptação da gramática}
 
-O analisador SLR(1) é ascendente, e sua pilha aceita recursão à esquerda sem dificuldade. Por isso a mesma linguagem foi reescrita de forma mais direta: listas como \cod{lista -> lista item | eps} e níveis de expressão como \cod{expressao -> expressao "||" e\_logico | e\_logico}. A gramática SLR(1) tem 102 produções e 38 não terminais. A linguagem é a mesma: os testes exigem o mesmo veredito dos dois analisadores.
+O analisador SLR(1) é ascendente, e sua pilha aceita recursão à esquerda sem dificuldade. Por isso a mesma linguagem foi reescrita de forma mais direta, com listas como \cod{lista -> lista item | eps} e níveis de expressão como \cod{expressao -> expressao "||" e\_logico | e\_logico}. A gramática SLR(1) tem 102 produções e 38 não terminais. A linguagem é a mesma, e os testes verificam que os dois analisadores dão o mesmo veredito.
 
-\subsection{Itens LR(0) e coleção canônica}
+\subsection{Itens LR(0)}
 
-Um item LR(0) é uma produção com um ponto que marca até onde ela foi reconhecida, por exemplo \cod{soma -> soma . "+" produto}. A gramática é aumentada com \cod{programa' -> programa}. O fechamento de um conjunto de itens inclui \cod{B -> . gama} sempre que o ponto precede um não terminal \cod{B}. A função \emph{goto}$(I, X)$ avança o ponto sobre \cod{X} em todos os itens de \cod{I} e fecha o resultado. A coleção canônica começa no estado \cod{I0} e acrescenta estados até não surgir nenhum novo. Para a Tucupi, a coleção tem 184 estados.
+Um item LR(0) é uma produção com um ponto que marca até onde ela foi reconhecida, por exemplo \cod{soma -> soma . "+" produto}~\cite{aho2006}. A gramática é aumentada com \cod{programa' -> programa}. O fechamento de um conjunto de itens inclui $B \rightarrow \cdot\,\gamma$ sempre que o ponto precede um não terminal $B$. A função $\mathrm{goto}(I, X)$ avança o ponto sobre $X$ em todos os itens de $I$ e fecha o resultado. A coleção canônica começa no estado $I_0$ e acrescenta estados até não surgir nenhum novo. Para a Tucupi, a coleção tem 184 estados.
 
 \subsection{Tabela ACTION/GOTO e algoritmo}
 
-A tabela segue o algoritmo clássico de Aho et al.~\cite{aho2006}, com o método SLR proposto por DeRemer~\cite{deremer1971}:
-\begin{itemize}
-\item se \cod{goto(Ii, a) = Ij} com \cod{a} terminal, ACTION\,[i, a] = deslocar \cod{j};
-\item se \cod{A -> alfa .} é um item completo, ACTION\,[i, b] = reduzir pela produção para cada \cod{b} em FOLLOW(\cod{A});
-\item se o item \cod{programa' -> programa .} aparece com \cod{\$}, ACTION = aceitar;
-\item se \cod{goto(Ii, A) = Ij} com \cod{A} não terminal, GOTO\,[i, A] = \cod{j}.
-\end{itemize}
-A tabela tem 1734 ações e 314 desvios, e nenhuma casela recebe duas ações. Um teste com a gramática ambígua \cod{E -> E + E | id} é rejeitado como não SLR(1), com conflito entre deslocar e reduzir, como esperado.
+A tabela ACTION/GOTO é construída assim~\cite{aho2006,deremer1971}: se $\mathrm{goto}(I_i, a) = I_j$ com $a$ terminal, $\mathrm{ACTION}[i, a] = $ deslocar $j$; se $A \rightarrow \alpha\,\cdot$ é um item completo, $\mathrm{ACTION}[i, b] = $ reduzir pela produção para cada $b$ em FOLLOW$(A)$; se o item \cod{programa' -> programa .} aparece com \$, a ação é aceitar; se $\mathrm{goto}(I_i, A) = I_j$ com $A$ não terminal, $\mathrm{GOTO}[i, A] = j$. A tabela tem 1734 ações e 314 desvios, e nenhuma casela recebe duas ações. Um teste com a gramática ambígua $E \rightarrow E + E \mid \mathrm{id}$ é rejeitado como não SLR(1), com conflito entre deslocar e reduzir, como esperado.
 
-O analisador mantém uma pilha de estados e uma pilha de nós. Em cada passo consulta ACTION com o estado do topo e o token atual: deslocar empilha o estado destino e o token; reduzir desempilha \cod{|beta|} estados e nós, cria um nó \cod{A} com esses nós como filhos e empilha GOTO; aceitar encerra a análise com a árvore completa; uma casela vazia é um erro.
+O analisador mantém uma pilha de estados e uma pilha de nós. Em cada passo consulta a ação do estado do topo com o token atual: deslocar empilha o estado destino e o token; reduzir desempilha $|\beta|$ estados e nós, cria um nó $A$ com esses nós como filhos e empilha o desvio GOTO; aceitar encerra a análise com a árvore completa; uma casela vazia é um erro.
 
-\section{Integração e Árvore Sintática}
+\section{Analisador por Descida Recursiva (etapa anterior)}
+\label{sec:descida}
 
-O scanner é a única fonte de tokens. Os analisadores LL(1) e SLR(1) recebem o \cod{TucupiLexer} e pedem um token por vez por meio da classe \cod{FluxoDeTokens}. O analisador de descida recursiva faz a mesma chamada ao scanner pelo seu método \cod{avancar()}. Em todos os casos, nenhuma regra léxica foi repetida no sintático. A Fig.~\ref{fig:arq} mostra a arquitetura.
+O analisador por descida recursiva, implementado na etapa anterior, foi mantido como referência~\cite{wirth1996}. Cada não terminal corresponde a um método, e a pilha de chamadas do Java acompanha a derivação. Ele é usado nos testes cruzados, que comparam seu veredito com o dos analisadores LL(1) e SLR(1). A Listagem~\ref{lst:esperar} mostra o método \cod{esperar}, que concentra a detecção de erros nesse analisador.
+
+\begin{lstlisting}[float=tb,language=Java,basicstyle=\ttfamily\scriptsize,caption={Método \cod{esperar} da descida recursiva (código real)},label={lst:esperar}]
+private Token esperar(TokenType tipo, String mensagem) {
+    if (!verificar(tipo)) {
+        throw erro(mensagem, descrever(tipo));
+    }
+    Token t = atual;
+    if (tipo != TokenType.EOF) {
+        avancar();
+    }
+    return t;
+}
+\end{lstlisting}
+
+\subsection{Decisões de implementação}
+
+Os três analisadores foram escritos à mão, sem geradores de parser, para que cada passo do algoritmo ficasse explícito no código. O scanner JFlex foi reaproveitado sem adaptações. A árvore é uma única classe de nó genérica. A demonstração e os testes funcionam sem acesso à internet: \cod{make demo}, \cod{make testes} e \cod{./build.sh}.
 
 \begin{figure}[t]
 \centering
@@ -337,36 +382,97 @@ O scanner é a única fonte de tokens. Os analisadores LL(1) e SLR(1) recebem o 
 \label{fig:arq}
 \end{figure}
 
-A árvore é de \emph{derivação}: cada nó é um não terminal da gramática usada, e as folhas são os tokens. Por isso ela é mais detalhada que a árvore da etapa anterior. Para o trecho \cod{1 + 2 * 3 - 4}, os dois analisadores produzem a mesma associação, \cod{(1 + (2 * 3)) - 4}, o que confirma a precedência e a associatividade.
+\section{Integração entre Scanner e Parser}
 
-Os erros são registrados com linha, coluna, token encontrado e o último token aceito. Quando a tabela não tem casela para o token atual, a mensagem indica a casela vazia. A Listagem~\ref{lst:erro} mostra a saída real do LL(1) para o arquivo \cod{05\_sintatico\_erro.tcp}, que tem um \cod{;} ausente.
+Os analisadores LL(1) e SLR(1) recebem o \cod{TucupiLexer} e pedem um token por vez por meio da classe \cod{FluxoDeTokens}. O analisador de descida recursiva faz a mesma chamada ao scanner pelo seu método \cod{avancar()}. Em todos os casos, nenhuma regra léxica foi repetida no sintático. Erros léxicos continuam sendo registrados pelo scanner, e um token \cod{ERRO} interrompe a análise sintática no ponto em que aparece. A Fig.~\ref{fig:arq} mostra a arquitetura.
 
-\begin{lstlisting}[float=tb,style=saida,caption={Erro detectado pelo LL(1) (saída real)},label={lst:erro},breaklines=false]
+\section{Árvore Sintática}
+
+Os analisadores LL(1) e SLR(1) produzem uma árvore de derivação: cada nó interno é um não terminal da gramática usada, e as folhas são os tokens. Por isso ela é mais detalhada que a árvore da etapa anterior. Para o trecho \cod{1 + 2 * 3 - 4}, os dois analisadores produzem a mesma associação, \cod{(1 + (2 * 3)) - 4}, o que confirma a precedência e a associatividade.
+
+\section{Erros}
+
+Quando a tabela não tem casela para o token atual, o analisador LL(1) informa a casela vazia; o SLR(1) informa o estado LR(0) em que parou e os terminais aceitos nele. Os dois apontam o mesmo ponto do arquivo. A Listagem~\ref{lst:erro} é a saída real do LL(1) para o arquivo \cod{05\_sintatico\_erro.tcp}, que tem um \cod{;} ausente. A Tabela~\ref{tab:erros} compara os erros léxicos e sintáticos com exemplos do repositório.
+
+\begin{lstlisting}[float=tb,style=saida,basicstyle=\ttfamily\scriptsize,caption={Diagnóstico do LL(1) para um \cod{;} ausente (saída real)},label={lst:erro},breaklines=false]
 Erro sintático em 6:5
 Mensagem..: token inesperado para "sufixos"
-Esperado..: "[", ".", "=", "+=", "-=", ..., ";", "..", "passo", "{", "]"
+Esperado..: "[", ".", "=", "+=", "-=", ..., ";", "..", "passo",
+   ,-> "{", "]"
 Encontrado: PR_SE ("se")
 Após......: LIT_INTEIRO ("10") em 4:23
 Produções.: M[sufixos, PR_SE] vazia
 \end{lstlisting}
 
-A mensagem do SLR(1) para o mesmo arquivo indica o estado LR(0) em que a análise parou e os terminais aceitos naquele estado. Os dois analisadores apontam o mesmo ponto do arquivo.
+\begin{table}[t]
+\caption{Erro léxico e erro sintático no protótipo}
+\label{tab:erros}
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Erro léxico & Erro sintático \\
+\midrule
+Detectado por & \cod{TucupiLexer} & LL(1) e SLR(1) \\
+Unidade analisada & caracteres & tokens \\
+Exemplo & \cod{25 @ 3} (12:23) & \cod{;} ausente (6:5) \\
+Arquivo & \cod{02\_erros.tcp} & \cod{05\_sintatico\_erro.tcp} \\
+Registro & \cod{ErroLexico} & \cod{ErroSintatico} \\
+Comportamento & scanner continua & analisador para \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Resultados e Avaliação}
-\label{sec:resultados}
 
 \subsection{Testes}
 
 O projeto tem dois conjuntos de testes sem dependências externas. O conjunto anterior (\cod{TestesSintaticos}, 19 casos) e o novo (\cod{TestesLL1SLR}, 38 casos) rodam com \cod{make testes}. O conjunto novo verifica:
 \begin{enumerate}
-\item os conjuntos FIRST e FOLLOW de uma gramática de livro-texto, com resposta conhecida; a detecção de recursão à esquerda e de ambiguidade como conflitos (11 casos);
+\item os conjuntos FIRST e FOLLOW de uma gramática de livro-texto, com resposta conhecida, e a detecção de recursão à esquerda e de ambiguidade como conflitos (11 casos);
 \item que as duas gramáticas da Tucupi não têm conflito (2 casos);
 \item que os 9 programas válidos são aceitos pelo LL(1) e pelo SLR(1) (9 casos);
 \item que os 10 programas inválidos são rejeitados na posição anotada no arquivo, pelos dois analisadores (10 casos);
-\item que os exemplos têm o mesmo veredito nos três analisadores (6 casos).
+\item que os 6 exemplos têm o mesmo veredito nos três analisadores (6 casos).
 \end{enumerate}
 
-A Tabela~\ref{tab:metricas} reúne as medidas do código final.
+A Tabela~\ref{tab:casos} mostra os 19 casos do conjunto anterior, e os resultados deles são iguais nos dois analisadores novos.
+
+\begin{table}[t]
+\caption{Casos de teste (``igual'': igual ao esperado)}
+\label{tab:casos}
+\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Caso & Esperado & LL(1) & SLR(1) \\
+\midrule
+Declaração simples & aceito & igual & igual \\
+Precedência & aceito & igual & igual \\
+se & aceito & igual & igual \\
+se / senao se / senao & aceito & igual & igual \\
+enquanto & aceito & igual & igual \\
+Funções & aceito & igual & igual \\
+Chamadas & aceito & igual & igual \\
+Só a função \cod{principal} & aceito & igual & igual \\
+para, +=, <<, índice, campo & aceito & igual & igual \\
+\cod{;} ausente & erro em 5:5 & igual & igual \\
+\cod{)} ausente & erro em 4:15 & igual & igual \\
+\cod{\}} ausente & erro em 6:1 & igual & igual \\
+\cod{1 + * 2} & erro em 4:27 & igual & igual \\
+\cod{retorne 0 0;} & erro em 4:15 & igual & igual \\
+\cod{senao} sem \cod{se} & erro em 4:5 & igual & igual \\
+Declaração global após função & erro em 4:1 & igual & igual \\
+Função sem \cod{-> tipo} & erro em 3:20 & igual & igual \\
+Comparação como comando & erro em 4:7 & igual & igual \\
+Arquivo sem \cod{programa Nome;} & erro em 2:1 & igual & igual \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exemplos}
+
+Para o programa da Listagem~\ref{lst:requisitos}, o LL(1) faz 894 produções e o SLR(1) faz 520 reduções, ambos com aceitação, e o léxico não registra erro. Para o arquivo \cod{02\_precedencia.tcp}, os números são 289 e 175. A Tabela~\ref{tab:metricas} reúne as métricas medidas no código final.
 
 \begin{table}[t]
 \caption{Métricas medidas no código final}
@@ -393,15 +499,11 @@ Casos de teste novos, todos passando & 38 de 38 \\
 \end{tabular}
 \end{table}
 
-\subsection{Exemplos}
-
-Para o programa da Listagem~\ref{lst:requisitos}, o LL(1) faz 894 produções e o SLR(1) faz 520 reduções, ambos com aceitação, e o léxico não registra erro. Para o arquivo \cod{02\_precedencia.tcp}, os números são 289 e 175.
-
 \section{Limitações}
 
 O trabalho tem limites que devem ser declarados:
 \begin{itemize}
-\item \textbf{Não há \cod{do/while}.} O enunciado cita essa construção como exemplo de repetição. A Tucupi tem \cod{enquanto} e \cod{para}, mas não tem \cod{do/while}. Acrescentá-la exigiria uma nova produção e nova verificação de LL(1) e SLR(1).
+\item \textbf{Não há \cod{do/while}.} O enunciado cita essa construção como exemplo de repetição. A Tucupi tem \cod{enquanto} e \cod{para}, mas não tem \cod{do/while}. Acrescentá-la exigiria nova produção e nova verificação de LL(1) e SLR(1).
 \item Não há análise semântica: tipos, declaração antes do uso e a existência de \cod{principal} não são verificados.
 \item Não há geração de código nem execução de programas.
 \item Os analisadores param no primeiro erro sintático, sem recuperação.
@@ -431,6 +533,12 @@ D.~E. Knuth, ``Top-down syntax analysis,'' \emph{Acta Informatica}, vol.~1, pp.~
 
 \bibitem{deremer1971}
 F.~L. DeRemer, ``Simple LR(k) grammars,'' \emph{Commun. ACM}, vol.~14, no.~7, pp.~453--460, 1971.
+
+\bibitem{wirth1996}
+N.~Wirth, \emph{Compiler Construction}. Harlow, Reino Unido: Addison-Wesley, 1996.
+
+\bibitem{iso14977}
+\emph{Information technology --- Syntactic metalanguage --- Extended BNF}, ISO/IEC 14977:1996, 1996.
 
 \bibitem{jflexmanual}
 JFlex, ``JFlex User's Manual,'' versão~1.9.1. [Online]. Disponível: \url{https://jflex.de/manual.html}
