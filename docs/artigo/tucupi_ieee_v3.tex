@@ -1,0 +1,660 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{balance}
+
+\definecolor{cinza}{gray}{0.40}
+\definecolor{fundo}{gray}{0.96}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{cinza},
+  backgroundcolor=\color{fundo},
+  xleftmargin=2pt, xrightmargin=2pt,
+  aboveskip=4pt, belowskip=4pt,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{cinza}{$\hookrightarrow$}\space},
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1
+           {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1
+           {õ}{{\~o}}1 {ô}{{\^o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Ó}{{\'O}}1 {Ç}{{\c C}}1 {Ã}{{\~A}}1
+           {—}{{---}}1 {→}{{$\rightarrow$}}1
+}
+\lstdefinelanguage{Tucupi}{
+  morekeywords={programa,var,constante,inteiro,real,texto,caractere,logico,
+    se,senao,enquanto,para,passo,funcao,retorne,leia,escreva,nulo},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]"
+}
+\lstdefinestyle{tucupi}{language=Tucupi,keywordstyle=\bfseries,commentstyle=\itshape\color{cinza}}
+\lstdefinestyle{saida}{basicstyle=\ttfamily\scriptsize}
+
+\renewcommand{\lstlistingname}{Listagem}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{Tucupi: Reconhecimento Sintático por Descida Preditiva, Descida com Backtracking e CYK sobre a Mesma Cadeia de Tokens}
+
+\author{\IEEEauthorblockN{Jorge Vasconcelos, Lucas Salviano, Renan Abreu e Yuri Severo}
+\IEEEauthorblockA{Disciplina de Autômatos e Compiladores --- AV2\\
+Centro Universitário do Pará (CESUPA)\\
+Belém, PA, Brasil\\
+Repositório: \url{https://github.com/Yuri-Severo/tucupi-analisador-lexico}}}
+
+\maketitle
+
+\begin{abstract}
+Este relatório descreve a segunda etapa avaliativa (AV2) do projeto Tucupi, uma linguagem imperativa experimental com palavras reservadas em português. Um recorte da linguagem é reconhecido por três métodos escritos pela equipe, sem gerador nem biblioteca de análise sintática: a descida recursiva preditiva, a descida recursiva com backtracking e o algoritmo CYK. O analisador léxico, gerado pelo JFlex, roda uma única vez, e os três métodos recebem exatamente a mesma cadeia de tokens. Partindo de uma gramática livre de contexto de referência, com recursão à esquerda (102 produções, 38 não terminais), foram construídas três adaptações: uma gramática LL(1) para o preditivo (124 produções, 61 não terminais), uma gramática sem recursão à esquerda e com cinco regras propositalmente não fatoradas para o backtracking (119 produções, 56 não terminais) e a Forma Normal de Chomsky, obtida por conversão automática, para o CYK (447 produções, 142 não terminais). O relatório apresenta as gramáticas e o argumento de que elas reconhecem a mesma linguagem, uma pesquisa sobre a origem, as vantagens e as limitações de cada método, o passo a passo das execuções demonstradas e os resultados dos testes: as 34 entradas de teste recebem o veredito esperado nos três métodos, e as 160 verificações automáticas passam.
+\end{abstract}
+
+\begin{IEEEkeywords}
+análise sintática, descida recursiva preditiva, backtracking, algoritmo CYK, Forma Normal de Chomsky, gramática livre de contexto, JFlex, compiladores
+\end{IEEEkeywords}
+
+\section{Introdução}
+
+Um compilador costuma ser organizado em fases; as duas primeiras, a análise léxica e a análise sintática, formam a base do \emph{front-end}~\cite{aho2006}. A análise léxica agrupa caracteres em \emph{tokens}, e a análise sintática decide se a sequência de tokens pertence à linguagem descrita por uma gramática livre de contexto (GLC)~\cite{chomsky1956}.
+
+Na primeira etapa (AV1), a equipe construiu para a Tucupi um analisador léxico gerado pelo JFlex~\cite{jflexmanual} e analisadores sintáticos LL(1) e SLR(1) tabelados. A AV2 pede que um recorte da linguagem seja reconhecido por três métodos diferentes, todos aplicados à mesma cadeia de tokens:
+\begin{enumerate}
+\item descendente recursivo preditivo, sem retrocesso;
+\item descendente recursivo com backtracking, que salva a posição em cada ponto de escolha e a restaura quando uma alternativa falha, inclusive numa etapa posterior;
+\item CYK (Cocke--Younger--Kasami), ascendente, sobre uma gramática equivalente na Forma Normal de Chomsky (FNC).
+\end{enumerate}
+
+A lógica dos três métodos foi escrita pela equipe em Java puro. O código está no repositório público \url{https://github.com/Yuri-Severo/tucupi-analisador-lexico}. Todos os números deste relatório foram medidos no código final e conferidos com as saídas gravadas em \cod{docs/saidas/av2\_*.txt}. A Tabela~\ref{tab:exigencias} indica onde cada item exigido é tratado.
+
+\begin{table}[t]
+\caption{Itens exigidos na AV2 e onde são atendidos}
+\label{tab:exigencias}
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Onde está \\
+\midrule
+Identificação da equipe & cabeçalho \\
+Descrição do recorte & Seção~\ref{sec:recorte} \\
+Mesma cadeia de tokens & Seção~\ref{sec:lexico} \\
+GLC de referência e adaptações & Seção~\ref{sec:gramaticas} \\
+Pesquisa sobre os métodos & Seção~\ref{sec:pesquisa} \\
+Implementação & Seção~\ref{sec:implementacao} \\
+Como fornecer a entrada e executar & Seção~\ref{sec:execucao} \\
+Passo a passo das execuções & Seção~\ref{sec:passos} \\
+Os quatro casos do CYK & Seção~\ref{sec:quatro} \\
+Resultados dos testes & Seção~\ref{sec:testes} \\
+Referências e link do GitHub & Referências e cabeçalho \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{A Linguagem Tucupi e o Recorte}
+\label{sec:recorte}
+
+A Tucupi é imperativa, tem palavras reservadas em português e cinco tipos primitivos: \cod{inteiro}, \cod{real}, \cod{texto}, \cod{caractere} e \cod{logico}. Um programa começa com \cod{programa Nome;}, segue com declarações globais e termina com uma lista de funções. Não há palavra reservada \cod{main}: o bloco principal é a função chamada \cod{principal}.
+
+O recorte reconhecido pelos três métodos é o mesmo da AV1 e está resumido na Tabela~\ref{tab:recursos}. Ele inclui declarações de variáveis e constantes, funções com parâmetros e tipo de retorno, \cod{se}/\cod{senao se}/\cod{senao}, \cod{enquanto}, \cod{para} com \cod{passo} opcional, leitura, escrita, retorno, atribuições simples e compostas, chamadas e expressões com 11 níveis de precedência. A construção \cod{do/while}, citada como exemplo no enunciado, não faz parte da linguagem (Seção~\ref{sec:limitacoes}).
+
+\begin{table}[t]
+\caption{Construções do recorte}
+\label{tab:recursos}
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Construção & Exemplo \\
+\midrule
+Declaração & \cod{var x : inteiro = 10;} \\
+Constante & \cod{constante LIMITE : inteiro = 100;} \\
+Função & \cod{funcao principal() -> inteiro} \\
+Condicional & \cod{se (...) \{ ... \} senao \{ ... \}} \\
+Repetição & \cod{enquanto (n > 0) \{ ... \}} \\
+Repetição com contador & \cod{para i = 1 .. 10 passo 2 \{ ... \}} \\
+Atribuição & \cod{x = 1;}~ \cod{soma += i << 1;} \\
+Chamada como comando & \cod{mostrar(x);} \\
+Expressões & \cod{!(a > 0) \&\& (b == 1 || c)} \\
+Entrada e saída & \cod{leia(x);}~ \cod{escreva("ok");} \\
+Retorno & \cod{retorne 0;} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A entrada escolhida para a demonstração (Listagem~\ref{lst:demo}, arquivo \cod{exemplos/07\_demo\_backtracking.tcp}) é pequena, mas foi pensada para provocar retrocesso: \cod{mostrar(x);} começa como uma atribuição, e o \cod{se} não tem \cod{senao}.
+
+\begin{lstlisting}[float=tb,style=tucupi,caption={Entrada válida da demonstração (exemplo 07)},label={lst:demo}]
+programa Demo;
+funcao principal() -> inteiro {
+    se (x > 0) {
+        mostrar(x);
+    }
+}
+\end{lstlisting}
+
+\section{Análise Léxica e Cadeia de Tokens}
+\label{sec:lexico}
+
+A análise léxica foi mantida da AV1. O scanner é descrito no arquivo \cod{tucupi.flex} por expressões regulares, e o JFlex~1.9.1 gera a classe \cod{TucupiLexer}~\cite{jflexmanual}. A enumeração \cod{TokenType} define 64 tipos de token: 19 palavras reservadas, 1 de identificador, 5 de literais, 27 operadores, 10 delimitadores e 2 especiais (\cod{EOF} e \cod{ERRO}). Cada token guarda o tipo, o lexema e a posição (linha e coluna).
+
+Para a AV2 foi criada a classe \cod{CadeiaDeTokens}. Ela roda o lexer uma única vez, guarda a lista inteira de tokens e a entrega, sem alteração, aos três métodos (Fig.~\ref{fig:arq}). As posições vão de $0$ a $n-1$, e a posição $n$ representa o fim da entrada (\$). Nenhum analisador volta a ler o texto-fonte, e nenhuma regra léxica é repetida na parte sintática. Se o lexer encontra um erro léxico (por exemplo, \cod{exemplos/02\_erros.tcp}), a entrada não chega aos analisadores sintáticos.
+
+Para o exemplo 07, a cadeia tem 24 tokens, de \cod{programa} (posição 0) até a última \cod{\}} (posição 23):
+\begin{lstlisting}[style=saida]
+programa Demo ; funcao principal ( ) -> inteiro {
+se ( x > 0 ) { mostrar ( x ) ; } } $
+\end{lstlisting}
+A saída do programa mostra, para cada token, a posição, o lexema, a classe (por exemplo, \cod{PR\_SE}, \cod{IDENTIFICADOR}, \cod{DEL\_ABRE\_PAR}) e a linha:coluna.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  caixa/.style={draw, rounded corners=2pt, minimum height=0.62cm, align=center, font=\footnotesize, inner sep=3pt},
+  seta/.style={-{Stealth[length=2.2mm]}, thick},
+  node distance=0.3cm]
+\node[caixa] (f) {Código\\.tcp};
+\node[caixa, right=of f, fill=black!6] (l) {TucupiLexer\\(JFlex)};
+\node[caixa, right=of l] (t) {Cadeia\\DeTokens};
+\node[caixa, right=0.45cm of t, fill=black!10] (p2) {Backtracking};
+\node[caixa, above=0.25cm of p2, fill=black!10] (p1) {Preditivo};
+\node[caixa, below=0.25cm of p2, fill=black!10] (p3) {CYK (FNC)};
+\node[caixa, right=0.45cm of p2, fill=black!4] (v) {aceita /\\rejeita};
+\draw[seta] (f) -- (l);
+\draw[seta] (l) -- (t);
+\draw[seta] (t.east) -- (p1.west);
+\draw[seta] (t.east) -- (p2.west);
+\draw[seta] (t.east) -- (p3.west);
+\draw[seta] (p1.east) -- (v.west);
+\draw[seta] (p2.east) -- (v.west);
+\draw[seta] (p3.east) -- (v.west);
+\end{tikzpicture}
+\caption{Arquitetura da AV2: o lexer roda uma vez, e os três métodos recebem a mesma cadeia de tokens.}
+\label{fig:arq}
+\end{figure}
+
+\section{Gramáticas}
+\label{sec:gramaticas}
+
+As quatro gramáticas estão em \cod{gramatica/GramaticasTucupi.java} e são impressas por \cod{make gramaticas}. A Tabela~\ref{tab:gramaticas} resume os tamanhos.
+
+\begin{table}[t]
+\caption{GLC de referência e as adaptações de cada método}
+\label{tab:gramaticas}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Gramática & Prod. & Não term. & Usada por \\
+\midrule
+Referência (natural) & 102 & 38 & ponto de partida \\
+LL(1), fatorada & 124 & 61 & preditivo \\
+Sem rec. esq., não fatorada & 119 & 56 & backtracking \\
+Forma Normal de Chomsky & 447 & 142 & CYK \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{GLC de referência}
+
+A GLC de referência é a forma ``natural'' da linguagem, a mesma usada pelo analisador SLR(1) da AV1. Ela tem recursão à esquerda nas listas e nos níveis de expressão, produções vazias e alternativas com prefixo comum. Alguns trechos reais:
+\begin{lstlisting}[style=saida]
+programa  -> "programa" IDENTIFICADOR ";" decls funcoes
+decls     -> decls declaracao | eps
+comando   -> IDENTIFICADOR "(" args_opt ")" ";"
+           | IDENTIFICADOR sufixos op_atribuicao
+             expressao ";" | ...
+condicional -> "se" "(" expressao ")" bloco
+     | "se" "(" expressao ")" bloco "senao" condicional
+     | "se" "(" expressao ")" bloco "senao" bloco
+soma      -> soma "+" produto | soma "-" produto | produto
+potencia  -> posfixo "**" unario | posfixo
+\end{lstlisting}
+A precedência é codificada por um não terminal por nível (de \cod{expressao}, para \cod{||}, até \cod{primario}); a associatividade é à esquerda em todos os operadores binários, exceto \cod{**}, que é associativo à direita. O corpo de \cod{se} é sempre um bloco entre chaves, o que elimina a ambiguidade do senão pendente. A gramática tem 102 produções e 38 não terminais. Como nenhum método da AV2 aceita essa gramática diretamente (os descendentes entrariam em laço com a recursão à esquerda, e o CYK exige a FNC), cada método recebe uma adaptação.
+
+\subsection{Adaptação para o preditivo: LL(1)}
+
+O preditivo usa a gramática LL(1) construída na AV1. Ela foi obtida da referência pela eliminação da recursão à esquerda, em que $A \rightarrow A\,\alpha \mid \beta$ vira $A \rightarrow \beta\,A'$ e $A' \rightarrow \alpha\,A' \mid \varepsilon$, e pela fatoração à esquerda~\cite{aho2006}. Por exemplo,
+\begin{lstlisting}[style=saida]
+soma       -> produto resto_soma
+resto_soma -> op_soma produto resto_soma | eps
+comando    -> IDENTIFICADOR resto_ident ";"
+resto_ident -> "(" args_opt ")"
+             | sufixos op_atribuicao expressao
+\end{lstlisting}
+A fatoração criou os não terminais \cod{resto\_ident}, \cod{senao\_opt}, \cod{passo\_opt}, \cod{expr\_opt} e \cod{chamada\_opt}. A gramática tem 124 produções e 61 não terminais, e sua tabela LL(1) não tem conflito (verificado na AV1).
+
+\subsection{Adaptação para o backtracking: sem fatoração}
+
+O método com backtracking também é descendente, logo precisa de uma gramática sem recursão à esquerda; mas não precisa de fatoração. Para que o retrocesso realmente aconteça, a equipe partiu da gramática LL(1) e desfez a fatoração em cinco regras, substituindo de volta \cod{resto\_ident}, \cod{senao\_opt}, \cod{passo\_opt}, \cod{expr\_opt} e \cod{chamada\_opt}. Reaparecem alternativas com prefixo comum, e a alternativa mais longa foi colocada primeiro, de propósito:
+\begin{lstlisting}[style=saida]
+comando -> IDENTIFICADOR sufixos op_atribuicao
+             expressao ";"                   (1o)
+         | IDENTIFICADOR "(" args_opt ")" ";"  (2o)
+condicional -> "se" "(" expressao ")" bloco
+                 "senao" ramo_senao         (1o)
+             | "se" "(" expressao ")" bloco  (2o)
+para    -> ... expressao "passo" expressao bloco
+         | ... expressao bloco
+retorno -> "retorne" expressao | "retorne"
+primario -> ... | IDENTIFICADOR "(" args_opt ")"
+         | IDENTIFICADOR | ...
+\end{lstlisting}
+Foram mantidas duas propriedades da LL(1): não há recursão à esquerda (direta ou indireta), e não há ciclo que derive o próprio não terminal sem consumir token. As alternativas vazias ficam sempre por último. O resultado tem 119 produções e 56 não terminais (61 da LL(1) menos os 5 eliminados).
+
+\subsection{Adaptação para o CYK: Forma Normal de Chomsky}
+
+Uma gramática está na FNC quando toda produção tem a forma $A \rightarrow B\,C$ ou $A \rightarrow a$, admitindo-se $S_0 \rightarrow \varepsilon$ apenas se a linguagem contém a cadeia vazia~\cite{chomsky1959,hopcroft2001,sipser2006}. A classe \cod{cyk/FormaNormalChomsky.java} converte a GLC de referência automaticamente, na ordem clássica. A Tabela~\ref{tab:fnc} mostra o tamanho da gramática depois de cada etapa, como impresso pelo programa.
+
+\begin{table}[t]
+\caption{Conversão automática da GLC de referência para a FNC}
+\label{tab:fnc}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrp{3.6cm}@{}}
+\toprule
+Etapa & Prod. & N.T. & O que faz \\
+\midrule
+(GLC) & 102 & 38 & gramática de referência \\
+START & 103 & 39 & novo inicial $S_0 \rightarrow$ \cod{programa} \\
+TERM & 146 & 82 & 43 não terminais \cod{T\_x -> x} para terminais em corpos longos \\
+BIN & 211 & 147 & 65 auxiliares quebram corpos de 3+ símbolos em $A \rightarrow B\,C$ \\
+DEL & 220 & 147 & remove as 8 regras $A \rightarrow \varepsilon$ e acrescenta as versões sem o filho anulável \\
+UNIT & 473 & 147 & remove 37 regras unitárias $A \rightarrow B$ pelo fecho unitário \\
+INÚTEIS & 447 & 142 & remove 5 símbolos não geradores ou inalcançáveis \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os anuláveis da referência são \cod{decls}, \cod{funcoes}, \cod{decl\_tipo}, \cod{decl\_valor}, \cod{params\_opt}, \cod{comandos}, \cod{args\_opt} e \cod{sufixos}. O símbolo \cod{programa} não é anulável, porque toda derivação dele produz ao menos o token \cod{programa}; por isso a FNC não tem $S_0 \rightarrow \varepsilon$. Na etapa INÚTEIS, saem \cod{programa}, \cod{enquanto}, \cod{para}, \cod{potencia} e \cod{primario}: depois de UNIT, $S_0$ herdou as regras de \cod{programa}, que ficou inalcançável. Algumas regras reais da FNC:
+\begin{lstlisting}[style=saida]
+S0         -> programa_3 funcoes
+programa_1 -> T_programa T_identificador
+programa_3 -> programa_2 decls
+programa_3 -> programa_1 T_ponto_virgula
+comando_1  -> T_identificador T_abre_par
+comando_3  -> comando_2 T_fecha_par
+T_se       -> "se"
+\end{lstlisting}
+A regra \cod{programa\_3 -> programa\_1 T\_ponto\_virgula} é a versão sem \cod{decls}, criada pela etapa DEL.
+
+\subsection{Por que as quatro gramáticas reconhecem a mesma linguagem}
+
+O argumento é feito transformação por transformação:
+\begin{itemize}
+\item a eliminação da recursão à esquerda e a fatoração à esquerda preservam a linguagem~\cite{aho2006}; logo $L(\mathrm{LL1}) = L(\mathrm{ref})$;
+\item a gramática do backtracking é a LL(1) com a fatoração desfeita em cinco regras. Desfatorar é substituir um não terminal pelas suas alternativas em $A \rightarrow \alpha\,B$, o inverso de uma transformação que preserva a linguagem. Como o backtracking é completo, a ordem das alternativas muda só a ordem da busca, não o conjunto aceito;
+\item cada etapa da FNC preserva $L(G) - \{\varepsilon\}$~\cite{hopcroft2001}; como a Tucupi não gera $\varepsilon$, $L(\mathrm{FNC}) = L(\mathrm{ref})$.
+\end{itemize}
+A verificação empírica confirma o argumento: em 34 de 34 entradas, os três métodos dão o veredito esperado (Seção~\ref{sec:testes}), e os testes automáticos conferem que a FNC só tem regras $A \rightarrow B\,C$ ou $A \rightarrow a$, que ela não tem $S_0 \rightarrow \varepsilon$, que a gramática do backtracking não tem recursão à esquerda e que ela tem prefixos comuns.
+
+\section{Pesquisa sobre os Métodos}
+\label{sec:pesquisa}
+
+\subsection{Descendente recursivo preditivo}
+
+\emph{Origem.} A descida recursiva é uma das técnicas mais antigas de análise sintática e foi popularizada pelos compiladores de Wirth~\cite{wirth1996}. A teoria das gramáticas LL($k$), que garante quando um único token de lookahead basta, foi formalizada por Lewis e Stearns~\cite{lewis1968} e por Knuth~\cite{knuth1971}.
+
+\emph{Como usa as produções.} Há uma função para cada não terminal. A função olha só o próximo token e escolhe a alternativa $A \rightarrow \alpha$ cujo FIRST$(\alpha)$ contém o token, ou a alternativa $A \rightarrow \varepsilon$ se o token está em FOLLOW$(A)$. Os símbolos do corpo são processados da esquerda para a direita: terminal é consumido, não terminal vira chamada. A derivação produzida é a mais à esquerda~\cite{aho2006}.
+
+\emph{Vantagens.} Tempo linear no tamanho da entrada, código legível e próximo da gramática, e mensagens de erro precisas: o primeiro token que não serve para nenhuma alternativa é exatamente o ponto do erro, com os tokens esperados ali.
+
+\emph{Limitações.} Exige uma gramática LL(1): sem recursão à esquerda, fatorada e sem conflitos FIRST/FIRST ou FIRST/FOLLOW. A gramática transformada fica maior (124 contra 102 produções) e menos natural, e a árvore de derivação não reflete diretamente a associatividade à esquerda. Nem toda linguagem livre de contexto tem uma gramática LL(1).
+
+\emph{Complexidade.} $O(n)$ em tempo, pois cada token é consumido uma vez e não há retrocesso; a memória é proporcional à profundidade da pilha de chamadas.
+
+\subsection{Descendente recursivo com backtracking}
+
+\emph{Origem.} É a forma mais geral de análise descendente: uma busca em profundidade sobre as derivações mais à esquerda, descrita por Grune e Jacobs como análise descendente não determinística~\cite{grune2008} e por Aho et al. como a descida recursiva geral, que pode exigir retrocesso~\cite{aho2006}.
+
+\emph{Como usa as produções.} Em cada ponto de escolha, o analisador salva a posição na entrada e tenta as alternativas do não terminal na ordem da gramática. Se uma alternativa falha, a posição é restaurada e a próxima é tentada. No backtracking completo, uma alternativa que ``deu certo'' localmente ainda pode ser desfeita se uma etapa posterior falhar.
+
+\emph{Vantagens.} Aceita gramáticas não fatoradas e ambíguas, desde que sem recursão à esquerda; a gramática fica mais próxima da forma natural, e a decisão não depende de conjuntos FIRST e FOLLOW.
+
+\emph{Limitações.} O tempo pode ser exponencial no pior caso, pois a mesma subcadeia é reanalisada várias vezes. Também exige ausência de recursão à esquerda e de ciclos sem consumo, sob pena de laço infinito. A mensagem de erro é menos precisa, porque a falha só é conhecida quando todas as alternativas se esgotam; a heurística usual aponta a posição mais distante alcançada.
+
+\emph{Complexidade.} Exponencial no pior caso; na prática, depende da ordem das alternativas e da quantidade de prefixos comuns.
+
+\subsection{CYK sobre a Forma Normal de Chomsky}
+
+\emph{Origem.} O algoritmo foi descoberto de forma independente por Cocke, Younger~\cite{younger1967} e Kasami~\cite{kasami1965}, na década de 1960. Ele depende da Forma Normal de Chomsky~\cite{chomsky1959}.
+
+\emph{Como usa as produções.} É programação dinâmica ascendente. A célula $T[i..j]$ guarda os não terminais que geram os tokens $i..j$. Primeiro, $T[i..i]$ recebe todo $A$ com $A \rightarrow a_i$. Depois, para cada comprimento $L = 2..n$, cada início $i$ e cada ponto de divisão $k$, toda regra $A \rightarrow B\,C$ com $B \in T[i..k]$ e $C \in T[k{+}1..j]$ põe $A$ em $T[i..j]$. A cadeia é aceita se $S_0 \in T[0..n{-}1]$~\cite{hopcroft2001,sipser2006}.
+
+\emph{Vantagens.} Funciona para qualquer GLC, inclusive ambígua ou com recursão à esquerda, depois da conversão para a FNC; o tempo é polinomial e garantido; a tabela registra todas as análises possíveis de todos os trechos.
+
+\emph{Limitações.} O custo é cúbico, alto para entradas longas; a FNC é muito maior que a gramática original (447 contra 102 produções) e sua árvore é pouco legível; e o algoritmo decide a pertinência da cadeia inteira, sem apontar um token de erro. A cadeia vazia exige tratamento à parte.
+
+\emph{Complexidade.} $O(n^3 \cdot |R|)$ em tempo, em que $|R|$ é o número de regras binárias, e $O(n^2)$ em memória.
+
+A Tabela~\ref{tab:comparacao} resume a comparação.
+
+\begin{table}[t]
+\caption{Comparação dos três métodos}
+\label{tab:comparacao}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{1.6cm}p{1.9cm}p{1.9cm}p{1.9cm}@{}}
+\toprule
+ & Preditivo & Backtracking & CYK \\
+\midrule
+Direção & descendente & descendente & ascendente \\
+Gramática & LL(1) & sem rec. esq. & FNC \\
+Decisão & 1 token & tenta e volta & todas as divisões \\
+Tempo & $O(n)$ & exponencial & $O(n^3 |R|)$ \\
+Erro & token exato & posição mais distante & só ``rejeita'' \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Implementação}
+\label{sec:implementacao}
+
+Os três métodos ficam em pacotes separados e devolvem o mesmo tipo de resultado (\cod{ResultadoAnalise}), com o veredito, a mensagem de erro, a árvore de derivação quando há aceitação e um rastro passo a passo.
+
+\emph{Preditivo} (\cod{preditivo/AnalisadorPreditivo.java}). Há 61 métodos Java, um por não terminal da gramática LL(1). Cada método escolhe a alternativa com um \cod{switch} sobre o token atual; o comentário de cada \cod{case} mostra o conjunto FIRST ou FOLLOW que justifica a escolha. A tabela LL(1) da AV1 não é consultada, mas os números das produções vêm da mesma gramática, e um teste confere que o preditivo aplica exatamente a mesma derivação do LL(1) por tabela em todas as entradas aceitas.
+
+\emph{Backtracking} (\cod{backtracking/AnalisadorBacktracking.java}). É um interpretador genérico da gramática do backtracking: a rotina \cod{expandir(A, pos, k)} percorre as alternativas de qualquer não terminal na ordem da gramática, a partir da posição salva \cod{pos}. Para que o backtracking seja completo, cada chamada recebe uma \emph{continuação} \cod{k}, que representa o resto da análise. Uma alternativa só vence se a continuação também chegar ao fim da entrada; se a continuação falhar, o controle volta ao laço de alternativas e a próxima é tentada. Assim, uma falha numa etapa posterior reabre escolhas já feitas. Um retrocesso é contado quando uma alternativa que já consumiu pelo menos um token falha e a posição é restaurada. Há um limite de 5\,000\,000 passos contra explosão exponencial. Na rejeição, o erro é indicado na posição mais distante em que algum terminal falhou.
+
+\emph{CYK} (\cod{cyk/FormaNormalChomsky.java} e \cod{cyk/AnalisadorCYK.java}). A conversão registra cada etapa (Tabela~\ref{tab:fnc}). Cada célula é um \cod{BitSet} indexado pelo número do não terminal, e as regras binárias são indexadas pelo filho esquerdo, de modo que, em cada divisão, só se percorrem as regras cujo $B$ já está em $T[i..k]$. Para cada não terminal colocado numa célula, guarda-se a regra e o ponto de divisão que o colocaram ali; isso permite reconstruir a árvore e explicar qualquer célula. A cadeia vazia é tratada antes da tabela.
+
+Os três métodos só aceitam se reconhecerem a sequência completa: os descendentes exigem o \$ ao final, e o CYK exige $S_0$ na célula do trecho inteiro.
+
+\section{Como Fornecer a Entrada e Executar}
+\label{sec:execucao}
+
+A entrada é um arquivo-texto \cod{.tcp} em UTF-8, com um programa Tucupi; comentários usam \cod{//} e \cod{/* */}. É preciso apenas o JDK~17 ou superior; não há dependências externas nem acesso à internet, pois o scanner já gerado está versionado. Os comandos estão na seção ``0. AV2'' do README:
+\begin{lstlisting}[style=saida]
+make av2          # exemplo 07 (valido) e 08 (invalido)
+make av2-valido   # so o 07
+make av2-invalido # so o 08
+make av2-vazia    # cadeia vazia
+make comparar     # esperado x obtido, 34 entradas
+make gramaticas   # as quatro gramaticas e a FNC
+make testes       # 19 + 40 + 101 verificacoes
+\end{lstlisting}
+Sem \cod{make}, compila-se com \cod{javac} e roda-se a classe principal sobre qualquer arquivo:
+\begin{lstlisting}[style=saida]
+java -cp out br.edu.cesupa.tucupi.MainTresMetodos
+     [opcoes] arquivo.tcp
+\end{lstlisting}
+As opções incluem \cod{--so-preditivo}, \cod{--so-backtracking}, \cod{--so-cyk}, \cod{--passos} (rastro completo), \cod{--resumo}, \cod{--arvore}, \cod{--fnc}, \cod{--celula I J} (explica a célula $T[I..J]$), \cod{--comparar} e \cod{--ascii} (para terminais sem UTF-8). No Windows sem \cod{make}, o script \cod{demo.bat} compila e roda as demonstrações, a comparação e os testes.
+
+A saída tem quatro blocos: (0) a lista numerada de tokens; (1) o rastro do preditivo, com cada função chamada, a produção escolhida e cada token consumido; (2) os retrocessos do backtracking, com o ponto de escolha, a alternativa tentada, os tokens consumidos, o ponto da falha e a posição restaurada; (3) as etapas da FNC, a tabela triangular do CYK, a combinação de células da raiz e as células usadas pela derivação. Um resumo final diz se os três métodos concordam.
+
+\section{Passo a Passo das Execuções Demonstradas}
+\label{sec:passos}
+
+Os trechos a seguir são saídas reais de \cod{make av2} (gravadas em \cod{docs/saidas/av2\_demo\_valido.txt} e \cod{av2\_demo\_invalido.txt}), obtidas com \cod{--ascii}; algumas linhas foram encurtadas para caber na coluna.
+
+\subsection{Entrada válida (exemplo 07): preditivo}
+
+O preditivo começa em \cod{programa()} e, a cada passo, decide pela produção cujo FIRST contém o próximo token. A Listagem~\ref{lst:preditivo} mostra o trecho de \cod{mostrar(x);}: como o próximo token depois de \cod{mostrar} é \cod{(}, a função \cod{resto\_ident()} escolhe a chamada, sem tentar a atribuição. Quando o token não inicia nenhuma alternativa, mas está no FOLLOW, a produção vazia é escolhida, como em \cod{comandos -> eps} diante de \cod{\}}.
+
+\begin{lstlisting}[float=tb,style=saida,caption={Rastro do preditivo no exemplo 07 (trecho)},label={lst:preditivo}]
+-> comando()      proximo: mostrar (IDENTIFICADOR)
+  => (33) comando -> IDENTIFICADOR resto_ident ";"
+  [ok] consome IDENTIFICADOR "mostrar"   [pos 17]
+  -> resto_ident()  proximo: (
+    => (34) resto_ident -> "(" args_opt ")"
+    [ok] consome "("  [pos 18]
+    ...
+    [ok] consome ")"  [pos 20]
+  [ok] consome ";"    [pos 21]
+-> comandos()     proximo: }
+  => (25) comandos -> eps  ("}" esta no FOLLOW(comandos))
+...
+[ok] fim da entrada ($) alcancado: cadeia ACEITA
+\end{lstlisting}
+
+O resultado é a aceitação, com 79 funções chamadas, 79 produções aplicadas, 24 tokens consumidos e profundidade máxima de 26 chamadas. Não há nenhum retrocesso: cada decisão é tomada com um token.
+
+\subsection{Entrada válida (exemplo 07): backtracking}
+
+O mesmo programa provoca 14 retrocessos, com 73 tokens relidos e 479 alternativas tentadas; a derivação final tem 75 produções. A Listagem~\ref{lst:back} mostra os retrocessos principais.
+
+\begin{lstlisting}[float=tb,style=saida,caption={Retrocessos do backtracking no exemplo 07 (trecho)},label={lst:back}]
+[2] [*] comando @pos 17: alternativa 8 de 9
+  tentou:   (33) comando -> IDENTIFICADOR sufixos
+            op_atribuicao expressao ";"
+  consumiu: [mostrar]  (1 token)
+  [x] falhou: na pos 18 esperava "[", ".", "=",
+      "+=", ..., mas veio "("
+  << volta para a pos 17 (devolve 1) e tenta a
+     alternativa 9
+
+... FALHA NUMA ETAPA POSTERIOR: na pos 23
+    esperava "senao", mas veio "}".
+  << primario  @pos 19 alt 8/9 devolve  4 tokens
+  << args_opt  @pos 19 alt 1/2 devolve  4 tokens
+  << comandos  @pos 17 alt 1/2 devolve  6 tokens
+  << primario  @pos 14 alt 1/9 devolve  9 tokens
+  << op_rel    @pos 13 alt 3/4 devolve 10 tokens
+  << resto_rel @pos 13 alt 1/2 devolve 10 tokens
+  << primario  @pos 12 alt 8/9 devolve 11 tokens
+
+[4] [*] condicional @pos 10: alternativa 1 de 2
+  tentou:   (43) condicional -> "se" "(" expressao
+            ")" bloco "senao" ramo_senao
+  consumiu: [se ( x > 0 ) { mostrar ( x ) ; }]
+            (13 tokens)
+  [x] falhou: na pos 23 esperava "senao", mas
+      veio "}"
+  << volta para a pos 10 (devolve 13) e tenta a
+     alternativa 2
+\end{lstlisting}
+
+O passo a passo é o seguinte:
+\begin{enumerate}
+\item No \cod{se}, a primeira alternativa de \cod{condicional} é a versão com \cod{senao}. Dentro dela, a expressão \cod{x > 0} é reconhecida; em \cod{primario}, a alternativa de chamada \cod{IDENTIFICADOR "(" ...} consome \cod{x}, falha no \cod{>} e volta (retrocesso [1]).
+\item No bloco, \cod{mostrar(x);} é tentado primeiro como atribuição: a alternativa consome \cod{mostrar}, espera um operador de atribuição ou sufixo e encontra \cod{(}. A posição volta para 17, e a alternativa de chamada reconhece o comando (retrocesso [2]). Em \cod{x}, dentro dos argumentos, o mesmo acontece com \cod{primario} (retrocesso [3]).
+\item O bloco do \cod{se} termina na posição 22. A alternativa ainda exige \cod{senao}, mas na posição 23 vem \cod{\}}. Esta é a falha numa etapa posterior: as escolhas internas já tinham dado certo. O analisador reabre os pontos de escolha de dentro para fora (as sete linhas \cod{<<}), devolvendo tokens a cada vez, e nenhuma alternativa interna resolve.
+\item A busca chega ao ponto de escolha de fora: a alternativa com \cod{senao}, que tinha consumido 13 tokens, falha, e a posição volta para 10 (retrocesso [4]). A segunda alternativa, o \cod{se} sem \cod{senao}, reanalisa o mesmo trecho (retrocessos [5] a [7], iguais a [1] a [3]) e conclui o reconhecimento.
+\end{enumerate}
+Os 14 retrocessos são os sete numerados mais as sete reaberturas da cascata. Os tokens relidos somam $1+1+1+13+1+1+1 = 19$ nos numerados e $4+4+6+9+10+10+11 = 54$ na cascata, isto é, 73.
+
+\subsection{Entrada válida (exemplo 07): CYK}
+
+A conversão para a FNC é a da Tabela~\ref{tab:fnc}. A tabela triangular tem $24$ linhas (comprimentos $L = 1..24$), e a célula $(L, i)$ corresponde a $T[i..i{+}L{-}1]$. Na execução, 55 células ficaram não vazias e foram testadas 2300 combinações. A célula do trecho completo, $T[0..23]$, contém $S_0$, e a cadeia é aceita. A Listagem~\ref{lst:cyk} explica a combinação de células da raiz e o início da derivação.
+
+\begin{lstlisting}[float=tb,style=saida,caption={Combinação de células na raiz do CYK (exemplo 07)},label={lst:cyk}]
+T[0..23] (os 24 tokens) contem S0:
+  regra S0 -> programa_3 funcoes, divisao k = 2
+  programa_3 pertence a T[0..2]  "programa Demo ;"
+  funcoes    pertence a T[3..23] "funcao principal
+             ( ) -> inteiro { se ( x > 0 ) { ... } }"
+
+T[0..2]  programa_3 = programa_1 [0..1]
+                      + T_ponto_virgula [2..2]
+T[3..23] funcoes    = funcao_6 [3..8] + bloco [9..23]
+T[17..21] "mostrar ( x ) ;" contem comandos
+         = comando_3 [17..20] + T_ponto_virgula [21..21]
+\end{lstlisting}
+
+A leitura é: com o ponto de divisão $k = 2$, o primeiro trecho, \cod{programa Demo ;}, é gerado por \cod{programa\_3}, auxiliar da FNC que representa \cod{"programa" IDENTIFICADOR ";" decls}; o segundo trecho, do token 3 ao 23, é gerado por \cod{funcoes}. Como existe a regra \cod{S0 -> programa\_3 funcoes}, $S_0$ gera a concatenação, ou seja, a cadeia inteira. Da mesma forma, \cod{comandos} entra em $T[17..21]$ porque \cod{comando\_3} gera \cod{mostrar ( x )} e \cod{T\_ponto\_virgula} gera \cod{;}, com $k = 20$. Os três métodos aceitam o exemplo 07.
+
+\subsection{Entrada inválida (exemplo 08)}
+
+O exemplo 08 (\cod{exemplos/08\_demo\_invalido.tcp}) é um programa completo seguido de uma \cod{\}} extra; tem 17 tokens:
+\begin{lstlisting}[style=saida]
+programa Demo ; funcao principal ( ) -> inteiro {
+mostrar ( x ) ; } } $
+\end{lstlisting}
+
+\emph{Preditivo.} Reconhece o programa até a posição 15. Em \cod{funcoes()}, espera \cod{funcao} ou \$, mas encontra \cod{\}} na linha 9, coluna 1, e rejeita (37 funções chamadas, 36 produções, 16 tokens consumidos).
+
+\emph{Backtracking.} Faz 7 retrocessos (37 tokens relidos, 139 alternativas). Quando a falha aparece na posição 16, ele reabre os pontos de escolha de dentro para fora (\cod{primario}, \cod{args\_opt}, \cod{comandos}, \cod{tipo} e \cod{funcoes}), mas todas as alternativas se esgotam: não há caminho que consuma a entrada inteira. O erro é indicado na linha 9, coluna 1, o mesmo ponto do preditivo.
+
+\emph{CYK.} A célula $T[0..16]$ está vazia: nenhuma das 16 divisões $k = 0..15$ tem $X \in T[0..k]$ e $Y \in T[k{+}1..16]$ com uma regra $S_0 \rightarrow X\,Y$. O CYK não aponta um token de erro, mas o programa dá um diagnóstico: $S_0 \in T[0..15]$, isto é, os tokens 0 a 15 já formam um programa completo, e sobra \cod{\}} na posição 16. Foram 36 células não vazias e 816 combinações.
+
+Os três métodos rejeitam. O exemplo mostra que aceitar exige reconhecer a sequência completa, não apenas um prefixo válido.
+
+\subsection{Cadeia vazia}
+
+Um arquivo só com comentários (\cod{testes/av2/invalidos/04\_entrada\_vazia.tcp}) produz zero tokens. O preditivo chama \cod{programa()}, espera o token \cod{programa} e encontra \$; o backtracking falha na primeira alternativa, sem retrocesso. O CYK trata a cadeia vazia à parte, sem tabela: ela só seria aceita se a FNC tivesse $S_0 \rightarrow \varepsilon$, o que não acontece porque \cod{programa} não é anulável. Os três rejeitam.
+
+\subsection{Os quatro casos do CYK}
+\label{sec:quatro}
+
+A Tabela~\ref{tab:quatro} reúne os quatro casos pedidos para o CYK.
+
+\begin{table}[t]
+\caption{Os quatro casos do CYK}
+\label{tab:quatro}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{1.5cm}p{2.7cm}p{3.4cm}@{}}
+\toprule
+Caso & Entrada & Resultado do CYK \\
+\midrule
+Válida & exemplo 07 (24 tokens) & $S_0 \in T[0..23]$: aceita \\
+Inválida & \cod{av2/invalidos/02} (\cod{;} ausente, 15 tokens) & $S_0 \notin T[0..14]$: rejeita; o maior prefixo que é programa é $T[0..2]$ \\
+Prefixo válido + extra & exemplo 08 (17 tokens) & $S_0 \notin T[0..16]$, mas $S_0 \in T[0..15]$: rejeita; sobra \cod{\}} \\
+Vazia & \cod{av2/invalidos/04} (0 tokens) & tratada à parte; sem $S_0 \rightarrow \varepsilon$: rejeita \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Resultados dos Testes}
+\label{sec:testes}
+
+\subsection{Testes automáticos}
+
+O comando \cod{make testes} roda três conjuntos, sem bibliotecas externas: \cod{TestesSintaticos} (19 casos, da etapa anterior), \cod{TestesLL1SLR} (40 casos, da AV1) e \cod{TestesAV2} (101 verificações). Os três terminam com 0 falhas, num total de $19 + 40 + 101 = 160$ verificações. O conjunto da AV2 verifica:
+\begin{enumerate}
+\item a FNC e o CYK em gramáticas de livro-texto com resposta conhecida: $S \rightarrow (\,S\,) \mid \varepsilon$, que gera a cadeia vazia e deve ter $S_0 \rightarrow \varepsilon$, e a gramática de expressões E/T/F (14 verificações);
+\item as gramáticas da Tucupi: a FNC só tem regras $A \rightarrow B\,C$ ou $A \rightarrow a$ e não tem $S_0 \rightarrow \varepsilon$; a gramática do backtracking não tem recursão à esquerda e tem prefixos comuns (4 verificações);
+\item para cada uma das 34 entradas, o veredito esperado nos três métodos e no LL(1) por tabela, a posição do erro nos descendentes e, nas aceitas, que o preditivo aplica a mesma derivação do LL(1) por tabela;
+\item que a demonstração provoca os retrocessos descritos na Seção~\ref{sec:passos}: a atribuição consome \cod{mostrar} e volta; o \cod{se} com \cod{senao} consome 13 tokens e volta; e há retrocesso por falha numa etapa posterior.
+\end{enumerate}
+
+\subsection{Entradas, esperado e obtido}
+
+As entradas de teste estão em \cod{testes/av2/}, \cod{testes/sintatico/} e \cod{exemplos/}; o resultado esperado de uma entrada inválida e a posição do erro são anotados no próprio arquivo (\cod{// espera-erro: L:C}). O comando \cod{make comparar} imprime, para cada entrada, os tokens, o esperado e o obtido em cada método. A Tabela~\ref{tab:resultados} traz as entradas criadas para a AV2: três válidas e quatro inválidas. O total é de 34 entradas (17 válidas, 16 inválidas sintaticamente e 1 com erro léxico), e as 34 têm o resultado esperado nos três métodos.
+
+\begin{table*}[t]
+\caption{Entradas da AV2: tokens, resultado esperado e obtido em cada método (\emph{rej@L:C} = rejeitada, erro percebido na linha:coluna)}
+\label{tab:resultados}
+\centering
+\footnotesize
+\begin{tabular}{@{}lp{5.4cm}rllll@{}}
+\toprule
+Entrada (\cod{testes/av2/}) & Arquivo e conteúdo & Tokens & Esperado & Preditivo & Backtracking & CYK \\
+\midrule
+\cod{validos/01} & \cod{demo\_backtracking} (exemplo 07): chamada e \cod{se} sem \cod{senao} & 24 & aceita & aceita & aceita & aceita \\
+\cod{validos/02} & \cod{expressoes\_e\_atribuicoes}: precedência, \cod{+=}, \cod{<<}, chamada em expressão & 65 & aceita & aceita & aceita & aceita \\
+\cod{validos/03} & \cod{lacos\_e\_condicionais}: \cod{se/senao se/senao}, \cod{enquanto}, \cod{para ... passo}, \cod{leia}, \cod{escreva} & 89 & aceita & aceita & aceita & aceita \\
+\cod{invalidos/01} & \cod{prefixo\_valido\_tokens\_extras} (exemplo 08): programa completo e \cod{\}} extra & 17 & rejeita & rej@8:1 & rej@8:1 & rejeita \\
+\cod{invalidos/02} & \cod{ponto\_virgula\_ausente}: \cod{mostrar(x)} sem \cod{;} & 15 & rejeita & rej@5:1 & rej@5:1 & rejeita \\
+\cod{invalidos/03} & \cod{atribuicao\_sem\_valor}: \cod{total = ;} & 14 & rejeita & rej@4:13 & rej@4:13 & rejeita \\
+\cod{invalidos/04} & \cod{entrada\_vazia}: só comentários (cadeia vazia) & 0 & rejeita & rej@4:1 & rej@4:1 & rejeita \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+A cadeia de tokens de cada entrada também é registrada. Por exemplo, a de \cod{invalidos/03\_atribuicao\_sem\_valor} é
+\begin{lstlisting}[style=saida]
+programa Demo ; funcao principal ( ) -> inteiro {
+total = ; } $
+\end{lstlisting}
+e os dois descendentes param no \cod{;} (linha 4, coluna 13), esperando o início de uma expressão. Nos 10 casos inválidos da etapa anterior, os descendentes da AV2 param exatamente na posição anotada, a mesma que os analisadores LL(1) e SLR(1) indicavam. Nos exemplos, a linha:coluna do exemplo 08 é 9:1, porque o arquivo tem comentários no início; em \cod{testes/av2/invalidos/01}, o mesmo programa dá 8:1.
+
+\subsection{Custo observado}
+
+A Tabela~\ref{tab:custo} compara o trabalho de cada método nas três entradas válidas da AV2 e no programa \cod{exemplos/06\_requisitos\_minimos.tcp}, que reúne os recursos mínimos do enunciado. Os números saem da opção \cod{--resumo}.
+
+\begin{table}[t]
+\caption{Trabalho de cada método nas entradas válidas}
+\label{tab:custo}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Entrada & $n$ & Pred.: & Back.: & Back.: & CYK: \\
+ & & funções & altern. & retroc. & combin. \\
+\midrule
+\cod{av2/01} (ex.~07) & 24 & 79 & 479 & 14 & 2300 \\
+\cod{av2/02} & 65 & 259 & 660 & 3 & 45760 \\
+\cod{av2/03} & 89 & 398 & 1143 & 6 & 117480 \\
+\cod{exemplos/06} & 182 & 894 & 2342 & 15 & 1004731 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os números confirmam a análise da Seção~\ref{sec:pesquisa}. O preditivo cresce linearmente com $n$ (cerca de 3 a 5 chamadas por token). O backtracking tenta de 2,5 a 6 vezes mais alternativas do que o preditivo chama funções, e seu custo depende mais da forma da entrada que do tamanho: o exemplo 07, com só 24 tokens, foi escolhido para provocar retrocesso e tem mais retrocessos por token que as demais. O CYK cresce de forma aproximadamente cúbica: ao passar de 24 para 182 tokens ($\times 7{,}6$), as combinações crescem cerca de 437 vezes, próximo de $(182/24)^3 \approx 436$.
+
+\section{Limitações}
+\label{sec:limitacoes}
+
+\begin{itemize}
+\item \textbf{Não há \cod{do/while}.} O enunciado cita essa construção como exemplo de repetição; a Tucupi tem \cod{enquanto} e \cod{para}.
+\item Não há análise semântica: tipos e declaração antes do uso não são verificados (por isso \cod{mostrar(x)} é aceito sem que \cod{mostrar} e \cod{x} existam).
+\item Os métodos não fazem recuperação de erros: os descendentes param no primeiro erro, e o CYK só diz se a cadeia inteira pertence à linguagem.
+\item O backtracking tem um limite de passos (5\,000\,000); ele não foi atingido em nenhuma entrada de teste, mas uma gramática com mais prefixos comuns poderia esgotá-lo.
+\item O CYK é cúbico, e a FNC (447 regras) é pouco legível; a árvore produzida por ele usa os auxiliares da FNC, não os não terminais da gramática de referência.
+\end{itemize}
+
+\section{Conclusão}
+
+A Tucupi passou a ter, além do analisador léxico gerado pelo JFlex e dos analisadores LL(1) e SLR(1) da AV1, três métodos de reconhecimento escritos pela equipe e aplicados à mesma cadeia de tokens: a descida recursiva preditiva, a descida com backtracking completo e o CYK sobre a FNC gerada automaticamente. Cada método recebeu uma adaptação da mesma GLC de referência, e o argumento de equivalência foi confirmado empiricamente em 34 de 34 entradas. A demonstração mostrou o que distingue os métodos: o preditivo decide com um token e nunca volta; o backtracking consome tokens, falha (inclusive numa etapa posterior, depois de 13 tokens) e volta; o CYK decide a cadeia inteira pela combinação de células. Como trabalhos futuros ficam a construção \cod{do/while}, a análise semântica e a recuperação de erros.
+
+\balance
+\begin{thebibliography}{99}
+
+\bibitem{aho2006}
+A.~V. Aho, M.~S. Lam, R.~Sethi e J.~D. Ullman, \emph{Compilers: Principles, Techniques, and Tools}, 2nd~ed. Boston, MA, EUA: Addison-Wesley, 2006. (Trad. bras.: \emph{Compiladores: princípios, técnicas e ferramentas}, 2ª~ed.)
+
+\bibitem{grune2008}
+D.~Grune e C.~J.~H. Jacobs, \emph{Parsing Techniques: A Practical Guide}, 2nd~ed. Nova York, NY, EUA: Springer, 2008.
+
+\bibitem{hopcroft2001}
+J.~E. Hopcroft, R.~Motwani e J.~D. Ullman, \emph{Introduction to Automata Theory, Languages, and Computation}, 2nd~ed. Boston, MA, EUA: Addison-Wesley, 2001. (Trad. bras.: \emph{Introdução à Teoria de Autômatos, Linguagens e Computação}.)
+
+\bibitem{sipser2006}
+M.~Sipser, \emph{Introduction to the Theory of Computation}, 2nd~ed. Boston, MA, EUA: Thomson Course Technology, 2006. (Trad. bras.: \emph{Introdução à Teoria da Computação}.)
+
+\bibitem{chomsky1956}
+N.~Chomsky, ``Three models for the description of language,'' \emph{IRE Trans. Inf. Theory}, vol.~2, no.~3, pp.~113--124, 1956.
+
+\bibitem{chomsky1959}
+N.~Chomsky, ``On certain formal properties of grammars,'' \emph{Information and Control}, vol.~2, no.~2, pp.~137--167, 1959.
+
+\bibitem{younger1967}
+D.~H. Younger, ``Recognition and parsing of context-free languages in time $n^3$,'' \emph{Information and Control}, vol.~10, no.~2, pp.~189--208, 1967.
+
+\bibitem{kasami1965}
+T.~Kasami, ``An efficient recognition and syntax-analysis algorithm for context-free languages,'' Air Force Cambridge Research Laboratory, Bedford, MA, EUA, Sci. Rep. AFCRL-65-758, 1965.
+
+\bibitem{lewis1968}
+P.~M. Lewis~II e R.~E. Stearns, ``Syntax-directed transduction,'' \emph{J. ACM}, vol.~15, no.~3, pp.~465--488, jul. 1968.
+
+\bibitem{knuth1971}
+D.~E. Knuth, ``Top-down syntax analysis,'' \emph{Acta Informatica}, vol.~1, pp.~79--110, 1971.
+
+\bibitem{wirth1996}
+N.~Wirth, \emph{Compiler Construction}. Harlow, Reino Unido: Addison-Wesley, 1996.
+
+\bibitem{jflexmanual}
+JFlex, ``JFlex User's Manual,'' versão~1.9.1. [Online]. Disponível: \url{https://jflex.de/manual.html}
+
+\end{thebibliography}
+
+\end{document}
