@@ -1,0 +1,9 @@
+// 08_demo_invalido.tcp -- entrada INVALIDA da demonstracao da AV2.
+// Prefixo VALIDO (um programa completo) seguido de um token EXTRA: a "}" da
+// ultima linha. Os tres metodos precisam rejeitar: aceitar exige reconhecer
+// a sequencia INTEIRA de tokens, nao apenas um prefixo.
+programa Demo;
+funcao principal() -> inteiro {
+    mostrar(x);
+}
+}

@@ -1,0 +1,3 @@
+// espera-erro: 4:1
+// Arquivo so com comentarios: a cadeia de tokens e VAZIA.
+// A Tucupi nao gera a cadeia vazia (todo programa comeca com "programa Nome;").

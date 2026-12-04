@@ -8,6 +8,115 @@
 
 ---
 
+## 0. AV2: três métodos de reconhecimento (comece por aqui)
+
+Na AV2, o recorte da Tucupi é reconhecido por **três métodos escritos pela equipe**.
+Todos recebem **a mesma cadeia de tokens**, produzida uma única vez pelo lexer do JFlex
+(`CadeiaDeTokens`). Não usamos gerador nem biblioteca de análise sintática.
+
+| # | Método | Direção | Gramática usada | Código |
+|---|---|---|---|---|
+| 1 | Descendente recursivo **preditivo** | top-down | LL(1): sem recursão à esquerda, fatorada (124 produções, 61 não terminais) | `preditivo/AnalisadorPreditivo.java`, uma função por não terminal |
+| 2 | Descendente com **backtracking** | top-down | sem recursão à esquerda e **sem fatoração**, com prefixos comuns (119 produções) | `backtracking/AnalisadorBacktracking.java` |
+| 3 | **CYK** (Cocke-Younger-Kasami) | bottom-up | **Forma Normal de Chomsky**, gerada automaticamente da GLC de referência (447 regras) | `cyk/FormaNormalChomsky.java`, `cyk/AnalisadorCYK.java` |
+
+A **GLC de referência** é a gramática "natural", com recursão à esquerda (102 produções),
+`GramaticasTucupi.SLR1`. As três gramáticas acima são adaptações dela. `make gramaticas`
+mostra as quatro gramáticas e explica por que todas reconhecem o mesmo conjunto de cadeias.
+
+### Dependências
+
+- JDK 17 ou superior.
+- `make` (opcional: no Windows, use `demo.bat`).
+- Não precisa de internet nem de bibliotecas externas.
+
+### Formato da entrada
+
+A entrada é um arquivo-texto `.tcp` com um programa Tucupi, em UTF-8. Comentários usam `//` e `/* */`.
+
+```
+programa Demo;
+funcao principal() -> inteiro {
+    se (x > 0) {
+        mostrar(x);
+    }
+}
+```
+
+### Comandos
+
+```bash
+make av2            # demonstração: a entrada válida (07) e a inválida (08) nos três métodos
+make av2-valido     # só exemplos/07_demo_backtracking.tcp (válida, provoca retrocesso)
+make av2-invalido   # só exemplos/08_demo_invalido.tcp (prefixo válido + "}" extra)
+make av2-vazia      # a cadeia vazia (tratada à parte no CYK)
+make comparar       # tabela: tokens, esperado e obtido nos três métodos, para 34 entradas
+make gramaticas     # GLC de referência + gramática de cada método (inclui a FNC)
+make testes         # todos os testes (19 + 40 + 101)
+make saidas         # regrava docs/saidas/av2_*.txt
+```
+
+Sem `make`, compile e rode direto:
+
+```bash
+javac -encoding UTF-8 -d out $(find src/main/java src/test/java gen -name '*.java')
+java -cp out br.edu.cesupa.tucupi.MainTresMetodos [opções] arquivo.tcp
+  --so-preditivo | --so-backtracking | --so-cyk   roda só os métodos indicados
+  --passos       rastro completo (todas as chamadas, tentativas e comprimentos)
+  --resumo       só o veredito e os números de cada método
+  --arvore       imprime a árvore de derivação de cada método que aceitar
+  --fnc          imprime a gramática na FNC
+  --celula I J   explica a célula T[I..J] da tabela CYK
+  --comparar     vários arquivos ou diretórios numa tabela esperado × obtido
+  --gramaticas   as quatro gramáticas
+  --ascii        só caracteres ASCII (terminal sem UTF-8)
+```
+
+### O que a saída mostra
+
+0. **Análise léxica:** a lista numerada de tokens (posição, lexema, classe, linha:coluna) que os três métodos recebem.
+1. **Preditivo:** cada função chamada (`→ comando()  próximo: mostrar`), a produção escolhida
+   (`⇒ (33) comando -> IDENTIFICADOR resto_ident ";"`), com o motivo quando é `eps`
+   (`"}" está no FOLLOW`), e cada token consumido (`✔ consome "("  [pos 18]`).
+2. **Backtracking:** cada retrocesso, com o ponto de escolha, a alternativa tentada, os tokens
+   que ela consumiu, onde falhou e para qual posição voltou. Também mostra a cascata de
+   reaberturas quando a falha acontece numa **etapa posterior**. Use `--passos` para ver cada tentativa.
+3. **CYK:** as etapas da conversão para a FNC (START, TERM, BIN, DEL, UNIT, inúteis), a
+   tabela triangular, a combinação de células da raiz (`S0 → X Y` com o ponto de divisão k)
+   e as células usadas pela derivação.
+
+Ao final, um **resumo** confirma se os três métodos concordam.
+
+### Entradas de teste (`testes/av2/`, `testes/sintatico/`, `exemplos/`)
+
+| Entrada | Esperado | Por quê |
+|---|---|---|
+| `av2/validos/01_demo_backtracking.tcp` (= `exemplos/07`) | aceita | provoca retrocesso: atribuição × chamada e `se` com/sem `senao` |
+| `av2/validos/02_expressoes_e_atribuicoes.tcp` | aceita | precedência, atribuição composta, chamada em expressão |
+| `av2/validos/03_lacos_e_condicionais.tcp` | aceita | `se/senao se/senao`, `enquanto`, `para … passo`, `leia`, `escreva` |
+| `av2/invalidos/01_prefixo_valido_tokens_extras.tcp` (= `exemplos/08`) | rejeita | programa completo seguido de `}` extra |
+| `av2/invalidos/02_ponto_virgula_ausente.tcp` | rejeita | falta `;` |
+| `av2/invalidos/03_atribuicao_sem_valor.tcp` | rejeita | `total = ;` |
+| `av2/invalidos/04_entrada_vazia.tcp` | rejeita | cadeia vazia (a Tucupi não gera ε) |
+| `sintatico/validos/*` (9) e `sintatico/invalidos/*` (10) | aceita / rejeita | casos da etapa anterior, com a posição do erro anotada |
+
+`make comparar` gera a tabela completa: **34 de 34 entradas** dão o resultado esperado nos três
+métodos. `make testes` confere ainda que o preditivo aplica **exatamente a mesma derivação** do
+LL(1) por tabela, que os descendentes param na posição anotada (`// espera-erro: L:C`) e que a
+demonstração provoca retrocessos. As saídas reais ficam em `docs/saidas/av2_*.txt`.
+
+### Referências e trechos adaptados
+
+- Aho, Lam, Sethi, Ullman. *Compiladores: princípios, técnicas e ferramentas*, 2ª ed., seções 4.3–4.4 (recursão à esquerda, fatoração, descida recursiva preditiva e com retrocesso).
+- Grune, Jacobs. *Parsing Techniques: A Practical Guide*, 2ª ed., cap. 6 (top-down com backtracking).
+- Hopcroft, Motwani, Ullman. *Introdução à Teoria de Autômatos, Linguagens e Computação*, seções 7.1 (FNC) e 7.4.4 (CYK).
+- Sipser. *Introdução à Teoria da Computação*, seção 2.1 (FNC).
+
+O código é autoral. Os algoritmos seguem as descrições desses livros, que estão citadas na Javadoc
+de cada classe. Nenhum trecho foi copiado de implementações existentes.
+
+---
+
 ## 1. O que este repositório contém
 
 Um *front-end* de compilador para a **Tucupi**, uma mini-linguagem imperativa
@@ -85,7 +194,7 @@ OpenJDK 21). **Nenhum comando abaixo precisa de internet**, exceto os marcados.
 ```bash
 make              # = make demo: compila e roda o caso aceito e o rejeitado
 make tabela       # tabela de lexemas e tokens do exemplo da demo (etapa léxica)
-make testes       # 19 testes do parser (9 válidos + 10 inválidos)
+make testes       # todos os testes: 19 (recursivo) + 40 (LL(1)/SLR(1)) + 101 (AV2)
 make sintatico    # parser sobre todos os exemplos/*.tcp
 make exemplos     # etapa léxica sobre os exemplos 01..03
 make saidas       # regrava docs/saidas/
@@ -529,7 +638,7 @@ estão implementados em Java puro, sobre o mesmo `TucupiLexer`.
 ```bash
 make analisadores                                    # relatório completo: FIRST/FOLLOW, tabelas, itens LR(0)
 java -cp out br.edu.cesupa.tucupi.MainAnalisadores --resumo exemplos/06_requisitos_minimos.tcp
-make testes                                          # 19 + 38 verificações
+make testes                                          # 19 + 40 + 101 verificações
 ```
 
 Resultados e saídas reais: [`docs/saidas/ll1_slr_relatorio.txt`](docs/saidas/ll1_slr_relatorio.txt),

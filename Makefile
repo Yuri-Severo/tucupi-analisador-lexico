@@ -14,6 +14,16 @@
 #   make bench      mede a vazao do analisador lexico
 #   make limpar     remove apenas out/ (NAO apaga o scanner gerado)
 #
+# AV2 -- tres metodos sobre a MESMA cadeia de tokens (preditivo, backtracking, CYK):
+#   make av2            demonstracao: entrada valida (07, provoca retrocesso) e invalida (08)
+#   make av2-valido     so a entrada valida da demonstracao, com o passo a passo
+#   make av2-invalido   so a entrada invalida (prefixo valido + token extra)
+#   make av2-vazia      a cadeia vazia (tratada a parte no CYK)
+#   make comparar       tabela: tokens, esperado e obtido nos 3 metodos, para todas as entradas
+#   make gramaticas     GLC de referencia e as gramaticas adaptadas de cada metodo (inclui a FNC)
+#   make erro-lexico    LL(1): mostra o erro lexico de exemplos/02_erros.tcp
+#   make erro-sintatico LL(1): mostra o erro sintatico de exemplos/05_sintatico_erro.tcp
+#
 # Alvos que precisam de internet na primeira vez (baixam o JFlex):
 #   make gerar      regenera gen/.../TucupiLexer.java a partir do tucupi.flex
 #   make completo   gerar + compilar + exemplos + demo
@@ -28,7 +38,7 @@ PACOTE_DIR   = br/edu/cesupa/tucupi
 LEXER_GERADO = gen/$(PACOTE_DIR)/TucupiLexer.java
 PKG          = br.edu.cesupa.tucupi
 
-.PHONY: all demo tabela compilar sintatico analisadores exemplos testes saidas bench gerar completo limpar limpar-tudo
+.PHONY: all demo tabela compilar sintatico analisadores exemplos testes saidas bench gerar completo limpar limpar-tudo erro-lexico erro-sintatico av2 av2-valido av2-invalido av2-vazia comparar gramaticas
 
 all: demo
 
@@ -64,6 +74,37 @@ demo: compilar
 	@echo "############ LL(1) e SLR(1): exemplos/06_requisitos_minimos.tcp ############"
 	@java -cp out $(PKG).MainAnalisadores --resumo exemplos/06_requisitos_minimos.tcp || true
 
+# --- erros mostrados pelo analisador LL(1) -----------------------------------
+erro-lexico: compilar
+	@echo "############ LL(1) -- erro LEXICO: exemplos/02_erros.tcp ############"
+	@java -cp out $(PKG).MainAnalisadores --so-ll1 --ascii exemplos/02_erros.tcp || true
+
+erro-sintatico: compilar
+	@echo "############ LL(1) -- erro SINTATICO: exemplos/05_sintatico_erro.tcp ############"
+	@java -cp out $(PKG).MainAnalisadores --so-ll1 --ascii exemplos/05_sintatico_erro.tcp || true
+
+# --- AV2: descendente preditivo, descendente com backtracking e CYK ---------
+AV2 = java -cp out $(PKG).MainTresMetodos
+
+av2: compilar
+	@$(AV2) exemplos/07_demo_backtracking.tcp || true
+	@$(AV2) exemplos/08_demo_invalido.tcp || true
+
+av2-valido: compilar
+	@$(AV2) exemplos/07_demo_backtracking.tcp || true
+
+av2-invalido: compilar
+	@$(AV2) exemplos/08_demo_invalido.tcp || true
+
+av2-vazia: compilar
+	@$(AV2) testes/av2/invalidos/04_entrada_vazia.tcp || true
+
+comparar: compilar
+	@$(AV2) --comparar testes/av2 testes/sintatico exemplos
+
+gramaticas: compilar
+	@$(AV2) --gramaticas
+
 tabela: compilar
 	@java -cp out $(PKG).Main exemplos/04_sintatico_valido.tcp || true
 
@@ -91,6 +132,7 @@ exemplos: compilar
 testes: compilar
 	@java -cp out $(PKG).TestesSintaticos testes/sintatico
 	@java -cp out $(PKG).TestesLL1SLR testes/sintatico
+	@java -cp out $(PKG).TestesAV2 testes/av2 testes/sintatico exemplos
 
 saidas: compilar
 	@mkdir -p docs/saidas
@@ -106,6 +148,13 @@ saidas: compilar
 	@java -cp out $(PKG).TestesLL1SLR testes/sintatico > docs/saidas/testes_ll1_slr.txt || true
 	@java -cp out $(PKG).MainAnalisadores --relatorio > docs/saidas/ll1_slr_relatorio.txt || true
 	@java -cp out $(PKG).MainAnalisadores exemplos/06_requisitos_minimos.tcp > docs/saidas/ll1_slr_exemplo06.txt || true
+	@$(AV2) exemplos/07_demo_backtracking.tcp > docs/saidas/av2_demo_valido.txt || true
+	@$(AV2) --passos exemplos/07_demo_backtracking.tcp > docs/saidas/av2_demo_valido_passos.txt || true
+	@$(AV2) exemplos/08_demo_invalido.tcp > docs/saidas/av2_demo_invalido.txt || true
+	@$(AV2) testes/av2/invalidos/04_entrada_vazia.tcp > docs/saidas/av2_cadeia_vazia.txt || true
+	@$(AV2) --comparar testes/av2 testes/sintatico exemplos > docs/saidas/av2_comparacao.txt || true
+	@$(AV2) --gramaticas > docs/saidas/av2_gramaticas.txt || true
+	@java -cp out $(PKG).TestesAV2 testes/av2 testes/sintatico exemplos > docs/saidas/testes_av2.txt || true
 	@echo ">> saidas regravadas em docs/saidas/"
 
 bench: compilar

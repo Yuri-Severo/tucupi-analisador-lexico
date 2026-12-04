@@ -185,6 +185,124 @@ public final class GramaticasTucupi {
             """;
 
     /**
+     * Gramatica para o analisador descendente <b>com backtracking</b>: a mesma
+     * linguagem de {@link #LL1}, com uma unica adaptacao, a <b>desfatoracao</b>.
+     *
+     * <p>Partindo de {@link #LL1}, os nao-terminais criados pela fatoracao a
+     * esquerda ({@code resto_ident}, {@code senao_opt}, {@code passo_opt},
+     * {@code expr_opt}, {@code chamada_opt}) foram substituidos de volta nas
+     * regras que os usavam. Assim reaparecem alternativas com PREFIXO COMUM:</p>
+     * <pre>
+     *   comando     -> IDENTIFICADOR sufixos op_atribuicao expressao ";"   (atribuicao primeiro)
+     *                | IDENTIFICADOR "(" args_opt ")" ";"                  (chamada depois)
+     *   condicional -> "se" "(" expressao ")" bloco "senao" ramo_senao    (com senao primeiro)
+     *                | "se" "(" expressao ")" bloco
+     *   para        -> ... expressao "passo" expressao bloco | ... expressao bloco
+     *   retorno     -> "retorne" expressao | "retorne"
+     *   primario    -> ... | IDENTIFICADOR "(" args_opt ")" | IDENTIFICADOR | ...
+     * </pre>
+     *
+     * <p>A ordem das alternativas foi escolhida para PROVOCAR retrocesso: a
+     * alternativa mais longa vem primeiro, consome tokens e, quando a entrada
+     * nao a completa, falha e devolve esses tokens. Ex.: {@code mostrar(x);}
+     * tenta a atribuicao (consome {@code mostrar}, falha no {@code "("});
+     * {@code se (...) {...}} sem senao tenta primeiro a versao com senao.</p>
+     *
+     * <p>O que foi mantido de {@link #LL1}: sem recursao a esquerda (a descida
+     * recursiva entraria em laco), sem ciclos que derivem o proprio
+     * nao-terminal sem consumir token, e as alternativas vazias ({@code eps})
+     * sempre por ultimo, para que as listas tentem primeiro consumir mais
+     * um elemento.</p>
+     *
+     * <p>Mesma linguagem: substituir {@code B} pelas suas alternativas em
+     * {@code A -> alfa B} (o inverso da fatoracao a esquerda) nao muda as
+     * cadeias derivaveis; e a ordem das alternativas so afeta a ordem da
+     * busca, nao o conjunto de cadeias, porque o backtracking e completo.</p>
+     */
+    public static final String BACKTRACKING = """
+            # ---- estrutura geral ----
+            programa      -> "programa" IDENTIFICADOR ";" decls funcoes
+            decls         -> declaracao decls | eps
+            funcoes       -> funcao funcoes | eps
+
+            declaracao    -> "var" IDENTIFICADOR decl_tipo decl_valor ";"
+                           | "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+            decl_tipo     -> ":" tipo | eps
+            decl_valor    -> "=" expressao | eps
+            tipo          -> "inteiro" | "real" | "texto" | "caractere" | "logico"
+
+            funcao        -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+            params_opt    -> parametros | eps
+            parametros    -> parametro mais_params
+            mais_params   -> "," parametro mais_params | eps
+            parametro     -> IDENTIFICADOR ":" tipo
+            bloco         -> "{" comandos "}"
+
+            # ---- comandos (desfatorados: alternativas com prefixo comum) ----
+            comandos      -> comando comandos | eps
+            comando       -> declaracao
+                           | condicional
+                           | enquanto
+                           | para
+                           | leitura ";"
+                           | escrita ";"
+                           | retorno ";"
+                           | IDENTIFICADOR sufixos op_atribuicao expressao ";"
+                           | IDENTIFICADOR "(" args_opt ")" ";"
+            op_atribuicao -> "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "<<=" | ">>="
+
+            condicional   -> "se" "(" expressao ")" bloco "senao" ramo_senao
+                           | "se" "(" expressao ")" bloco
+            ramo_senao    -> condicional | bloco
+            enquanto      -> "enquanto" "(" expressao ")" bloco
+            para          -> "para" IDENTIFICADOR "=" expressao ".." expressao "passo" expressao bloco
+                           | "para" IDENTIFICADOR "=" expressao ".." expressao bloco
+            leitura       -> "leia" "(" alvo mais_alvos ")"
+            mais_alvos    -> "," alvo mais_alvos | eps
+            alvo          -> IDENTIFICADOR sufixos
+            escrita       -> "escreva" "(" args_opt ")"
+            retorno       -> "retorne" expressao | "retorne"
+
+            args_opt      -> argumentos | eps
+            argumentos    -> expressao mais_args
+            mais_args     -> "," expressao mais_args | eps
+            sufixos       -> sufixo sufixos | eps
+            sufixo        -> "[" expressao "]" | "." IDENTIFICADOR
+
+            # ---- expressoes: um nivel por precedencia (menor -> maior) ----
+            expressao     -> ou_logico
+            ou_logico     -> e_logico resto_ou
+            resto_ou      -> "||" e_logico resto_ou | eps
+            e_logico      -> igualdade resto_e
+            resto_e       -> "&&" igualdade resto_e | eps
+            igualdade     -> relacional resto_igual
+            resto_igual   -> op_igual relacional resto_igual | eps
+            op_igual      -> "==" | "!="
+            relacional    -> deslocamento resto_rel
+            resto_rel     -> op_rel deslocamento resto_rel | eps
+            op_rel        -> "<" | "<=" | ">" | ">="
+            deslocamento  -> soma resto_desl
+            resto_desl    -> op_desl soma resto_desl | eps
+            op_desl       -> "<<" | ">>"
+            soma          -> produto resto_soma
+            resto_soma    -> op_soma produto resto_soma | eps
+            op_soma       -> "+" | "-"
+            produto       -> unario resto_prod
+            resto_prod    -> op_prod unario resto_prod | eps
+            op_prod       -> "*" | "/" | "%"
+            unario        -> op_unario unario | potencia
+            op_unario     -> "!" | "+" | "-"
+            potencia      -> posfixo pot_opt
+            pot_opt       -> "**" unario | eps
+            posfixo       -> primario sufixos
+            primario      -> LIT_INTEIRO | LIT_REAL | LIT_TEXTO | LIT_CARACTERE | LIT_LOGICO
+                           | "nulo"
+                           | IDENTIFICADOR "(" args_opt ")"
+                           | IDENTIFICADOR
+                           | "(" expressao ")"
+            """;
+
+    /**
      * Gramatica SLR(1): a mesma linguagem, com recursao a esquerda nas listas
      * e nos niveis de expressao (adequada a analise ascendente).
      */

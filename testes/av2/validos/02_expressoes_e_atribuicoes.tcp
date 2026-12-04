@@ -1,0 +1,11 @@
+// Declaracoes, atribuicoes compostas, precedencia e chamada dentro de expressao.
+programa Contas;
+var total : inteiro = 0;
+funcao dobro(n : inteiro) -> inteiro {
+    retorne n * 2;
+}
+funcao principal() -> inteiro {
+    var x : real = (1 + 2) * 3 - 4 / 2 ** 2;
+    total += dobro(x) << 1;
+    retorne total;
+}

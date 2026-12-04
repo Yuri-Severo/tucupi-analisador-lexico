@@ -1,0 +1,15 @@
+// 07_demo_backtracking.tcp -- entrada VALIDA da demonstracao da AV2.
+// Os tres metodos (preditivo, backtracking e CYK) recebem os mesmos 24 tokens.
+// Escolhida para provocar RETROCESSO no metodo com backtracking:
+//   1) "mostrar(x);" -- a 1a alternativa de comando e a ATRIBUICAO
+//      (IDENTIFICADOR ... "=" ...): consome "mostrar", falha no "(" e volta;
+//      a 2a alternativa (CHAMADA) reconhece o comando.
+//   2) "se (...) {...}" -- a 1a alternativa de condicional exige "senao":
+//      consome 13 tokens, falha no "}" e volta ao "se";
+//      a 2a alternativa (se sem senao) conclui o reconhecimento.
+programa Demo;
+funcao principal() -> inteiro {
+    se (x > 0) {
+        mostrar(x);
+    }
+}

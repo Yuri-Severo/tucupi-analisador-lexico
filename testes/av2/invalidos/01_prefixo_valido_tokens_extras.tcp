@@ -1,0 +1,8 @@
+// espera-erro: 8:1
+// Programa completo e valido seguido de tokens extras: "}" sobrando.
+programa Demo;
+funcao principal() -> inteiro {
+    mostrar(x);
+}
+// a chave abaixo sobra
+}

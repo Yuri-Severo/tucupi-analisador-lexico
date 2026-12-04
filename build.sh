@@ -50,6 +50,13 @@ java -cp out "${PKG}.TestesSintaticos" testes/sintatico || true
 echo ">> testes LL(1) e SLR(1)"
 java -cp out "${PKG}.TestesLL1SLR" testes/sintatico || true
 
+echo ">> testes AV2 (preditivo, backtracking, CYK)"
+java -cp out "${PKG}.TestesAV2" testes/av2 testes/sintatico exemplos || true
+
+for arquivo in exemplos/07_demo_backtracking.tcp exemplos/08_demo_invalido.tcp; do
+  java -cp out "${PKG}.MainTresMetodos" "$arquivo" || true
+done
+
 echo ""
 echo "############ LL(1) e SLR(1): exemplos/06_requisitos_minimos.tcp ############"
 java -cp out "${PKG}.MainAnalisadores" --resumo exemplos/06_requisitos_minimos.tcp || true

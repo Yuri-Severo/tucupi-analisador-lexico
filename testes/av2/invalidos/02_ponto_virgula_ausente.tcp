@@ -1,0 +1,5 @@
+// espera-erro: 5:1
+programa Demo;
+funcao principal() -> inteiro {
+    mostrar(x)
+}

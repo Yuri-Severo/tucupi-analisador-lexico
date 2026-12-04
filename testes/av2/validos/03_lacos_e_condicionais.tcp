@@ -1,0 +1,15 @@
+// se / senao se / senao, enquanto, para com passo, leia e escreva.
+programa Lacos;
+funcao principal() -> inteiro {
+    var i : inteiro;
+    leia(i);
+    enquanto (i > 0 && !(i == 5)) {
+        i -= 1;
+    }
+    para k = 1 .. 10 passo 2 {
+        se (k % 2 == 0) { escreva("par"); }
+        senao se (k == 3) { escreva("tres"); }
+        senao { escreva(k); }
+    }
+    retorne;
+}
