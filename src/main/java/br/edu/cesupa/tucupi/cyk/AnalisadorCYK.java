@@ -574,6 +574,43 @@ public final class AnalisadorCYK {
         return l;
     }
 
+    /**
+     * Como um nao-terminal entrou numa celula: a regra usada e, se for
+     * {@code A -> B C}, o ponto de divisao {@code k} e os nomes de B e C
+     * (B em T[i..k], C em T[k+1..j]). Para {@code A -> a}, {@code k = -1}.
+     */
+    public record EntradaCelula(String naoTerminal, String regra, int k, String esquerda,
+                                String direita, String significado) {
+    }
+
+    /** Os nao-terminais de T[i..j], cada um com a combinacao que o colocou la (para visualizacao). */
+    public List<EntradaCelula> entradas(int i, int j) {
+        exigirTabela();
+        List<EntradaCelula> l = new ArrayList<>();
+        Celula c = t[i][j];
+        for (int p = 0; p < c.tam; p += 3) {
+            int a = c.dados[p];
+            FormaNormalChomsky.Regra r = fnc.regras().get(c.dados[p + 1]);
+            if (r.binaria()) {
+                String b = fnc.nome(r.esquerda());
+                String d = fnc.nome(r.direita());
+                l.add(new EntradaCelula(fnc.nome(a), fnc.nome(a) + " -> " + b + " " + d,
+                        c.dados[p + 2], b, d, fnc.significado(a)));
+            } else {
+                String lexema = CadeiaDeTokens.rotulo(cadeia.get(i));
+                l.add(new EntradaCelula(fnc.nome(a), fnc.nome(a) + " -> \"" + lexema + "\"",
+                        -1, null, null, fnc.significado(a)));
+            }
+        }
+        return l;
+    }
+
+    /** {@code true} se T[i..j] faz parte da derivacao encontrada (so quando a cadeia foi aceita). */
+    public boolean usadaNaDerivacao(int i, int j) {
+        exigirTabela();
+        return aceito && n > 0 && celulasUsadas().contains(chave(i, j));
+    }
+
     // ---- auxiliares de exibicao ----
 
     /**

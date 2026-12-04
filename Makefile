@@ -21,6 +21,7 @@
 #   make av2-vazia      a cadeia vazia (tratada a parte no CYK)
 #   make comparar       tabela: tokens, esperado e obtido nos 3 metodos, para todas as entradas
 #   make gramaticas     GLC de referencia e as gramaticas adaptadas de cada metodo (inclui a FNC)
+#   make visualizacoes  gera visualizacoes/dados.js (exemplo 07); abra visualizacoes/index.html no navegador
 #   make erro-lexico    LL(1): mostra o erro lexico de exemplos/02_erros.tcp
 #   make erro-sintatico LL(1): mostra o erro sintatico de exemplos/05_sintatico_erro.tcp
 #
@@ -38,7 +39,7 @@ PACOTE_DIR   = br/edu/cesupa/tucupi
 LEXER_GERADO = gen/$(PACOTE_DIR)/TucupiLexer.java
 PKG          = br.edu.cesupa.tucupi
 
-.PHONY: all demo tabela compilar sintatico analisadores exemplos testes saidas bench gerar completo limpar limpar-tudo erro-lexico erro-sintatico av2 av2-valido av2-invalido av2-vazia comparar gramaticas
+.PHONY: all demo tabela compilar sintatico analisadores exemplos testes saidas bench gerar completo limpar limpar-tudo erro-lexico erro-sintatico av2 av2-valido av2-invalido av2-vazia comparar gramaticas visualizacoes
 
 all: demo
 
@@ -104,6 +105,9 @@ comparar: compilar
 
 gramaticas: compilar
 	@$(AV2) --gramaticas
+
+visualizacoes: compilar
+	@java -cp out $(PKG).MainVisualizacoes exemplos/07_demo_backtracking.tcp visualizacoes
 
 tabela: compilar
 	@java -cp out $(PKG).Main exemplos/04_sintatico_valido.tcp || true

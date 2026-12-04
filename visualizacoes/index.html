@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tucupi · Visualizações da AV2</title>
+<style>
+  :root {
+    color-scheme: dark;
+    /* identidade da apresentacao (deck e videos) */
+    --fundo: #13201C;
+    --painel: #1C2D27;
+    --linha: #2E443B;
+    --grade: #243832;
+    --creme: #F4EFE4;
+    --suave: #A9B5AE;
+    /* marcas de dados: validadas (dataviz validate_palette.js, modo escuro, superficie #13201C) */
+    --dado: #C08E1C;       /* serie unica e celula selecionada */
+    --esq: #4A9AD9;        /* CYK: metade da esquerda */
+    --dir: #C25A36;        /* CYK: metade da direita */
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    --ritmo: clamp(72px, 9vw, 120px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--creme); font-family: var(--sans); line-height: 1.5; }
+  .coluna { max-width: 1180px; margin: 0 auto; padding-inline: 32px; }
+  header { padding-block: 56px 24px; }
+  .rotulo { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dado); font-weight: 700; }
+  h1 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; margin: 10px 0 12px; font-weight: 800; }
+  h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; margin: 8px 0 10px; font-weight: 800; }
+  p.lead { color: var(--suave); max-width: 760px; margin: 0; }
+  nav.indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  nav.indice a { color: var(--creme); text-decoration: none; font-size: 14px; border: 1px solid var(--linha); border-radius: 999px; padding: 6px 14px; }
+  nav.indice a:hover, nav.indice a:focus-visible { border-color: var(--suave); outline: none; }
+  section { padding-block: var(--ritmo) 0; }
+  section:last-of-type { padding-bottom: var(--ritmo); }
+  .painel { background: var(--painel); border: 1px solid var(--linha); border-radius: 16px; padding: 24px; margin-top: 22px; }
+  .nota { color: var(--suave); font-size: 14px; }
+  code, .mono { font-family: var(--mono); font-size: .92em; }
+
+  /* blocos de numeros */
+  .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .numero { border: 1px solid var(--linha); border-radius: 12px; padding: 12px 18px; min-width: 150px; }
+  .numero b { display: block; font-size: 26px; font-weight: 700; }
+  .numero span { color: var(--suave); font-size: 13px; }
+
+  /* fita de tokens */
+  .fita { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; }
+  .tok { font-family: var(--mono); font-size: 13px; border: 1px solid var(--linha); border-radius: 6px; padding: 3px 7px; text-align: center; min-width: 30px; }
+  .tok small { display: block; font-size: 10px; color: var(--suave); }
+  .tok.olhou { border-color: var(--dado); box-shadow: inset 0 0 0 1px var(--dado); }
+  .tok.consumiu { background: var(--grade); }
+  .tok.trecho { border-color: var(--suave); }
+
+  /* tabela de passos */
+  .rolagem { max-height: 560px; overflow: auto; border: 1px solid var(--linha); border-radius: 12px; margin-top: 14px; }
+  table.passos { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.passos th { position: sticky; top: 0; background: var(--painel); text-align: left; font-weight: 600; color: var(--suave); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--linha); z-index: 1; }
+  table.passos td { padding: 7px 12px; border-bottom: 1px solid var(--grade); vertical-align: top; }
+  table.passos tbody tr:hover, table.passos tbody tr.foco { background: var(--grade); }
+  table.passos tr.destaque td:first-child { box-shadow: inset 3px 0 0 var(--dado); }
+  .fn { font-family: var(--mono); white-space: nowrap; }
+  .regra { font-family: var(--mono); font-size: 12.5px; color: var(--creme); }
+  .motivo { font-family: var(--mono); font-size: 12px; border: 1px solid var(--linha); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .motivo.follow { border-style: dashed; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 18px; font-size: 14px; color: var(--suave); }
+  .filtros label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .filtros input[type=search] { background: var(--fundo); color: var(--creme); border: 1px solid var(--linha); border-radius: 8px; padding: 6px 10px; font: inherit; min-width: 220px; }
+
+  /* barras */
+  .barras { margin-top: 18px; }
+  .barra-linha { display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 12px; padding: 5px 0; }
+  .barra-nome { font-family: var(--mono); font-size: 13px; text-align: right; color: var(--creme); }
+  .barra-nome small { display: block; font-family: var(--sans); color: var(--suave); font-size: 12px; }
+  .barra-trilho { position: relative; height: 26px; display: flex; align-items: center; border-left: 1px solid var(--linha); cursor: default; }
+  .barra { height: 22px; max-height: 24px; background: var(--dado); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .barra-valor { margin-left: 8px; font-size: 13px; color: var(--creme); white-space: nowrap; }
+  .barra-trilho:focus-visible { outline: 2px solid var(--suave); outline-offset: 2px; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--suave); font-size: 14px; }
+  table.simples { border-collapse: collapse; font-size: 13px; margin-top: 10px; width: 100%; }
+  table.simples th, table.simples td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grade); }
+  table.simples th { color: var(--suave); font-weight: 600; font-size: 12px; }
+  table.simples td.num, table.simples th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* CYK */
+  .cyk-grade { display: grid; grid-template-columns: 1fr 340px; gap: 22px; margin-top: 18px; align-items: start; }
+  .cyk-tabela { overflow-x: auto; }
+  table.cyk { border-collapse: separate; border-spacing: 2px; font-family: var(--mono); font-size: 11px; }
+  table.cyk th { color: var(--suave); font-weight: 400; padding: 2px; text-align: center; }
+  table.cyk th.tokcab { min-width: 30px; }
+  table.cyk th.tokcab b { display: block; color: var(--creme); font-weight: 600; font-size: 11px; }
+  table.cyk td { width: 30px; height: 26px; text-align: center; border-radius: 4px; padding: 0; position: relative; }
+  td.vazia { background: transparent; color: var(--linha); }
+  td.cheia { background: var(--grade); color: var(--creme); cursor: pointer; }
+  td.cheia:hover, td.cheia:focus-visible { outline: 1px solid var(--suave); outline-offset: 0; }
+  td.usada::after { content: ""; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--suave); }
+  td.sel { background: var(--dado); color: #13201C; font-weight: 700; }
+  td.e { background: var(--esq); color: #13201C; font-weight: 700; }
+  td.d { background: var(--dir); color: #F4EFE4; font-weight: 700; }
+  td.sel::before, td.e::before, td.d::before { position: absolute; bottom: -1px; left: 0; right: 0; font-size: 8px; font-weight: 700; letter-spacing: .04em; }
+  td.sel::before { content: "A"; }
+  td.e::before { content: "B"; }
+  td.d::before { content: "C"; }
+  table.cyk th.span { color: var(--creme); }
+  .legenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--suave); margin-top: 12px; }
+  .legenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+  .detalhe h3 { margin: 0 0 6px; font-size: 18px; }
+  .detalhe .trecho-txt { font-family: var(--mono); font-size: 13px; color: var(--suave); margin-bottom: 12px; word-break: break-word; }
+  .nts { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; margin: 10px 0; }
+  .nts button { all: unset; cursor: pointer; font-family: var(--mono); font-size: 13px; padding: 5px 8px; border-radius: 6px; border: 1px solid transparent; }
+  .nts button:hover, .nts button:focus-visible { border-color: var(--linha); }
+  .nts button[aria-pressed=true] { border-color: var(--dado); }
+  .explica { border-top: 1px solid var(--linha); padding-top: 12px; font-size: 14px; }
+  .explica .regra { display: block; margin: 6px 0; }
+  .chip { display: inline-block; padding: 0 6px; border-radius: 4px; font-family: var(--mono); font-size: 12.5px; color: #13201C; font-weight: 700; }
+  .chip.a { background: var(--dado); }
+  .chip.b { background: var(--esq); }
+  .chip.c { background: var(--dir); color: #F4EFE4; }
+
+  /* dica (tooltip) */
+  #dica { position: fixed; pointer-events: none; background: #0D1714; border: 1px solid var(--linha); border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 360px; z-index: 10; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  #dica strong { display: block; font-size: 15px; }
+  #dica .s { color: var(--suave); }
+
+  footer { color: var(--suave); font-size: 13px; padding-block: 0 48px; }
+  @media (max-width: 900px) {
+    .cyk-grade { grid-template-columns: 1fr; }
+    .barra-linha { grid-template-columns: 130px 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="dica" role="tooltip"></div>
+
+<header class="coluna">
+  <div class="rotulo">Tucupi · AV2 · visualizações</div>
+  <h1>Os três métodos no mesmo exemplo</h1>
+  <p class="lead">Dados reais da execução sobre <code id="arquivo"></code>. Os três métodos recebem a mesma lista de tokens:</p>
+  <div class="fita" id="fita-topo" aria-label="Cadeia de tokens"></div>
+  <nav class="indice" aria-label="Seções">
+    <a href="#preditivo">1. Preditivo: tabela de passos</a>
+    <a href="#backtracking">2. Backtracking: tokens relidos por regra</a>
+    <a href="#cyk">3. CYK: tabela clicável</a>
+    <a href="#custo">4. Custo por método</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. PREDITIVO -->
+  <section id="preditivo" class="coluna">
+    <div class="rotulo">1 · Descendente recursivo preditivo</div>
+    <h2>Tabela de passos</h2>
+    <p class="lead">Uma linha por função chamada, na ordem em que o analisador a chamou. Cada função olha o próximo token e escolhe uma regra: pelo <b>FIRST</b> (o token começa a regra) ou pelo <b>FOLLOW</b> (a regra é vazia e o token é o que vem depois). Passe o mouse numa linha para ver o token olhado e os consumidos na fita.</p>
+    <div class="numeros" id="num-pred"></div>
+    <div class="painel">
+      <div class="fita" id="fita-pred" aria-label="Tokens: olhado e consumidos"></div>
+      <div class="filtros">
+        <label><input type="checkbox" id="so-escolha"> só funções com mais de uma regra (escolha real)</label>
+        <label><input type="checkbox" id="so-armadilhas"> só as duas armadilhas (posições 17 a 23)</label>
+        <input type="search" id="busca-pred" placeholder="filtrar por função ou regra" aria-label="Filtrar passos">
+        <span id="conta-pred"></span>
+      </div>
+      <div class="rolagem">
+        <table class="passos">
+          <thead><tr><th>#</th><th>Função</th><th>Olhou</th><th>Regra escolhida</th><th>Motivo</th><th>Consumiu</th></tr></thead>
+          <tbody id="corpo-pred"></tbody>
+        </table>
+      </div>
+      <p class="nota">Recuo da coluna "Função" = profundidade na pilha de chamadas. Linhas marcadas à esquerda: as duas armadilhas do exemplo (o <code>mostrar</code> na posição 17 e o <code>senao</code> ausente na 23).</p>
+    </div>
+  </section>
+
+  <!-- 2. BACKTRACKING -->
+  <section id="backtracking" class="coluna">
+    <div class="rotulo">2 · Descendente com backtracking</div>
+    <h2 id="titulo-bt">Tokens relidos por regra</h2>
+    <p class="lead">Cada vez que uma alternativa consome tokens e falha, o analisador volta à posição salva e "devolve" esses tokens, que serão lidos de novo. As barras somam os tokens devolvidos por não terminal: mostram quais regras causam mais retrocesso.</p>
+    <div class="painel">
+      <div class="barras" id="barras-bt"></div>
+      <details>
+        <summary>Ver os retrocessos em tabela</summary>
+        <table class="simples" id="tabela-bt">
+          <thead><tr><th class="num">#</th><th>Não terminal</th><th>Alternativa</th><th>Regra tentada</th><th class="num">Voltou para</th><th class="num">Devolveu</th><th>Falha</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </div>
+  </section>
+
+  <!-- 3. CYK -->
+  <section id="cyk" class="coluna">
+    <div class="rotulo">3 · CYK (bottom-up)</div>
+    <h2>Tabela clicável</h2>
+    <p class="lead">Cada célula <span class="mono">T[i..j]</span> guarda os não terminais que geram os tokens de i até j; o número é quantos são. Clique numa célula: ela fica <span class="chip a">A</span> e as duas células que ela combina ficam <span class="chip b">B</span> (esquerda) e <span class="chip c">C</span> (direita), pela regra <span class="mono">A → B C</span> com ponto de divisão k.</p>
+    <div class="painel">
+      <div class="cyk-grade">
+        <div>
+          <div class="cyk-tabela"><table class="cyk" id="tabela-cyk"></table></div>
+          <div class="legenda">
+            <span><i style="background:var(--dado)"></i>A · célula escolhida</span>
+            <span><i style="background:var(--esq)"></i>B · metade da esquerda T[i..k]</span>
+            <span><i style="background:var(--dir)"></i>C · metade da direita T[k+1..j]</span>
+            <span><i style="background:var(--grade);position:relative"></i>• no canto = célula usada pela derivação</span>
+          </div>
+          <p class="nota">Linha L = tamanho do trecho (começa no 1, trechos de um token). Coluna = posição do primeiro token. Célula da linha L, coluna i = <span class="mono">T[i..i+L−1]</span>. A última linha é a cadeia inteira.</p>
+        </div>
+        <div class="detalhe" id="detalhe-cyk" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CUSTO -->
+  <section id="custo" class="coluna">
+    <div class="rotulo">4 · Comparação</div>
+    <h2>Custo de cada método no mesmo exemplo</h2>
+    <p class="lead">Quantas operações elementares cada método fez para aceitar a mesma entrada. Cada método conta o seu passo básico: o preditivo, funções chamadas; o backtracking, alternativas tentadas; o CYK, combinações de duas células com um ponto de divisão.</p>
+    <div class="painel">
+      <div class="barras" id="barras-custo"></div>
+      <p class="nota" id="nota-custo"></p>
+      <details>
+        <summary>Ver em tabela</summary>
+        <table class="simples" id="tabela-custo">
+          <thead><tr><th>Método</th><th>O que conta</th><th class="num">Operações</th><th>Retrocessos</th><th>Crescimento</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="coluna">Gerado por <code>make visualizacoes</code> (classe <code>MainVisualizacoes</code>). Os dados ficam em <code>visualizacoes/dados.js</code>.</footer>
+
+<script src="dados.js"></script>
+<script>
+(function () {
+  "use strict";
+  const D = window.DADOS;
+  if (!D) {
+    document.body.insertAdjacentHTML("afterbegin", "<p style='padding:24px'>dados.js não encontrado: rode <code>make visualizacoes</code>.</p>");
+    return;
+  }
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const fmt = (n) => Number(n).toLocaleString("pt-BR");
+  const tokens = D.tokens;
+  const n = tokens.length;
+  const lex = (p) => (p >= n ? "$" : tokens[p].lexema);
+
+  $("#arquivo").textContent = D.arquivo;
+
+  // ---------- dica (tooltip) ----------
+  const dica = $("#dica");
+  function mostraDica(ev, linhas) {
+    dica.replaceChildren();
+    linhas.forEach((l, i) => dica.appendChild(el(i === 0 ? "strong" : "div", i === 0 ? null : "s", l)));
+    dica.style.display = "block";
+    move(ev);
+  }
+  function move(ev) {
+    const r = ev.target.getBoundingClientRect ? ev.target.getBoundingClientRect() : null;
+    const x = ev.clientX != null && ev.clientX !== 0 ? ev.clientX : (r ? r.right : 0);
+    const y = ev.clientY != null && ev.clientY !== 0 ? ev.clientY : (r ? r.top : 0);
+    const w = dica.offsetWidth, h = dica.offsetHeight;
+    dica.style.left = Math.min(x + 14, innerWidth - w - 8) + "px";
+    dica.style.top = Math.max(8, y - h - 12) + "px";
+  }
+  const escondeDica = () => { dica.style.display = "none"; };
+
+  // ---------- fita ----------
+  function fita(alvo, marcar) {
+    alvo.replaceChildren();
+    for (let p = 0; p <= n; p++) {
+      const t = el("span", "tok");
+      t.dataset.pos = p;
+      t.appendChild(el("small", null, String(p)));
+      t.appendChild(document.createTextNode(lex(p)));
+      alvo.appendChild(t);
+    }
+    if (marcar) marcar(alvo);
+  }
+  fita($("#fita-topo"));
+
+  // ================= 1. PREDITIVO =================
+  const P = D.preditivo;
+  const ep = P.estatisticas;
+  [["" + ep["funções chamadas"], "funções chamadas"], ["" + ep["tokens consumidos"], "tokens consumidos"],
+   ["" + ep["profundidade máxima"], "profundidade máxima"], ["0", "retrocessos"], [P.aceito ? "ACEITA" : "REJEITA", "resultado"]]
+    .forEach(([v, r]) => { const d = el("div", "numero"); d.appendChild(el("b", null, v)); d.appendChild(el("span", null, r)); $("#num-pred").appendChild(d); });
+
+  const fitaPred = $("#fita-pred");
+  fita(fitaPred);
+  function marcaPasso(ps) {
+    fitaPred.querySelectorAll(".tok").forEach((t) => t.classList.remove("olhou", "consumiu"));
+    if (!ps) return;
+    const consumidos = new Set(ps.consumiu.map((c) => c.pos));
+    fitaPred.querySelectorAll(".tok").forEach((t) => {
+      const p = +t.dataset.pos;
+      if (p === ps.pos) t.classList.add("olhou");
+      if (consumidos.has(p)) t.classList.add("consumiu");
+    });
+  }
+  const armadilha = (ps) => (ps.funcao === "comando" && ps.olhou === "mostrar") || ps.funcao === "resto_ident" || (ps.funcao === "senao_opt");
+  const corpo = $("#corpo-pred");
+  const linhas = P.passos.map((ps) => {
+    const tr = el("tr", armadilha(ps) ? "destaque" : null);
+    tr.tabIndex = 0;
+    tr.appendChild(el("td", "mono", String(ps.n)));
+    const f = el("td", "fn", ps.funcao + "()");
+    f.style.paddingLeft = (12 + Math.min(ps.prof, 26) * 10) + "px";
+    tr.appendChild(f);
+    tr.appendChild(el("td", "mono", ps.pos + ": " + ps.olhou));
+    tr.appendChild(el("td", "regra", "(" + ps.regraId + ") " + ps.regra.replace(" -> ", " → ")));
+    const m = el("td");
+    const chip = el("span", "motivo" + (ps.motivo === "FOLLOW" ? " follow" : ""), ps.motivo);
+    chip.title = ps.motivo === "FIRST"
+      ? '"' + ps.olhou + '" está no FIRST da regra escolhida'
+      : '"' + ps.olhou + '" está no FOLLOW(' + ps.funcao + '): a regra vazia é escolhida';
+    m.appendChild(chip);
+    tr.appendChild(m);
+    tr.appendChild(el("td", "mono", ps.consumiu.length ? ps.consumiu.map((c) => c.lexema).join(" ") : "—"));
+    const foco = () => { corpo.querySelectorAll("tr.foco").forEach((x) => x.classList.remove("foco")); tr.classList.add("foco"); marcaPasso(ps); };
+    tr.addEventListener("mouseenter", foco);
+    tr.addEventListener("focus", foco);
+    corpo.appendChild(tr);
+    return { tr, ps };
+  });
+  function filtraPred() {
+    const so = $("#so-escolha").checked, arm = $("#so-armadilhas").checked;
+    const q = $("#busca-pred").value.trim().toLowerCase();
+    let vis = 0;
+    linhas.forEach(({ tr, ps }) => {
+      let ok = true;
+      if (so && ps.alternativas < 2) ok = false;
+      if (arm && !(ps.pos >= 17 && ps.pos <= 23)) ok = false;
+      if (q && !(ps.funcao.toLowerCase().includes(q) || ps.regra.toLowerCase().includes(q))) ok = false;
+      tr.hidden = !ok;
+      if (ok) vis++;
+    });
+    $("#conta-pred").textContent = vis + " de " + linhas.length + " passos";
+  }
+  ["#so-escolha", "#so-armadilhas"].forEach((s) => $(s).addEventListener("change", filtraPred));
+  $("#busca-pred").addEventListener("input", filtraPred);
+  filtraPred();
+  marcaPasso(P.passos.find((ps) => ps.funcao === "resto_ident"));
+
+  // ================= barras (genérico) =================
+  function barras(alvo, itens, dicaDe) {
+    alvo.replaceChildren();
+    const max = Math.max(...itens.map((i) => i.valor), 1);
+    itens.forEach((it) => {
+      const linha = el("div", "barra-linha");
+      const nome = el("div", "barra-nome", it.nome);
+      if (it.sub) nome.appendChild(el("small", null, it.sub));
+      const trilho = el("div", "barra-trilho");
+      trilho.tabIndex = 0;
+      trilho.setAttribute("role", "img");
+      trilho.setAttribute("aria-label", it.nome + ": " + it.rotulo);
+      const b = el("div", "barra");
+      b.style.width = "calc((100% - 190px) * " + (it.valor / max) + ")";
+      trilho.appendChild(b);
+      trilho.appendChild(el("span", "barra-valor", it.rotulo));
+      const mostra = (ev) => mostraDica(ev, dicaDe(it));
+      trilho.addEventListener("mousemove", mostra);
+      trilho.addEventListener("focus", mostra);
+      trilho.addEventListener("mouseleave", escondeDica);
+      trilho.addEventListener("blur", escondeDica);
+      linha.appendChild(nome);
+      linha.appendChild(trilho);
+      alvo.appendChild(linha);
+    });
+  }
+
+  // ================= 2. BACKTRACKING =================
+  const B = D.backtracking;
+  const porNT = new Map();
+  B.retrocessos.forEach((r) => {
+    if (!porNT.has(r.naoTerminal)) porNT.set(r.naoTerminal, { nome: r.naoTerminal, valor: 0, eventos: [] });
+    const g = porNT.get(r.naoTerminal);
+    g.valor += r.devolvidos;
+    g.eventos.push(r);
+  });
+  const grupos = [...porNT.values()].sort((a, b) => b.valor - a.valor || a.nome.localeCompare(b.nome));
+  grupos.forEach((g) => {
+    g.rotulo = g.valor + (g.valor === 1 ? " token" : " tokens");
+    g.sub = g.eventos.length + (g.eventos.length === 1 ? " retrocesso" : " retrocessos");
+  });
+  const be = B.estatisticas;
+  $("#titulo-bt").textContent = "Tokens relidos por regra: " + be["tokens relidos"] + " no total, em " + be["retrocessos"] + " retrocessos";
+  barras($("#barras-bt"), grupos, (g) => [
+    g.nome + ": " + g.valor + " tokens relidos",
+    ...g.eventos.map((e) => "volta para a pos " + e.pos + " · alternativa " + e.alternativa + "/" + e.total + " · devolve " + e.devolvidos + (e.etapaPosterior ? " · falha posterior" : "")),
+  ]);
+  const tbt = $("#tabela-bt tbody");
+  B.retrocessos.forEach((r, idx) => {
+    const tr = el("tr");
+    [String(idx + 1), r.naoTerminal, r.alternativa + " de " + r.total, "(" + r.regraId + ") " + r.regra.replace(" -> ", " → "),
+     String(r.pos), String(r.devolvidos),
+     (r.falhaPos >= 0 ? "pos " + r.falhaPos + ": veio " + r.encontrado : "") + (r.etapaPosterior ? " (etapa posterior)" : "")]
+      .forEach((v, c) => tr.appendChild(el("td", c === 0 || c === 4 || c === 5 ? "num" : (c === 3 ? "regra" : null), v)));
+    tbt.appendChild(tr);
+  });
+
+  // ================= 3. CYK =================
+  const C = D.cyk;
+  const cel = new Map();
+  C.celulas.forEach((c) => cel.set(c.i + ":" + c.j, c));
+  const tab = $("#tabela-cyk");
+  const tds = new Map();
+  // cabecalho com os tokens
+  const cab = el("tr");
+  cab.appendChild(el("th", null, "L"));
+  for (let i = 0; i < n; i++) {
+    const th = el("th", "tokcab");
+    th.dataset.pos = i;
+    th.appendChild(document.createTextNode(String(i)));
+    th.appendChild(el("b", null, lex(i).length > 4 ? lex(i).slice(0, 3) + "…" : lex(i)));
+    th.title = i + ": " + lex(i);
+    cab.appendChild(th);
+  }
+  tab.appendChild(cab);
+  for (let L = 1; L <= n; L++) {
+    const tr = el("tr");
+    tr.appendChild(el("th", null, String(L)));
+    for (let i = 0; i < n; i++) {
+      const j = i + L - 1;
+      if (j >= n) { tr.appendChild(el("td")); continue; }
+      const c = cel.get(i + ":" + j);
+      const td = el("td", c ? "cheia" + (c.usada ? " usada" : "") : "vazia", c ? String(c.entradas.length) : "·");
+      if (c) {
+        td.tabIndex = 0;
+        td.setAttribute("role", "button");
+        td.setAttribute("aria-label", "T[" + i + ".." + j + "]: " + c.entradas.length + " não terminais");
+        td.addEventListener("click", () => seleciona(i, j));
+        td.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); seleciona(i, j); } });
+        td.addEventListener("mousemove", (ev) => mostraDica(ev, ["T[" + i + ".." + j + "] · " + c.entradas.length + " não terminal(is)", trecho(i, j), c.entradas.slice(0, 4).map((e) => e.nt).join(", ") + (c.entradas.length > 4 ? ", …" : "")]));
+        td.addEventListener("mouseleave", escondeDica);
+      }
+      tds.set(i + ":" + j, td);
+      tr.appendChild(td);
+    }
+    tab.appendChild(tr);
+  }
+  function trecho(i, j) { const a = []; for (let p = i; p <= j; p++) a.push(lex(p)); return a.join(" "); }
+
+  let atual = null;
+  function limpa() {
+    tds.forEach((td) => td.classList.remove("sel", "e", "d"));
+    tab.querySelectorAll("th.span").forEach((th) => th.classList.remove("span"));
+  }
+  function seleciona(i, j, ntEscolhido) {
+    const c = cel.get(i + ":" + j);
+    if (!c) return;
+    atual = { i, j };
+    const ent = c.entradas.find((e) => e.nt === ntEscolhido)
+      || c.entradas.find((e) => e.nt === "S0")
+      || c.entradas.find((e) => e.k >= 0 && !/^T_/.test(e.nt))
+      || c.entradas[0];
+    desenha(c, ent);
+  }
+  function desenha(c, ent) {
+    limpa();
+    const { i, j } = c;
+    tds.get(i + ":" + j).classList.add("sel");
+    tab.querySelectorAll("th.tokcab").forEach((th) => { const p = +th.dataset.pos; if (p >= i && p <= j) th.classList.add("span"); });
+    if (ent.k >= 0) {
+      tds.get(i + ":" + ent.k).classList.add("e");
+      tds.get((ent.k + 1) + ":" + j).classList.add("d");
+    }
+    const box = $("#detalhe-cyk");
+    box.replaceChildren();
+    box.appendChild(el("div", "rotulo", "Célula escolhida"));
+    box.appendChild(el("h3", "mono", "T[" + i + ".." + j + "]"));
+    box.appendChild(el("div", "trecho-txt", "\"" + trecho(i, j) + "\" · " + (j - i + 1) + (j === i ? " token" : " tokens")));
+    box.appendChild(el("div", "nota", c.entradas.length + " não terminal(is) nesta célula. Clique num deles para ver a combinação:"));
+    const lista = el("div", "nts");
+    c.entradas.forEach((e) => {
+      const bt = el("button", null, e.nt);
+      bt.setAttribute("aria-pressed", e === ent ? "true" : "false");
+      bt.addEventListener("click", () => desenha(c, e));
+      lista.appendChild(bt);
+    });
+    box.appendChild(lista);
+    const ex = el("div", "explica");
+    if (ent.k >= 0) {
+      const l1 = el("div");
+      l1.appendChild(el("span", "chip a", ent.nt));
+      l1.appendChild(document.createTextNode(" entra em T[" + i + ".." + j + "] pela regra"));
+      ex.appendChild(l1);
+      ex.appendChild(el("span", "regra", ent.regra.replace(" -> ", " → ") + "   (k = " + ent.k + ")"));
+      const l2 = el("div");
+      l2.appendChild(el("span", "chip b", ent.esq));
+      l2.appendChild(document.createTextNode(" ∈ T[" + i + ".." + ent.k + "]  \"" + trecho(i, ent.k) + "\""));
+      ex.appendChild(l2);
+      const l3 = el("div");
+      l3.appendChild(el("span", "chip c", ent.dir));
+      l3.appendChild(document.createTextNode(" ∈ T[" + (ent.k + 1) + ".." + j + "]  \"" + trecho(ent.k + 1, j) + "\""));
+      ex.appendChild(l3);
+      ex.appendChild(el("p", "nota", "Como " + ent.esq + " gera o trecho da esquerda e " + ent.dir + " gera o da direita, " + ent.nt + " gera os dois juntos." + (i === 0 && j === n - 1 && ent.nt === "S0" ? " S0 está na célula da cadeia inteira: ACEITA." : "")));
+    } else {
+      const l1 = el("div");
+      l1.appendChild(el("span", "chip a", ent.nt));
+      l1.appendChild(document.createTextNode(" gera o token sozinho, pela regra"));
+      ex.appendChild(l1);
+      ex.appendChild(el("span", "regra", ent.regra.replace(" -> ", " → ")));
+      ex.appendChild(el("p", "nota", "Trechos de um token vêm das regras A → a (linha 1 da tabela)."));
+    }
+    if (ent.significado) ex.appendChild(el("p", "nota", ent.nt + " é auxiliar da FNC: representa " + ent.significado));
+    box.appendChild(ex);
+  }
+  seleciona(0, n - 1);
+
+  // ================= 4. CUSTO =================
+  const custos = [
+    { nome: "Preditivo", valor: D.preditivo.estatisticas["funções chamadas"], unidade: "funções chamadas", retro: "0", cresc: "linear, O(n)" },
+    { nome: "Backtracking", valor: D.backtracking.estatisticas["alternativas tentadas"], unidade: "alternativas tentadas", retro: String(D.backtracking.estatisticas["retrocessos"]), cresc: "exponencial no pior caso" },
+    { nome: "CYK", valor: D.cyk.estatisticas["combinações testadas"], unidade: "combinações de células", retro: "0", cresc: "cúbico, O(n³·|G|)" },
+  ];
+  custos.forEach((c) => { c.rotulo = fmt(c.valor) + " " + c.unidade; c.sub = c.cresc; });
+  barras($("#barras-custo"), custos, (c) => [c.nome + ": " + fmt(c.valor), c.unidade + " para " + n + " tokens", "crescimento: " + c.cresc, "retrocessos: " + c.retro]);
+  const [cp, cb, cc] = custos.map((c) => c.valor);
+  $("#nota-custo").textContent = "Para os mesmos " + n + " tokens: o backtracking fez " + (cb / cp).toFixed(1).replace(".", ",") +
+    "× o trabalho do preditivo e o CYK fez " + (cc / cp).toFixed(1).replace(".", ",") +
+    "×. As unidades diferem (cada barra conta o passo básico do seu método), por isso a comparação é de ordem de grandeza, não de tempo.";
+  const tc = $("#tabela-custo tbody");
+  custos.forEach((c) => { const tr = el("tr"); [c.nome, c.unidade, fmt(c.valor), c.retro, c.cresc].forEach((v, k) => tr.appendChild(el("td", k === 2 ? "num" : null, v))); tc.appendChild(tr); });
+})();
+</script>
+</body>
+</html>
