@@ -1,0 +1,88 @@
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  ENTRADA: testes/av2/invalidos/04_entrada_vazia.tcp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+0. ANÁLISE LÉXICA: a cadeia de tokens que os três métodos recebem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+O lexer (JFlex) roda UMA vez. Os três métodos recebem exatamente esta lista.
+
+  (cadeia VAZIA: nenhum token, só o fim $)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+1. DESCENDENTE RECURSIVO PREDITIVO (top-down, sem retrocesso)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Uma função Java para cada não terminal da gramática LL(1) (sem recursão à esquerda e fatorada).
+  Cada função olha SÓ o próximo token e escolhe a produção cujo FIRST o contém
+  (ou a produção vazia, se o token estiver no FOLLOW). Nunca volta atrás.
+  Legenda: → função chamada   ⇒ produção escolhida   ✔ token consumido   ✘ erro
+
+  ▸ Rastro (chamadas, produções e tokens consumidos)
+  → programa()                            próximo: $
+    ✘ em programa(): esperava "programa" mas encontrou $ (fim do arquivo); funções ativas: programa
+
+  RESULTADO Preditivo: ✘ REJEITADA
+    em programa(): esperava "programa" mas encontrou $ (fim do arquivo); funções ativas: programa
+    tokens = 0 · funções chamadas = 1 · produções aplicadas = 0 · tokens consumidos = 0 · profundidade máxima = 1
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2. DESCENDENTE COM BACKTRACKING (top-down, tentativa e erro)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Gramática SEM fatoração: alternativas com prefixo comum (atribuição x chamada, se com/sem senao...).
+  Em cada ponto de escolha o analisador SALVA a posição e tenta as alternativas em ordem.
+  Se o caminho falhar, mesmo numa etapa posterior, ele VOLTA à posição salva e tenta a próxima.
+  Legenda: ◆ ponto de escolha   → tentativa   ✔ deu certo   ✘ falhou   ↩ retrocesso
+
+  ▸ Retrocessos: 0 (tokens relidos: 0)
+    Retrocesso = a alternativa CONSUMIU tokens, FALHOU e a posição salva foi RESTAURADA.
+    (nenhum: a primeira alternativa tentada sempre deu certo)
+
+  (rastro completo de cada tentativa, linha a linha: use --passos)
+
+  RESULTADO Backtracking: ✘ REJEITADA
+    erro sintático no fim do arquivo (pos 0): esperava "programa"; encontrou $
+    tokens = 0 · alternativas tentadas = 1 · retrocessos = 0 · tokens relidos = 0 · produções na derivação = 0
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+3. CYK (Cocke-Younger-Kasami) sobre a Forma Normal de Chomsky (bottom-up)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  A GLC de referência é convertida AUTOMATICAMENTE para a FNC: só regras A -> B C ou A -> a.
+  Célula T[i..j] = conjunto dos não terminais que geram os tokens i..j. Começa pelos trechos de
+  1 token e combina dois trechos menores em cada ponto de divisão k: se A -> B C, B gera i..k e
+  C gera k+1..j, então A entra em T[i..j]. Aceita se S0 estiver na célula da cadeia inteira.
+
+  ▸ Conversão da GLC de referência para a FNC
+  etapa     produções não terminais   o que faz
+  (GLC)           102            38   gramática de referência (com recursão à esquerda e produções ε)
+  START           103            39   novo símbolo inicial S0 -> programa (S0 nunca aparece à direita)
+  TERM            146            82   terminal dentro de corpo com 2+ símbolos vira T_x -> x
+                                    - 43 não terminais T_x criados: T_programa, T_identificador, T_ponto_virgula, T_var, T_constante, T_dois_pontos, T_atribui, T_funcao, T_abre_par, T_fecha_par, T_seta, T_virgula, T_abre_cha, T_fecha_cha, T_se, T_senao, T_enquanto, T_para, T_intervalo, T_passo, T_leia, T_escreva, T_retorne, T_abre_col, T_fecha_col, T_ponto, T_ou_logico, T_e_logico, T_igual, T_diferente, T_menor, T_menor_igual, T_maior, T_maior_igual, T_desloca_esq, T_desloca_dir, T_mais, T_menos, T_vezes, T_divide, T_resto, T_nao_logico, T_potencia
+  BIN             211           147   corpos com 3+ símbolos quebrados em regras A -> B C (auxiliares A_1, A_2, ...)
+                                    - 65 auxiliares criados (prefixos iguais reaproveitados)
+  DEL             220           147   eliminação das produções vazias (A -> ε)
+                                    - anuláveis da gramática de referência: decls, funcoes, decl_tipo, decl_valor, params_opt, comandos, args_opt, sufixos
+                                    - 8 regras A -> ε removidas; para cada A -> B C com filho anulável foi acrescentada a versão sem esse filho
+                                    - programa NÃO é anulável (toda derivação de programa produz ao menos um terminal; na Tucupi, o token "programa"), logo ε ∉ L(G) e não há S0 -> ε
+  UNIT            473           147   eliminação das produções unitárias (A -> B) pelo fecho unitário
+                                    - 37 regras unitárias removidas; cada A recebeu as regras não unitárias dos B alcançáveis por A =>* B
+  INUTEIS         447           142   remoção dos símbolos inúteis (não geradores e inalcançáveis)
+                                    - 5 não terminais removidos: programa, enquanto, para, potencia, primario
+                                    - programa ficou inalcançável: depois de UNIT, S0 herdou todas as regras de programa (S0 faz o papel dele)
+
+  ▸ Cadeia vazia: tratada à parte
+  a FNC não tem S0 -> ε porque programa não é anulável (todo programa Tucupi começa com o token "programa"): a linguagem não contém a cadeia vazia
+
+  RESULTADO CYK: ✘ REJEITADA
+    entrada vazia (0 tokens): tratada à parte, sem tabela. a FNC não tem S0 -> ε porque programa não é anulável (todo programa Tucupi começa com o token "programa"): a linguagem não contém a cadeia vazia -> rejeitada
+    tokens = 0 · produções FNC = 447 · não terminais FNC = 142 · células não vazias = 0 · combinações testadas = 0
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+RESUMO: 04_entrada_vazia.tcp
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Preditivo      ✘ REJEITADA
+  Backtracking   ✘ REJEITADA
+  CYK            ✘ REJEITADA
+
+  ✔ Os métodos concordam: a cadeia NÃO pertence à linguagem Tucupi.
+

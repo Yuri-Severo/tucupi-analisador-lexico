@@ -1,0 +1,247 @@
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  ENTRADA: exemplos/08_demo_invalido.tcp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+0. ANÁLISE LÉXICA: a cadeia de tokens que os três métodos recebem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+O lexer (JFlex) roda UMA vez. Os três métodos recebem exatamente esta lista.
+
+  17 tokens: programa Demo ; funcao principal ( ) -> inteiro { mostrar ( x ) ; } } $
+
+   pos  lexema           token                  linha:col
+     0  programa         PR_PROGRAMA            5:1
+     1  Demo             IDENTIFICADOR          5:10
+     2  ;                DEL_PONTO_VIRGULA      5:14
+     3  funcao           PR_FUNCAO              6:1
+     4  principal        IDENTIFICADOR          6:8
+     5  (                DEL_ABRE_PAR           6:17
+     6  )                DEL_FECHA_PAR          6:18
+     7  ->               OP_SETA                6:20
+     8  inteiro          PR_INTEIRO             6:23
+     9  {                DEL_ABRE_CHA           6:31
+    10  mostrar          IDENTIFICADOR          7:5
+    11  (                DEL_ABRE_PAR           7:12
+    12  x                IDENTIFICADOR          7:13
+    13  )                DEL_FECHA_PAR          7:14
+    14  ;                DEL_PONTO_VIRGULA      7:15
+    15  }                DEL_FECHA_CHA          8:1
+    16  }                DEL_FECHA_CHA          9:1
+    17  $                EOF                    (fim)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+1. DESCENDENTE RECURSIVO PREDITIVO (top-down, sem retrocesso)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Uma função Java para cada não terminal da gramática LL(1) (sem recursão à esquerda e fatorada).
+  Cada função olha SÓ o próximo token e escolhe a produção cujo FIRST o contém
+  (ou a produção vazia, se o token estiver no FOLLOW). Nunca volta atrás.
+  Legenda: → função chamada   ⇒ produção escolhida   ✔ token consumido   ✘ erro
+
+  ▸ Rastro (chamadas, produções e tokens consumidos)
+  → programa()                            próximo: programa
+    ⇒ (0) programa -> "programa" IDENTIFICADOR ";" decls funcoes
+    ✔ consome "programa"                  [pos 0]
+    ✔ consome IDENTIFICADOR "Demo"        [pos 1]
+    ✔ consome ";"                         [pos 2]
+    → decls()                             próximo: funcao
+      ⇒ (2) decls -> eps   ("funcao" está no FOLLOW(decls))
+    → funcoes()                           próximo: funcao
+      ⇒ (3) funcoes -> funcao funcoes
+      → funcao()                          próximo: funcao
+        ⇒ (16) funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+        ✔ consome "funcao"                [pos 3]
+        ✔ consome IDENTIFICADOR "principal"   [pos 4]
+        ✔ consome "("                     [pos 5]
+        → params_opt()                    próximo: )
+          ⇒ (18) params_opt -> eps   (")" está no FOLLOW(params_opt))
+        ✔ consome ")"                     [pos 6]
+        ✔ consome "->"                    [pos 7]
+        → tipo()                          próximo: inteiro
+          ⇒ (11) tipo -> "inteiro"
+          ✔ consome "inteiro"             [pos 8]
+        → bloco()                         próximo: {
+          ⇒ (23) bloco -> "{" comandos "}"
+          ✔ consome "{"                   [pos 9]
+          → comandos()                    próximo: mostrar (IDENTIFICADOR)
+            ⇒ (24) comandos -> comando comandos
+            → comando()                   próximo: mostrar (IDENTIFICADOR)
+              ⇒ (33) comando -> IDENTIFICADOR resto_ident ";"
+              ✔ consome IDENTIFICADOR "mostrar"   [pos 10]
+              → resto_ident()             próximo: (
+                ⇒ (34) resto_ident -> "(" args_opt ")"
+                ✔ consome "("             [pos 11]
+                → args_opt()              próximo: x (IDENTIFICADOR)
+                  ⇒ (61) args_opt -> argumentos
+                  → argumentos()          próximo: x (IDENTIFICADOR)
+                    ⇒ (63) argumentos -> expressao mais_args
+                    → expressao()         próximo: x (IDENTIFICADOR)
+                      ⇒ (70) expressao -> ou_logico
+                      → ou_logico()       próximo: x (IDENTIFICADOR)
+                        ⇒ (71) ou_logico -> e_logico resto_ou
+                        → e_logico()      próximo: x (IDENTIFICADOR)
+                          ⇒ (74) e_logico -> igualdade resto_e
+                          → igualdade()   próximo: x (IDENTIFICADOR)
+                            ⇒ (77) igualdade -> relacional resto_igual
+                            → relacional()   próximo: x (IDENTIFICADOR)
+                              ⇒ (82) relacional -> deslocamento resto_rel
+                              → deslocamento()   próximo: x (IDENTIFICADOR)
+                                ⇒ (89) deslocamento -> soma resto_desl
+                                → soma()  próximo: x (IDENTIFICADOR)
+                                  ⇒ (94) soma -> produto resto_soma
+                                  → produto()   próximo: x (IDENTIFICADOR)
+                                    ⇒ (99) produto -> unario resto_prod
+                                    → unario()   próximo: x (IDENTIFICADOR)
+                                      ⇒ (106) unario -> potencia
+                                      → potencia()   próximo: x (IDENTIFICADOR)
+                                        ⇒ (110) potencia -> posfixo pot_opt
+                                        → posfixo()   próximo: x (IDENTIFICADOR)
+                                          ⇒ (113) posfixo -> primario sufixos
+                                          → primario()   próximo: x (IDENTIFICADOR)
+                                            ⇒ (120) primario -> IDENTIFICADOR chamada_opt
+                                            ✔ consome IDENTIFICADOR "x"   [pos 12]
+                                            → chamada_opt()   próximo: )
+                                              ⇒ (123) chamada_opt -> eps   (")" está no FOLLOW(chamada_opt))
+                                          → sufixos()   próximo: )
+                                            ⇒ (67) sufixos -> eps   (")" está no FOLLOW(sufixos))
+                                        → pot_opt()   próximo: )
+                                          ⇒ (112) pot_opt -> eps   (")" está no FOLLOW(pot_opt))
+                                    → resto_prod()   próximo: )
+                                      ⇒ (101) resto_prod -> eps   (")" está no FOLLOW(resto_prod))
+                                  → resto_soma()   próximo: )
+                                    ⇒ (96) resto_soma -> eps   (")" está no FOLLOW(resto_soma))
+                                → resto_desl()   próximo: )
+                                  ⇒ (91) resto_desl -> eps   (")" está no FOLLOW(resto_desl))
+                              → resto_rel()   próximo: )
+                                ⇒ (84) resto_rel -> eps   (")" está no FOLLOW(resto_rel))
+                            → resto_igual()   próximo: )
+                              ⇒ (79) resto_igual -> eps   (")" está no FOLLOW(resto_igual))
+                          → resto_e()     próximo: )
+                            ⇒ (76) resto_e -> eps   (")" está no FOLLOW(resto_e))
+                        → resto_ou()      próximo: )
+                          ⇒ (73) resto_ou -> eps   (")" está no FOLLOW(resto_ou))
+                    → mais_args()         próximo: )
+                      ⇒ (65) mais_args -> eps   (")" está no FOLLOW(mais_args))
+                ✔ consome ")"             [pos 13]
+              ✔ consome ";"               [pos 14]
+            → comandos()                  próximo: }
+              ⇒ (25) comandos -> eps   ("}" está no FOLLOW(comandos))
+          ✔ consome "}"                   [pos 15]
+      → funcoes()                         próximo: }
+        ✘ em funcoes(): esperava "funcao" ou $ mas encontrou "}" (linha 9, coluna 1); funções ativas: programa > funcoes > funcoes
+
+  RESULTADO Preditivo: ✘ REJEITADA
+    em funcoes(): esperava "funcao" ou $ mas encontrou "}" (linha 9, coluna 1); funções ativas: programa > funcoes > funcoes
+    tokens = 17 · funções chamadas = 37 · produções aplicadas = 36 · tokens consumidos = 16 · profundidade máxima = 22
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2. DESCENDENTE COM BACKTRACKING (top-down, tentativa e erro)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Gramática SEM fatoração: alternativas com prefixo comum (atribuição x chamada, se com/sem senao...).
+  Em cada ponto de escolha o analisador SALVA a posição e tenta as alternativas em ordem.
+  Se o caminho falhar, mesmo numa etapa posterior, ele VOLTA à posição salva e tenta a próxima.
+  Legenda: ◆ ponto de escolha   → tentativa   ✔ deu certo   ✘ falhou   ↩ retrocesso
+
+  ▸ Retrocessos: 7 (tokens relidos: 37)
+    Retrocesso = a alternativa CONSUMIU tokens, FALHOU e a posição salva foi RESTAURADA.
+
+    [1] ◆ comando @pos 10: alternativa 8 de 9
+        tentou:   (33) comando -> IDENTIFICADOR sufixos op_atribuicao expressao ";"
+        consumiu: [mostrar]  (1 token)
+        ✘ falhou: na pos 11 esperava "[", ".", "=", "+=", "-=", "*=", "/=", "%=", "<<=" ou ">>=", mas veio "("
+        ↩ volta para a pos 10 (devolve 1) e tenta a alternativa 9
+
+    [2] ◆ primario @pos 12: alternativa 7 de 9
+        tentou:   (116) primario -> IDENTIFICADOR "(" args_opt ")"
+        consumiu: [x]  (1 token)
+        ✘ falhou: na pos 13 esperava "(", mas veio ")"
+        ↩ volta para a pos 12 (devolve 1) e tenta a alternativa 8
+
+    ... FALHA NUMA ETAPA POSTERIOR: na pos 16 esperava "funcao" ou $, mas veio "}".
+        As alternativas abaixo já tinham dado certo; a falha veio DEPOIS delas. O analisador
+        reabre os pontos de escolha de dentro para fora, devolvendo tokens a cada vez:
+          ↩ primario     @pos 12  alternativa 8/9 devolve  4 tokens [x ) ; }]
+          ↩ args_opt     @pos 12  alternativa 1/2 devolve  4 tokens [x ) ; }]
+          ↩ comandos     @pos 10  alternativa 1/2 devolve  6 tokens [mostrar ( x ) ; }]
+          ↩ tipo         @pos 8   alternativa 1/5 devolve  8 tokens [inteiro { mostrar ( x ) ; }]
+          ↩ funcoes      @pos 3   alternativa 1/2 devolve 13 tokens [funcao principal ( ) -> inteiro { mostrar ( x ) ; }]
+        Todas as alternativas se esgotaram: não há caminho que consuma a entrada INTEIRA.
+
+  (rastro completo de cada tentativa, linha a linha: use --passos)
+
+  RESULTADO Backtracking: ✘ REJEITADA
+    erro sintático na linha 9, coluna 1 (pos 16): esperava "funcao" ou $; encontrou "}"
+    tokens = 17 · alternativas tentadas = 139 · retrocessos = 7 · tokens relidos = 37 · produções na derivação = 0
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+3. CYK (Cocke-Younger-Kasami) sobre a Forma Normal de Chomsky (bottom-up)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  A GLC de referência é convertida AUTOMATICAMENTE para a FNC: só regras A -> B C ou A -> a.
+  Célula T[i..j] = conjunto dos não terminais que geram os tokens i..j. Começa pelos trechos de
+  1 token e combina dois trechos menores em cada ponto de divisão k: se A -> B C, B gera i..k e
+  C gera k+1..j, então A entra em T[i..j]. Aceita se S0 estiver na célula da cadeia inteira.
+
+  ▸ Conversão da GLC de referência para a FNC
+  etapa     produções não terminais   o que faz
+  (GLC)           102            38   gramática de referência (com recursão à esquerda e produções ε)
+  START           103            39   novo símbolo inicial S0 -> programa (S0 nunca aparece à direita)
+  TERM            146            82   terminal dentro de corpo com 2+ símbolos vira T_x -> x
+                                    - 43 não terminais T_x criados: T_programa, T_identificador, T_ponto_virgula, T_var, T_constante, T_dois_pontos, T_atribui, T_funcao, T_abre_par, T_fecha_par, T_seta, T_virgula, T_abre_cha, T_fecha_cha, T_se, T_senao, T_enquanto, T_para, T_intervalo, T_passo, T_leia, T_escreva, T_retorne, T_abre_col, T_fecha_col, T_ponto, T_ou_logico, T_e_logico, T_igual, T_diferente, T_menor, T_menor_igual, T_maior, T_maior_igual, T_desloca_esq, T_desloca_dir, T_mais, T_menos, T_vezes, T_divide, T_resto, T_nao_logico, T_potencia
+  BIN             211           147   corpos com 3+ símbolos quebrados em regras A -> B C (auxiliares A_1, A_2, ...)
+                                    - 65 auxiliares criados (prefixos iguais reaproveitados)
+  DEL             220           147   eliminação das produções vazias (A -> ε)
+                                    - anuláveis da gramática de referência: decls, funcoes, decl_tipo, decl_valor, params_opt, comandos, args_opt, sufixos
+                                    - 8 regras A -> ε removidas; para cada A -> B C com filho anulável foi acrescentada a versão sem esse filho
+                                    - programa NÃO é anulável (toda derivação de programa produz ao menos um terminal; na Tucupi, o token "programa"), logo ε ∉ L(G) e não há S0 -> ε
+  UNIT            473           147   eliminação das produções unitárias (A -> B) pelo fecho unitário
+                                    - 37 regras unitárias removidas; cada A recebeu as regras não unitárias dos B alcançáveis por A =>* B
+  INUTEIS         447           142   remoção dos símbolos inúteis (não geradores e inalcançáveis)
+                                    - 5 não terminais removidos: programa, enquanto, para, potencia, primario
+                                    - programa ficou inalcançável: depois de UNIT, S0 herdou todas as regras de programa (S0 faz o papel dele)
+
+  ▸ Tabela CYK (17 tokens)
+       0     1     2     3     4     5     6     7     8     9     10    11    12    13    14    15    16  
+ L │ progr  Demo   ;   funca princ   (     )     ->  intei   {   mostr   (     x     )     ;     }     }   
+───┼───────────────────────────────────────────────────────────────────────────────────────────────────────
+ 1 │   1     15    1     1     15    1     1     1     1     2     15    1     15    1     1     1     1   
+ 2 │   1     ·     ·     1     4     ·     ·     ·     ·     ·     4     1     ·     ·     ·     ·   
+ 3 │   3     ·     ·     2     12    ·     ·     ·     ·     ·     2     11    ·     ·     ·   
+ 4 │   ·     ·     ·     1     ·     ·     ·     ·     ·     ·     12    ·     ·     ·   
+ 5 │   ·     ·     ·     1     ·     ·     ·     ·     ·     ·     2     ·     ·   
+ 6 │   ·     ·     ·     1     ·     ·     ·     ·     ·     1     ·     ·   
+ 7 │   ·     ·     ·     ·     ·     ·     ·     ·     ·     1     ·   
+ 8 │   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·   
+ 9 │   ·     ·     ·     ·     ·     ·     ·     ·     ·   
+10 │   ·     ·     ·     ·     ·     ·     ·     ·   
+11 │   ·     ·     ·     ·     ·     ·     ·   
+12 │   ·     ·     ·     ·     ·     ·   
+13 │   ·     ·     ·     2     ·   
+14 │   ·     ·     ·     ·   
+15 │   ·     ·     ·   
+16 │   1     ·   
+17 │  [·]  
+
+  L = tamanho do trecho (linha); coluna = posição do primeiro token; célula (L, i) = T[i..i+L-1]
+  número = quantos não terminais geram o trecho; · = nenhum; * = célula usada pela derivação encontrada
+  [·] = célula do trecho completo T[0..16] NÃO contém S0 -> REJEITADA
+
+  ▸ Combinação de células na raiz (o que decide o veredito)
+  T[0..16] (os 17 tokens) NÃO contém S0 -> REJEITADA
+    conteúdo da célula: vazia
+    nenhuma das 16 divisões k = 0..15 tem X ∈ T[0..k] e Y ∈ T[k+1..16] com uma regra S0 -> X Y
+    diagnóstico: S0 ∈ T[0..15]: o prefixo "programa Demo ; funcao principal ( ) -> inteiro {…" já é um programa completo;
+    sobra(m) "}" (1 token(s) a partir da posição 16)
+
+  RESULTADO CYK: ✘ REJEITADA
+    cadeia rejeitada: S0 ∉ T[0..16] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..15 já formam um programa completo (S0 ∈ T[0..15]); sobram 1 token(s) a partir de "}" (posição 16)
+    tokens = 17 · produções FNC = 447 · não terminais FNC = 142 · células não vazias = 36 · combinações testadas = 816
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+RESUMO: 08_demo_invalido.tcp
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Preditivo      ✘ REJEITADA
+  Backtracking   ✘ REJEITADA
+  CYK            ✘ REJEITADA
+
+  ✔ Os métodos concordam: a cadeia NÃO pertence à linguagem Tucupi.
+

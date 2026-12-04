@@ -1,0 +1,111 @@
+
+== 1. CYK e FNC em gramáticas de livro-texto ==
+  [ok]    FNC de S -> ( S ) | eps tem S0 -> eps
+  [ok]    FNC de S -> ( S ) | eps está em FNC
+  [ok]    CYK aceita ""
+  [ok]    CYK aceita "()"
+  [ok]    CYK aceita "(())"
+  [ok]    CYK aceita "((()))"
+  [ok]    CYK rejeita "("
+  [ok]    CYK rejeita ")("
+  [ok]    CYK rejeita "(()"
+  [ok]    CYK rejeita "())"
+  [ok]    FNC de E/T/F não gera vazia
+  [ok]    CYK aceita id + id * id
+  [ok]    CYK rejeita id + * id
+  [ok]    CYK rejeita a cadeia vazia em E/T/F
+
+== 2. Gramáticas da Tucupi para os três métodos ==
+  [ok]    FNC da Tucupi: toda regra é A -> B C ou A -> a
+  [ok]    FNC da Tucupi não tem S0 -> eps (a Tucupi não gera a cadeia vazia)
+  [ok]    gramática do backtracking sem recursão à esquerda (direta ou indireta)
+  [ok]    gramática do backtracking tem prefixos comuns (não é fatorada)
+
+== 3. Entradas: esperado x obtido nos três métodos (e LL(1) por tabela) ==
+  [ok]    testes/av2/invalidos/01_prefixo_valido_tokens_extras.tcp (17 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/av2/invalidos/01_prefixo_valido_tokens_extras.tcp: preditivo para em 8:1
+  [ok]    testes/av2/invalidos/01_prefixo_valido_tokens_extras.tcp: backtracking para em 8:1
+  [ok]    testes/av2/invalidos/02_ponto_virgula_ausente.tcp (15 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/av2/invalidos/02_ponto_virgula_ausente.tcp: preditivo para em 5:1
+  [ok]    testes/av2/invalidos/02_ponto_virgula_ausente.tcp: backtracking para em 5:1
+  [ok]    testes/av2/invalidos/03_atribuicao_sem_valor.tcp (14 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/av2/invalidos/03_atribuicao_sem_valor.tcp: preditivo para em 4:13
+  [ok]    testes/av2/invalidos/03_atribuicao_sem_valor.tcp: backtracking para em 4:13
+  [ok]    testes/av2/invalidos/04_entrada_vazia.tcp (0 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/av2/invalidos/04_entrada_vazia.tcp: preditivo para em 4:1
+  [ok]    testes/av2/invalidos/04_entrada_vazia.tcp: backtracking para em 4:1
+  [ok]    testes/av2/validos/01_demo_backtracking.tcp (24 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/av2/validos/01_demo_backtracking.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/av2/validos/02_expressoes_e_atribuicoes.tcp (65 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/av2/validos/02_expressoes_e_atribuicoes.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/av2/validos/03_lacos_e_condicionais.tcp (89 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/av2/validos/03_lacos_e_condicionais.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/invalidos/01_ponto_virgula_ausente.tcp (33 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/01_ponto_virgula_ausente.tcp: preditivo para em 5:5
+  [ok]    testes/sintatico/invalidos/01_ponto_virgula_ausente.tcp: backtracking para em 5:5
+  [ok]    testes/sintatico/invalidos/02_fecha_parentese_ausente.tcp (26 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/02_fecha_parentese_ausente.tcp: preditivo para em 4:15
+  [ok]    testes/sintatico/invalidos/02_fecha_parentese_ausente.tcp: backtracking para em 4:15
+  [ok]    testes/sintatico/invalidos/03_fecha_chave_ausente.tcp (26 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/03_fecha_chave_ausente.tcp: preditivo para em 6:1
+  [ok]    testes/sintatico/invalidos/03_fecha_chave_ausente.tcp: backtracking para em 6:1
+  [ok]    testes/sintatico/invalidos/04_expressao_incompleta.tcp (24 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/04_expressao_incompleta.tcp: preditivo para em 4:27
+  [ok]    testes/sintatico/invalidos/04_expressao_incompleta.tcp: backtracking para em 4:27
+  [ok]    testes/sintatico/invalidos/05_token_inesperado.tcp (15 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/05_token_inesperado.tcp: preditivo para em 4:15
+  [ok]    testes/sintatico/invalidos/05_token_inesperado.tcp: backtracking para em 4:15
+  [ok]    testes/sintatico/invalidos/06_senao_sem_se.tcp (17 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/06_senao_sem_se.tcp: preditivo para em 4:5
+  [ok]    testes/sintatico/invalidos/06_senao_sem_se.tcp: backtracking para em 4:5
+  [ok]    testes/sintatico/invalidos/07_declaracao_apos_funcao.tcp (21 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/07_declaracao_apos_funcao.tcp: preditivo para em 4:1
+  [ok]    testes/sintatico/invalidos/07_declaracao_apos_funcao.tcp: backtracking para em 4:1
+  [ok]    testes/sintatico/invalidos/08_sem_tipo_de_retorno.tcp (12 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/08_sem_tipo_de_retorno.tcp: preditivo para em 3:20
+  [ok]    testes/sintatico/invalidos/08_sem_tipo_de_retorno.tcp: backtracking para em 3:20
+  [ok]    testes/sintatico/invalidos/09_comparacao_como_comando.tcp (18 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/09_comparacao_como_comando.tcp: preditivo para em 4:7
+  [ok]    testes/sintatico/invalidos/09_comparacao_como_comando.tcp: backtracking para em 4:7
+  [ok]    testes/sintatico/invalidos/10_sem_cabecalho.tcp (11 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    testes/sintatico/invalidos/10_sem_cabecalho.tcp: preditivo para em 2:1
+  [ok]    testes/sintatico/invalidos/10_sem_cabecalho.tcp: backtracking para em 2:1
+  [ok]    testes/sintatico/validos/01_declaracao_simples.tcp (38 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/01_declaracao_simples.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/validos/02_precedencia.tcp (68 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/02_precedencia.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/validos/03_se.tcp (35 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/03_se.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/validos/04_se_senao.tcp (56 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/04_se_senao.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/validos/05_enquanto.tcp (37 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/05_enquanto.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/validos/06_funcao.tcp (46 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/06_funcao.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/validos/07_chamada.tcp (64 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/07_chamada.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/validos/08_principal.tcp (11 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/08_principal.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    testes/sintatico/validos/09_para_e_atribuicoes.tcp (55 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    testes/sintatico/validos/09_para_e_atribuicoes.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    exemplos/01_valido.tcp (335 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    exemplos/01_valido.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    exemplos/02_erros.tcp: erro léxico (não chega aos sintáticos)
+  [ok]    exemplos/03_unicode.tcp (159 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    exemplos/03_unicode.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    exemplos/04_sintatico_valido.tcp (57 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    exemplos/04_sintatico_valido.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    exemplos/05_sintatico_erro.tcp (33 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+  [ok]    exemplos/06_requisitos_minimos.tcp (182 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    exemplos/06_requisitos_minimos.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    exemplos/07_demo_backtracking.tcp (24 tokens): esperado aceita; preditivo=aceita backtracking=aceita CYK=aceita LL(1)=aceita
+  [ok]    exemplos/07_demo_backtracking.tcp: preditivo aplica a MESMA derivação que o LL(1) por tabela
+  [ok]    exemplos/08_demo_invalido.tcp (17 tokens): esperado rejeita; preditivo=rejeita backtracking=rejeita CYK=rejeita LL(1)=rejeita
+
+== 4. Demonstração: o backtracking retrocede depois de consumir tokens ==
+  [ok]    exemplo 07 aceito pelo backtracking
+  [ok]    exemplo 07: atribuição tentada, consome "mostrar", falha e volta para a chamada
+  [ok]    exemplo 07: "se" com senao consome 13 tokens, falha e volta para o se sem senao
+  [ok]    exemplo 07: há retrocesso por falha numa etapa POSTERIOR
+
+Resumo: 101 passaram, 0 falharam.

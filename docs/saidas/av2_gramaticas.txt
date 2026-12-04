@@ -1,0 +1,846 @@
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  GRAMÁTICAS: a GLC de referência e as adaptações de cada método
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  GLC                         produções  não terminais  usada por
+  referência (natural)              102             38  ponto de partida das outras três
+  LL(1) sem rec. esq./fatorada      124             61  1. descendente preditivo
+  sem rec. esq./NÃO fatorada        119             56  2. descendente com backtracking
+  Forma Normal de Chomsky           447            142  3. CYK
+
+Por que as quatro reconhecem o MESMO conjunto de cadeias:
+  - eliminar recursão à esquerda (A -> A a | b  vira  A -> b A', A' -> a A' | eps) e
+    fatorar à esquerda são transformações que preservam a linguagem;
+  - a gramática do backtracking é a LL(1) com a fatoração desfeita em 5 regras
+    (o inverso de uma transformação que preserva a linguagem); com backtracking
+    completo, a ordem das alternativas não muda o conjunto aceito;
+  - cada etapa da FNC (START, TERM, BIN, DEL, UNIT, inúteis) preserva L(G) - {eps},
+    e a Tucupi não gera a cadeia vazia;
+  - verificação empírica: `make comparar` e `make testes` mostram o mesmo veredito nos
+    três métodos (e no LL(1)/SLR(1) por tabela) em todas as entradas de teste.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+GLC DE REFERÊNCIA (natural, com recursão à esquerda)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  (  0)  programa -> "programa" IDENTIFICADOR ";" decls funcoes
+  (  1)  decls -> decls declaracao
+  (  2)  decls -> eps
+  (  3)  funcoes -> funcoes funcao
+  (  4)  funcoes -> eps
+  (  5)  declaracao -> "var" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  6)  declaracao -> "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  7)  decl_tipo -> ":" tipo
+  (  8)  decl_tipo -> eps
+  (  9)  decl_valor -> "=" expressao
+  ( 10)  decl_valor -> eps
+  ( 11)  tipo -> "inteiro"
+  ( 12)  tipo -> "real"
+  ( 13)  tipo -> "texto"
+  ( 14)  tipo -> "caractere"
+  ( 15)  tipo -> "logico"
+  ( 16)  funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+  ( 17)  params_opt -> parametros
+  ( 18)  params_opt -> eps
+  ( 19)  parametros -> parametros "," parametro
+  ( 20)  parametros -> parametro
+  ( 21)  parametro -> IDENTIFICADOR ":" tipo
+  ( 22)  bloco -> "{" comandos "}"
+  ( 23)  comandos -> comandos comando
+  ( 24)  comandos -> eps
+  ( 25)  comando -> declaracao
+  ( 26)  comando -> condicional
+  ( 27)  comando -> enquanto
+  ( 28)  comando -> para
+  ( 29)  comando -> leitura ";"
+  ( 30)  comando -> escrita ";"
+  ( 31)  comando -> retorno ";"
+  ( 32)  comando -> IDENTIFICADOR "(" args_opt ")" ";"
+  ( 33)  comando -> IDENTIFICADOR sufixos op_atribuicao expressao ";"
+  ( 34)  op_atribuicao -> "="
+  ( 35)  op_atribuicao -> "+="
+  ( 36)  op_atribuicao -> "-="
+  ( 37)  op_atribuicao -> "*="
+  ( 38)  op_atribuicao -> "/="
+  ( 39)  op_atribuicao -> "%="
+  ( 40)  op_atribuicao -> "<<="
+  ( 41)  op_atribuicao -> ">>="
+  ( 42)  condicional -> "se" "(" expressao ")" bloco
+  ( 43)  condicional -> "se" "(" expressao ")" bloco "senao" condicional
+  ( 44)  condicional -> "se" "(" expressao ")" bloco "senao" bloco
+  ( 45)  enquanto -> "enquanto" "(" expressao ")" bloco
+  ( 46)  para -> "para" IDENTIFICADOR "=" expressao ".." expressao bloco
+  ( 47)  para -> "para" IDENTIFICADOR "=" expressao ".." expressao "passo" expressao bloco
+  ( 48)  leitura -> "leia" "(" alvos ")"
+  ( 49)  alvos -> alvos "," alvo
+  ( 50)  alvos -> alvo
+  ( 51)  alvo -> IDENTIFICADOR sufixos
+  ( 52)  escrita -> "escreva" "(" args_opt ")"
+  ( 53)  retorno -> "retorne"
+  ( 54)  retorno -> "retorne" expressao
+  ( 55)  args_opt -> argumentos
+  ( 56)  args_opt -> eps
+  ( 57)  argumentos -> argumentos "," expressao
+  ( 58)  argumentos -> expressao
+  ( 59)  sufixos -> sufixos sufixo
+  ( 60)  sufixos -> eps
+  ( 61)  sufixo -> "[" expressao "]"
+  ( 62)  sufixo -> "." IDENTIFICADOR
+  ( 63)  expressao -> expressao "||" e_logico
+  ( 64)  expressao -> e_logico
+  ( 65)  e_logico -> e_logico "&&" igualdade
+  ( 66)  e_logico -> igualdade
+  ( 67)  igualdade -> igualdade "==" relacional
+  ( 68)  igualdade -> igualdade "!=" relacional
+  ( 69)  igualdade -> relacional
+  ( 70)  relacional -> relacional "<" deslocamento
+  ( 71)  relacional -> relacional "<=" deslocamento
+  ( 72)  relacional -> relacional ">" deslocamento
+  ( 73)  relacional -> relacional ">=" deslocamento
+  ( 74)  relacional -> deslocamento
+  ( 75)  deslocamento -> deslocamento "<<" soma
+  ( 76)  deslocamento -> deslocamento ">>" soma
+  ( 77)  deslocamento -> soma
+  ( 78)  soma -> soma "+" produto
+  ( 79)  soma -> soma "-" produto
+  ( 80)  soma -> produto
+  ( 81)  produto -> produto "*" unario
+  ( 82)  produto -> produto "/" unario
+  ( 83)  produto -> produto "%" unario
+  ( 84)  produto -> unario
+  ( 85)  unario -> "!" unario
+  ( 86)  unario -> "+" unario
+  ( 87)  unario -> "-" unario
+  ( 88)  unario -> potencia
+  ( 89)  potencia -> posfixo "**" unario
+  ( 90)  potencia -> posfixo
+  ( 91)  posfixo -> posfixo sufixo
+  ( 92)  posfixo -> primario
+  ( 93)  primario -> LIT_INTEIRO
+  ( 94)  primario -> LIT_REAL
+  ( 95)  primario -> LIT_TEXTO
+  ( 96)  primario -> LIT_CARACTERE
+  ( 97)  primario -> LIT_LOGICO
+  ( 98)  primario -> "nulo"
+  ( 99)  primario -> IDENTIFICADOR
+  (100)  primario -> IDENTIFICADOR "(" args_opt ")"
+  (101)  primario -> "(" expressao ")"
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+1. GRAMÁTICA DO PREDITIVO: LL(1) (sem recursão à esquerda, fatorada)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  (  0)  programa -> "programa" IDENTIFICADOR ";" decls funcoes
+  (  1)  decls -> declaracao decls
+  (  2)  decls -> eps
+  (  3)  funcoes -> funcao funcoes
+  (  4)  funcoes -> eps
+  (  5)  declaracao -> "var" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  6)  declaracao -> "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  7)  decl_tipo -> ":" tipo
+  (  8)  decl_tipo -> eps
+  (  9)  decl_valor -> "=" expressao
+  ( 10)  decl_valor -> eps
+  ( 11)  tipo -> "inteiro"
+  ( 12)  tipo -> "real"
+  ( 13)  tipo -> "texto"
+  ( 14)  tipo -> "caractere"
+  ( 15)  tipo -> "logico"
+  ( 16)  funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+  ( 17)  params_opt -> parametros
+  ( 18)  params_opt -> eps
+  ( 19)  parametros -> parametro mais_params
+  ( 20)  mais_params -> "," parametro mais_params
+  ( 21)  mais_params -> eps
+  ( 22)  parametro -> IDENTIFICADOR ":" tipo
+  ( 23)  bloco -> "{" comandos "}"
+  ( 24)  comandos -> comando comandos
+  ( 25)  comandos -> eps
+  ( 26)  comando -> declaracao
+  ( 27)  comando -> condicional
+  ( 28)  comando -> enquanto
+  ( 29)  comando -> para
+  ( 30)  comando -> leitura ";"
+  ( 31)  comando -> escrita ";"
+  ( 32)  comando -> retorno ";"
+  ( 33)  comando -> IDENTIFICADOR resto_ident ";"
+  ( 34)  resto_ident -> "(" args_opt ")"
+  ( 35)  resto_ident -> sufixos op_atribuicao expressao
+  ( 36)  op_atribuicao -> "="
+  ( 37)  op_atribuicao -> "+="
+  ( 38)  op_atribuicao -> "-="
+  ( 39)  op_atribuicao -> "*="
+  ( 40)  op_atribuicao -> "/="
+  ( 41)  op_atribuicao -> "%="
+  ( 42)  op_atribuicao -> "<<="
+  ( 43)  op_atribuicao -> ">>="
+  ( 44)  condicional -> "se" "(" expressao ")" bloco senao_opt
+  ( 45)  senao_opt -> "senao" ramo_senao
+  ( 46)  senao_opt -> eps
+  ( 47)  ramo_senao -> condicional
+  ( 48)  ramo_senao -> bloco
+  ( 49)  enquanto -> "enquanto" "(" expressao ")" bloco
+  ( 50)  para -> "para" IDENTIFICADOR "=" expressao ".." expressao passo_opt bloco
+  ( 51)  passo_opt -> "passo" expressao
+  ( 52)  passo_opt -> eps
+  ( 53)  leitura -> "leia" "(" alvo mais_alvos ")"
+  ( 54)  mais_alvos -> "," alvo mais_alvos
+  ( 55)  mais_alvos -> eps
+  ( 56)  alvo -> IDENTIFICADOR sufixos
+  ( 57)  escrita -> "escreva" "(" args_opt ")"
+  ( 58)  retorno -> "retorne" expr_opt
+  ( 59)  expr_opt -> expressao
+  ( 60)  expr_opt -> eps
+  ( 61)  args_opt -> argumentos
+  ( 62)  args_opt -> eps
+  ( 63)  argumentos -> expressao mais_args
+  ( 64)  mais_args -> "," expressao mais_args
+  ( 65)  mais_args -> eps
+  ( 66)  sufixos -> sufixo sufixos
+  ( 67)  sufixos -> eps
+  ( 68)  sufixo -> "[" expressao "]"
+  ( 69)  sufixo -> "." IDENTIFICADOR
+  ( 70)  expressao -> ou_logico
+  ( 71)  ou_logico -> e_logico resto_ou
+  ( 72)  resto_ou -> "||" e_logico resto_ou
+  ( 73)  resto_ou -> eps
+  ( 74)  e_logico -> igualdade resto_e
+  ( 75)  resto_e -> "&&" igualdade resto_e
+  ( 76)  resto_e -> eps
+  ( 77)  igualdade -> relacional resto_igual
+  ( 78)  resto_igual -> op_igual relacional resto_igual
+  ( 79)  resto_igual -> eps
+  ( 80)  op_igual -> "=="
+  ( 81)  op_igual -> "!="
+  ( 82)  relacional -> deslocamento resto_rel
+  ( 83)  resto_rel -> op_rel deslocamento resto_rel
+  ( 84)  resto_rel -> eps
+  ( 85)  op_rel -> "<"
+  ( 86)  op_rel -> "<="
+  ( 87)  op_rel -> ">"
+  ( 88)  op_rel -> ">="
+  ( 89)  deslocamento -> soma resto_desl
+  ( 90)  resto_desl -> op_desl soma resto_desl
+  ( 91)  resto_desl -> eps
+  ( 92)  op_desl -> "<<"
+  ( 93)  op_desl -> ">>"
+  ( 94)  soma -> produto resto_soma
+  ( 95)  resto_soma -> op_soma produto resto_soma
+  ( 96)  resto_soma -> eps
+  ( 97)  op_soma -> "+"
+  ( 98)  op_soma -> "-"
+  ( 99)  produto -> unario resto_prod
+  (100)  resto_prod -> op_prod unario resto_prod
+  (101)  resto_prod -> eps
+  (102)  op_prod -> "*"
+  (103)  op_prod -> "/"
+  (104)  op_prod -> "%"
+  (105)  unario -> op_unario unario
+  (106)  unario -> potencia
+  (107)  op_unario -> "!"
+  (108)  op_unario -> "+"
+  (109)  op_unario -> "-"
+  (110)  potencia -> posfixo pot_opt
+  (111)  pot_opt -> "**" unario
+  (112)  pot_opt -> eps
+  (113)  posfixo -> primario sufixos
+  (114)  primario -> LIT_INTEIRO
+  (115)  primario -> LIT_REAL
+  (116)  primario -> LIT_TEXTO
+  (117)  primario -> LIT_CARACTERE
+  (118)  primario -> LIT_LOGICO
+  (119)  primario -> "nulo"
+  (120)  primario -> IDENTIFICADOR chamada_opt
+  (121)  primario -> "(" expressao ")"
+  (122)  chamada_opt -> "(" args_opt ")"
+  (123)  chamada_opt -> eps
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2. GRAMÁTICA DO BACKTRACKING (sem recursão à esquerda, prefixos comuns mantidos)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  (  0)  programa -> "programa" IDENTIFICADOR ";" decls funcoes
+  (  1)  decls -> declaracao decls
+  (  2)  decls -> eps
+  (  3)  funcoes -> funcao funcoes
+  (  4)  funcoes -> eps
+  (  5)  declaracao -> "var" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  6)  declaracao -> "constante" IDENTIFICADOR decl_tipo decl_valor ";"
+  (  7)  decl_tipo -> ":" tipo
+  (  8)  decl_tipo -> eps
+  (  9)  decl_valor -> "=" expressao
+  ( 10)  decl_valor -> eps
+  ( 11)  tipo -> "inteiro"
+  ( 12)  tipo -> "real"
+  ( 13)  tipo -> "texto"
+  ( 14)  tipo -> "caractere"
+  ( 15)  tipo -> "logico"
+  ( 16)  funcao -> "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo bloco
+  ( 17)  params_opt -> parametros
+  ( 18)  params_opt -> eps
+  ( 19)  parametros -> parametro mais_params
+  ( 20)  mais_params -> "," parametro mais_params
+  ( 21)  mais_params -> eps
+  ( 22)  parametro -> IDENTIFICADOR ":" tipo
+  ( 23)  bloco -> "{" comandos "}"
+  ( 24)  comandos -> comando comandos
+  ( 25)  comandos -> eps
+  ( 26)  comando -> declaracao
+  ( 27)  comando -> condicional
+  ( 28)  comando -> enquanto
+  ( 29)  comando -> para
+  ( 30)  comando -> leitura ";"
+  ( 31)  comando -> escrita ";"
+  ( 32)  comando -> retorno ";"
+  ( 33)  comando -> IDENTIFICADOR sufixos op_atribuicao expressao ";"
+  ( 34)  comando -> IDENTIFICADOR "(" args_opt ")" ";"
+  ( 35)  op_atribuicao -> "="
+  ( 36)  op_atribuicao -> "+="
+  ( 37)  op_atribuicao -> "-="
+  ( 38)  op_atribuicao -> "*="
+  ( 39)  op_atribuicao -> "/="
+  ( 40)  op_atribuicao -> "%="
+  ( 41)  op_atribuicao -> "<<="
+  ( 42)  op_atribuicao -> ">>="
+  ( 43)  condicional -> "se" "(" expressao ")" bloco "senao" ramo_senao
+  ( 44)  condicional -> "se" "(" expressao ")" bloco
+  ( 45)  ramo_senao -> condicional
+  ( 46)  ramo_senao -> bloco
+  ( 47)  enquanto -> "enquanto" "(" expressao ")" bloco
+  ( 48)  para -> "para" IDENTIFICADOR "=" expressao ".." expressao "passo" expressao bloco
+  ( 49)  para -> "para" IDENTIFICADOR "=" expressao ".." expressao bloco
+  ( 50)  leitura -> "leia" "(" alvo mais_alvos ")"
+  ( 51)  mais_alvos -> "," alvo mais_alvos
+  ( 52)  mais_alvos -> eps
+  ( 53)  alvo -> IDENTIFICADOR sufixos
+  ( 54)  escrita -> "escreva" "(" args_opt ")"
+  ( 55)  retorno -> "retorne" expressao
+  ( 56)  retorno -> "retorne"
+  ( 57)  args_opt -> argumentos
+  ( 58)  args_opt -> eps
+  ( 59)  argumentos -> expressao mais_args
+  ( 60)  mais_args -> "," expressao mais_args
+  ( 61)  mais_args -> eps
+  ( 62)  sufixos -> sufixo sufixos
+  ( 63)  sufixos -> eps
+  ( 64)  sufixo -> "[" expressao "]"
+  ( 65)  sufixo -> "." IDENTIFICADOR
+  ( 66)  expressao -> ou_logico
+  ( 67)  ou_logico -> e_logico resto_ou
+  ( 68)  resto_ou -> "||" e_logico resto_ou
+  ( 69)  resto_ou -> eps
+  ( 70)  e_logico -> igualdade resto_e
+  ( 71)  resto_e -> "&&" igualdade resto_e
+  ( 72)  resto_e -> eps
+  ( 73)  igualdade -> relacional resto_igual
+  ( 74)  resto_igual -> op_igual relacional resto_igual
+  ( 75)  resto_igual -> eps
+  ( 76)  op_igual -> "=="
+  ( 77)  op_igual -> "!="
+  ( 78)  relacional -> deslocamento resto_rel
+  ( 79)  resto_rel -> op_rel deslocamento resto_rel
+  ( 80)  resto_rel -> eps
+  ( 81)  op_rel -> "<"
+  ( 82)  op_rel -> "<="
+  ( 83)  op_rel -> ">"
+  ( 84)  op_rel -> ">="
+  ( 85)  deslocamento -> soma resto_desl
+  ( 86)  resto_desl -> op_desl soma resto_desl
+  ( 87)  resto_desl -> eps
+  ( 88)  op_desl -> "<<"
+  ( 89)  op_desl -> ">>"
+  ( 90)  soma -> produto resto_soma
+  ( 91)  resto_soma -> op_soma produto resto_soma
+  ( 92)  resto_soma -> eps
+  ( 93)  op_soma -> "+"
+  ( 94)  op_soma -> "-"
+  ( 95)  produto -> unario resto_prod
+  ( 96)  resto_prod -> op_prod unario resto_prod
+  ( 97)  resto_prod -> eps
+  ( 98)  op_prod -> "*"
+  ( 99)  op_prod -> "/"
+  (100)  op_prod -> "%"
+  (101)  unario -> op_unario unario
+  (102)  unario -> potencia
+  (103)  op_unario -> "!"
+  (104)  op_unario -> "+"
+  (105)  op_unario -> "-"
+  (106)  potencia -> posfixo pot_opt
+  (107)  pot_opt -> "**" unario
+  (108)  pot_opt -> eps
+  (109)  posfixo -> primario sufixos
+  (110)  primario -> LIT_INTEIRO
+  (111)  primario -> LIT_REAL
+  (112)  primario -> LIT_TEXTO
+  (113)  primario -> LIT_CARACTERE
+  (114)  primario -> LIT_LOGICO
+  (115)  primario -> "nulo"
+  (116)  primario -> IDENTIFICADOR "(" args_opt ")"
+  (117)  primario -> IDENTIFICADOR
+  (118)  primario -> "(" expressao ")"
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+3. GRAMÁTICA DO CYK: Forma Normal de Chomsky
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  etapa     produções não terminais   o que faz
+  (GLC)           102            38   gramática de referência (com recursão à esquerda e produções ε)
+  START           103            39   novo símbolo inicial S0 -> programa (S0 nunca aparece à direita)
+  TERM            146            82   terminal dentro de corpo com 2+ símbolos vira T_x -> x
+                                    - 43 não terminais T_x criados: T_programa, T_identificador, T_ponto_virgula, T_var, T_constante, T_dois_pontos, T_atribui, T_funcao, T_abre_par, T_fecha_par, T_seta, T_virgula, T_abre_cha, T_fecha_cha, T_se, T_senao, T_enquanto, T_para, T_intervalo, T_passo, T_leia, T_escreva, T_retorne, T_abre_col, T_fecha_col, T_ponto, T_ou_logico, T_e_logico, T_igual, T_diferente, T_menor, T_menor_igual, T_maior, T_maior_igual, T_desloca_esq, T_desloca_dir, T_mais, T_menos, T_vezes, T_divide, T_resto, T_nao_logico, T_potencia
+  BIN             211           147   corpos com 3+ símbolos quebrados em regras A -> B C (auxiliares A_1, A_2, ...)
+                                    - 65 auxiliares criados (prefixos iguais reaproveitados)
+  DEL             220           147   eliminação das produções vazias (A -> ε)
+                                    - anuláveis da gramática de referência: decls, funcoes, decl_tipo, decl_valor, params_opt, comandos, args_opt, sufixos
+                                    - 8 regras A -> ε removidas; para cada A -> B C com filho anulável foi acrescentada a versão sem esse filho
+                                    - programa NÃO é anulável (toda derivação de programa produz ao menos um terminal; na Tucupi, o token "programa"), logo ε ∉ L(G) e não há S0 -> ε
+  UNIT            473           147   eliminação das produções unitárias (A -> B) pelo fecho unitário
+                                    - 37 regras unitárias removidas; cada A recebeu as regras não unitárias dos B alcançáveis por A =>* B
+  INUTEIS         447           142   remoção dos símbolos inúteis (não geradores e inalcançáveis)
+                                    - 5 não terminais removidos: programa, enquanto, para, potencia, primario
+                                    - programa ficou inalcançável: depois de UNIT, S0 herdou todas as regras de programa (S0 faz o papel dele)
+
+  (  0)  S0 → programa_3 funcoes
+  (  1)  S0 → programa_2 decls
+  (  2)  S0 → programa_1 T_ponto_virgula
+  (  3)  decls → decls declaracao
+  (  4)  decls → declaracao_3 T_ponto_virgula
+  (  5)  decls → declaracao_6 T_ponto_virgula
+  (  6)  funcoes → funcoes funcao
+  (  7)  funcoes → funcao_6 bloco
+  (  8)  declaracao → declaracao_3 T_ponto_virgula
+  (  9)  declaracao → declaracao_6 T_ponto_virgula
+  ( 10)  decl_tipo → T_dois_pontos tipo
+  ( 11)  decl_valor → T_atribui expressao
+  ( 12)  tipo → "inteiro"
+  ( 13)  tipo → "real"
+  ( 14)  tipo → "texto"
+  ( 15)  tipo → "caractere"
+  ( 16)  tipo → "logico"
+  ( 17)  funcao → funcao_6 bloco
+  ( 18)  params_opt → parametros_1 parametro
+  ( 19)  params_opt → parametro_1 tipo
+  ( 20)  parametros → parametros_1 parametro
+  ( 21)  parametros → parametro_1 tipo
+  ( 22)  parametro → parametro_1 tipo
+  ( 23)  bloco → bloco_1 T_fecha_cha
+  ( 24)  comandos → comandos comando
+  ( 25)  comandos → leitura T_ponto_virgula
+  ( 26)  comandos → escrita T_ponto_virgula
+  ( 27)  comandos → retorno T_ponto_virgula
+  ( 28)  comandos → comando_3 T_ponto_virgula
+  ( 29)  comandos → comando_6 T_ponto_virgula
+  ( 30)  comandos → declaracao_3 T_ponto_virgula
+  ( 31)  comandos → declaracao_6 T_ponto_virgula
+  ( 32)  comandos → condicional_3 bloco
+  ( 33)  comandos → condicional_5 condicional
+  ( 34)  comandos → condicional_5 bloco
+  ( 35)  comandos → enquanto_3 bloco
+  ( 36)  comandos → para_5 bloco
+  ( 37)  comandos → para_7 bloco
+  ( 38)  comando → leitura T_ponto_virgula
+  ( 39)  comando → escrita T_ponto_virgula
+  ( 40)  comando → retorno T_ponto_virgula
+  ( 41)  comando → comando_3 T_ponto_virgula
+  ( 42)  comando → comando_6 T_ponto_virgula
+  ( 43)  comando → declaracao_3 T_ponto_virgula
+  ( 44)  comando → declaracao_6 T_ponto_virgula
+  ( 45)  comando → condicional_3 bloco
+  ( 46)  comando → condicional_5 condicional
+  ( 47)  comando → condicional_5 bloco
+  ( 48)  comando → enquanto_3 bloco
+  ( 49)  comando → para_5 bloco
+  ( 50)  comando → para_7 bloco
+  ( 51)  op_atribuicao → "="
+  ( 52)  op_atribuicao → "+="
+  ( 53)  op_atribuicao → "-="
+  ( 54)  op_atribuicao → "*="
+  ( 55)  op_atribuicao → "/="
+  ( 56)  op_atribuicao → "%="
+  ( 57)  op_atribuicao → "<<="
+  ( 58)  op_atribuicao → ">>="
+  ( 59)  condicional → condicional_3 bloco
+  ( 60)  condicional → condicional_5 condicional
+  ( 61)  condicional → condicional_5 bloco
+  ( 62)  leitura → leitura_2 T_fecha_par
+  ( 63)  alvos → alvos_1 alvo
+  ( 64)  alvos → T_identificador sufixos
+  ( 65)  alvos → IDENTIFICADOR
+  ( 66)  alvo → T_identificador sufixos
+  ( 67)  alvo → IDENTIFICADOR
+  ( 68)  escrita → escrita_2 T_fecha_par
+  ( 69)  retorno → "retorne"
+  ( 70)  retorno → T_retorne expressao
+  ( 71)  args_opt → argumentos_1 expressao
+  ( 72)  args_opt → expressao_1 e_logico
+  ( 73)  args_opt → e_logico_1 igualdade
+  ( 74)  args_opt → igualdade_1 relacional
+  ( 75)  args_opt → igualdade_2 relacional
+  ( 76)  args_opt → relacional_1 deslocamento
+  ( 77)  args_opt → relacional_2 deslocamento
+  ( 78)  args_opt → relacional_3 deslocamento
+  ( 79)  args_opt → relacional_4 deslocamento
+  ( 80)  args_opt → deslocamento_1 soma
+  ( 81)  args_opt → deslocamento_2 soma
+  ( 82)  args_opt → soma_1 produto
+  ( 83)  args_opt → soma_2 produto
+  ( 84)  args_opt → produto_1 unario
+  ( 85)  args_opt → produto_2 unario
+  ( 86)  args_opt → produto_3 unario
+  ( 87)  args_opt → T_nao_logico unario
+  ( 88)  args_opt → T_mais unario
+  ( 89)  args_opt → T_menos unario
+  ( 90)  args_opt → potencia_1 unario
+  ( 91)  args_opt → posfixo sufixo
+  ( 92)  args_opt → LIT_INTEIRO
+  ( 93)  args_opt → LIT_REAL
+  ( 94)  args_opt → LIT_TEXTO
+  ( 95)  args_opt → LIT_CARACTERE
+  ( 96)  args_opt → LIT_LOGICO
+  ( 97)  args_opt → "nulo"
+  ( 98)  args_opt → IDENTIFICADOR
+  ( 99)  args_opt → primario_2 T_fecha_par
+  (100)  args_opt → primario_3 T_fecha_par
+  (101)  argumentos → argumentos_1 expressao
+  (102)  argumentos → expressao_1 e_logico
+  (103)  argumentos → e_logico_1 igualdade
+  (104)  argumentos → igualdade_1 relacional
+  (105)  argumentos → igualdade_2 relacional
+  (106)  argumentos → relacional_1 deslocamento
+  (107)  argumentos → relacional_2 deslocamento
+  (108)  argumentos → relacional_3 deslocamento
+  (109)  argumentos → relacional_4 deslocamento
+  (110)  argumentos → deslocamento_1 soma
+  (111)  argumentos → deslocamento_2 soma
+  (112)  argumentos → soma_1 produto
+  (113)  argumentos → soma_2 produto
+  (114)  argumentos → produto_1 unario
+  (115)  argumentos → produto_2 unario
+  (116)  argumentos → produto_3 unario
+  (117)  argumentos → T_nao_logico unario
+  (118)  argumentos → T_mais unario
+  (119)  argumentos → T_menos unario
+  (120)  argumentos → potencia_1 unario
+  (121)  argumentos → posfixo sufixo
+  (122)  argumentos → LIT_INTEIRO
+  (123)  argumentos → LIT_REAL
+  (124)  argumentos → LIT_TEXTO
+  (125)  argumentos → LIT_CARACTERE
+  (126)  argumentos → LIT_LOGICO
+  (127)  argumentos → "nulo"
+  (128)  argumentos → IDENTIFICADOR
+  (129)  argumentos → primario_2 T_fecha_par
+  (130)  argumentos → primario_3 T_fecha_par
+  (131)  sufixos → sufixos sufixo
+  (132)  sufixos → sufixo_1 T_fecha_col
+  (133)  sufixos → T_ponto T_identificador
+  (134)  sufixo → sufixo_1 T_fecha_col
+  (135)  sufixo → T_ponto T_identificador
+  (136)  expressao → expressao_1 e_logico
+  (137)  expressao → e_logico_1 igualdade
+  (138)  expressao → igualdade_1 relacional
+  (139)  expressao → igualdade_2 relacional
+  (140)  expressao → relacional_1 deslocamento
+  (141)  expressao → relacional_2 deslocamento
+  (142)  expressao → relacional_3 deslocamento
+  (143)  expressao → relacional_4 deslocamento
+  (144)  expressao → deslocamento_1 soma
+  (145)  expressao → deslocamento_2 soma
+  (146)  expressao → soma_1 produto
+  (147)  expressao → soma_2 produto
+  (148)  expressao → produto_1 unario
+  (149)  expressao → produto_2 unario
+  (150)  expressao → produto_3 unario
+  (151)  expressao → T_nao_logico unario
+  (152)  expressao → T_mais unario
+  (153)  expressao → T_menos unario
+  (154)  expressao → potencia_1 unario
+  (155)  expressao → posfixo sufixo
+  (156)  expressao → LIT_INTEIRO
+  (157)  expressao → LIT_REAL
+  (158)  expressao → LIT_TEXTO
+  (159)  expressao → LIT_CARACTERE
+  (160)  expressao → LIT_LOGICO
+  (161)  expressao → "nulo"
+  (162)  expressao → IDENTIFICADOR
+  (163)  expressao → primario_2 T_fecha_par
+  (164)  expressao → primario_3 T_fecha_par
+  (165)  e_logico → e_logico_1 igualdade
+  (166)  e_logico → igualdade_1 relacional
+  (167)  e_logico → igualdade_2 relacional
+  (168)  e_logico → relacional_1 deslocamento
+  (169)  e_logico → relacional_2 deslocamento
+  (170)  e_logico → relacional_3 deslocamento
+  (171)  e_logico → relacional_4 deslocamento
+  (172)  e_logico → deslocamento_1 soma
+  (173)  e_logico → deslocamento_2 soma
+  (174)  e_logico → soma_1 produto
+  (175)  e_logico → soma_2 produto
+  (176)  e_logico → produto_1 unario
+  (177)  e_logico → produto_2 unario
+  (178)  e_logico → produto_3 unario
+  (179)  e_logico → T_nao_logico unario
+  (180)  e_logico → T_mais unario
+  (181)  e_logico → T_menos unario
+  (182)  e_logico → potencia_1 unario
+  (183)  e_logico → posfixo sufixo
+  (184)  e_logico → LIT_INTEIRO
+  (185)  e_logico → LIT_REAL
+  (186)  e_logico → LIT_TEXTO
+  (187)  e_logico → LIT_CARACTERE
+  (188)  e_logico → LIT_LOGICO
+  (189)  e_logico → "nulo"
+  (190)  e_logico → IDENTIFICADOR
+  (191)  e_logico → primario_2 T_fecha_par
+  (192)  e_logico → primario_3 T_fecha_par
+  (193)  igualdade → igualdade_1 relacional
+  (194)  igualdade → igualdade_2 relacional
+  (195)  igualdade → relacional_1 deslocamento
+  (196)  igualdade → relacional_2 deslocamento
+  (197)  igualdade → relacional_3 deslocamento
+  (198)  igualdade → relacional_4 deslocamento
+  (199)  igualdade → deslocamento_1 soma
+  (200)  igualdade → deslocamento_2 soma
+  (201)  igualdade → soma_1 produto
+  (202)  igualdade → soma_2 produto
+  (203)  igualdade → produto_1 unario
+  (204)  igualdade → produto_2 unario
+  (205)  igualdade → produto_3 unario
+  (206)  igualdade → T_nao_logico unario
+  (207)  igualdade → T_mais unario
+  (208)  igualdade → T_menos unario
+  (209)  igualdade → potencia_1 unario
+  (210)  igualdade → posfixo sufixo
+  (211)  igualdade → LIT_INTEIRO
+  (212)  igualdade → LIT_REAL
+  (213)  igualdade → LIT_TEXTO
+  (214)  igualdade → LIT_CARACTERE
+  (215)  igualdade → LIT_LOGICO
+  (216)  igualdade → "nulo"
+  (217)  igualdade → IDENTIFICADOR
+  (218)  igualdade → primario_2 T_fecha_par
+  (219)  igualdade → primario_3 T_fecha_par
+  (220)  relacional → relacional_1 deslocamento
+  (221)  relacional → relacional_2 deslocamento
+  (222)  relacional → relacional_3 deslocamento
+  (223)  relacional → relacional_4 deslocamento
+  (224)  relacional → deslocamento_1 soma
+  (225)  relacional → deslocamento_2 soma
+  (226)  relacional → soma_1 produto
+  (227)  relacional → soma_2 produto
+  (228)  relacional → produto_1 unario
+  (229)  relacional → produto_2 unario
+  (230)  relacional → produto_3 unario
+  (231)  relacional → T_nao_logico unario
+  (232)  relacional → T_mais unario
+  (233)  relacional → T_menos unario
+  (234)  relacional → potencia_1 unario
+  (235)  relacional → posfixo sufixo
+  (236)  relacional → LIT_INTEIRO
+  (237)  relacional → LIT_REAL
+  (238)  relacional → LIT_TEXTO
+  (239)  relacional → LIT_CARACTERE
+  (240)  relacional → LIT_LOGICO
+  (241)  relacional → "nulo"
+  (242)  relacional → IDENTIFICADOR
+  (243)  relacional → primario_2 T_fecha_par
+  (244)  relacional → primario_3 T_fecha_par
+  (245)  deslocamento → deslocamento_1 soma
+  (246)  deslocamento → deslocamento_2 soma
+  (247)  deslocamento → soma_1 produto
+  (248)  deslocamento → soma_2 produto
+  (249)  deslocamento → produto_1 unario
+  (250)  deslocamento → produto_2 unario
+  (251)  deslocamento → produto_3 unario
+  (252)  deslocamento → T_nao_logico unario
+  (253)  deslocamento → T_mais unario
+  (254)  deslocamento → T_menos unario
+  (255)  deslocamento → potencia_1 unario
+  (256)  deslocamento → posfixo sufixo
+  (257)  deslocamento → LIT_INTEIRO
+  (258)  deslocamento → LIT_REAL
+  (259)  deslocamento → LIT_TEXTO
+  (260)  deslocamento → LIT_CARACTERE
+  (261)  deslocamento → LIT_LOGICO
+  (262)  deslocamento → "nulo"
+  (263)  deslocamento → IDENTIFICADOR
+  (264)  deslocamento → primario_2 T_fecha_par
+  (265)  deslocamento → primario_3 T_fecha_par
+  (266)  soma → soma_1 produto
+  (267)  soma → soma_2 produto
+  (268)  soma → produto_1 unario
+  (269)  soma → produto_2 unario
+  (270)  soma → produto_3 unario
+  (271)  soma → T_nao_logico unario
+  (272)  soma → T_mais unario
+  (273)  soma → T_menos unario
+  (274)  soma → potencia_1 unario
+  (275)  soma → posfixo sufixo
+  (276)  soma → LIT_INTEIRO
+  (277)  soma → LIT_REAL
+  (278)  soma → LIT_TEXTO
+  (279)  soma → LIT_CARACTERE
+  (280)  soma → LIT_LOGICO
+  (281)  soma → "nulo"
+  (282)  soma → IDENTIFICADOR
+  (283)  soma → primario_2 T_fecha_par
+  (284)  soma → primario_3 T_fecha_par
+  (285)  produto → produto_1 unario
+  (286)  produto → produto_2 unario
+  (287)  produto → produto_3 unario
+  (288)  produto → T_nao_logico unario
+  (289)  produto → T_mais unario
+  (290)  produto → T_menos unario
+  (291)  produto → potencia_1 unario
+  (292)  produto → posfixo sufixo
+  (293)  produto → LIT_INTEIRO
+  (294)  produto → LIT_REAL
+  (295)  produto → LIT_TEXTO
+  (296)  produto → LIT_CARACTERE
+  (297)  produto → LIT_LOGICO
+  (298)  produto → "nulo"
+  (299)  produto → IDENTIFICADOR
+  (300)  produto → primario_2 T_fecha_par
+  (301)  produto → primario_3 T_fecha_par
+  (302)  unario → T_nao_logico unario
+  (303)  unario → T_mais unario
+  (304)  unario → T_menos unario
+  (305)  unario → potencia_1 unario
+  (306)  unario → posfixo sufixo
+  (307)  unario → LIT_INTEIRO
+  (308)  unario → LIT_REAL
+  (309)  unario → LIT_TEXTO
+  (310)  unario → LIT_CARACTERE
+  (311)  unario → LIT_LOGICO
+  (312)  unario → "nulo"
+  (313)  unario → IDENTIFICADOR
+  (314)  unario → primario_2 T_fecha_par
+  (315)  unario → primario_3 T_fecha_par
+  (316)  posfixo → posfixo sufixo
+  (317)  posfixo → LIT_INTEIRO
+  (318)  posfixo → LIT_REAL
+  (319)  posfixo → LIT_TEXTO
+  (320)  posfixo → LIT_CARACTERE
+  (321)  posfixo → LIT_LOGICO
+  (322)  posfixo → "nulo"
+  (323)  posfixo → IDENTIFICADOR
+  (324)  posfixo → primario_2 T_fecha_par
+  (325)  posfixo → primario_3 T_fecha_par
+  (326)  T_programa → "programa"   # T_programa = "programa"
+  (327)  T_identificador → IDENTIFICADOR   # T_identificador = IDENTIFICADOR
+  (328)  T_ponto_virgula → ";"   # T_ponto_virgula = ";"
+  (329)  T_var → "var"   # T_var = "var"
+  (330)  T_constante → "constante"   # T_constante = "constante"
+  (331)  T_dois_pontos → ":"   # T_dois_pontos = ":"
+  (332)  T_atribui → "="   # T_atribui = "="
+  (333)  T_funcao → "funcao"   # T_funcao = "funcao"
+  (334)  T_abre_par → "("   # T_abre_par = "("
+  (335)  T_fecha_par → ")"   # T_fecha_par = ")"
+  (336)  T_seta → "->"   # T_seta = "->"
+  (337)  T_virgula → ","   # T_virgula = ","
+  (338)  T_abre_cha → "{"   # T_abre_cha = "{"
+  (339)  T_fecha_cha → "}"   # T_fecha_cha = "}"
+  (340)  T_se → "se"   # T_se = "se"
+  (341)  T_senao → "senao"   # T_senao = "senao"
+  (342)  T_enquanto → "enquanto"   # T_enquanto = "enquanto"
+  (343)  T_para → "para"   # T_para = "para"
+  (344)  T_intervalo → ".."   # T_intervalo = ".."
+  (345)  T_passo → "passo"   # T_passo = "passo"
+  (346)  T_leia → "leia"   # T_leia = "leia"
+  (347)  T_escreva → "escreva"   # T_escreva = "escreva"
+  (348)  T_retorne → "retorne"   # T_retorne = "retorne"
+  (349)  T_abre_col → "["   # T_abre_col = "["
+  (350)  T_fecha_col → "]"   # T_fecha_col = "]"
+  (351)  T_ponto → "."   # T_ponto = "."
+  (352)  T_ou_logico → "||"   # T_ou_logico = "||"
+  (353)  T_e_logico → "&&"   # T_e_logico = "&&"
+  (354)  T_igual → "=="   # T_igual = "=="
+  (355)  T_diferente → "!="   # T_diferente = "!="
+  (356)  T_menor → "<"   # T_menor = "<"
+  (357)  T_menor_igual → "<="   # T_menor_igual = "<="
+  (358)  T_maior → ">"   # T_maior = ">"
+  (359)  T_maior_igual → ">="   # T_maior_igual = ">="
+  (360)  T_desloca_esq → "<<"   # T_desloca_esq = "<<"
+  (361)  T_desloca_dir → ">>"   # T_desloca_dir = ">>"
+  (362)  T_mais → "+"   # T_mais = "+"
+  (363)  T_menos → "-"   # T_menos = "-"
+  (364)  T_vezes → "*"   # T_vezes = "*"
+  (365)  T_divide → "/"   # T_divide = "/"
+  (366)  T_resto → "%"   # T_resto = "%"
+  (367)  T_nao_logico → "!"   # T_nao_logico = "!"
+  (368)  T_potencia → "**"   # T_potencia = "**"
+  (369)  programa_1 → T_programa T_identificador   # programa_1 = "programa" IDENTIFICADOR
+  (370)  programa_2 → programa_1 T_ponto_virgula   # programa_2 = "programa" IDENTIFICADOR ";"
+  (371)  programa_3 → programa_2 decls   # programa_3 = "programa" IDENTIFICADOR ";" decls
+  (372)  programa_3 → programa_1 T_ponto_virgula
+  (373)  declaracao_1 → T_var T_identificador   # declaracao_1 = "var" IDENTIFICADOR
+  (374)  declaracao_2 → declaracao_1 decl_tipo   # declaracao_2 = "var" IDENTIFICADOR decl_tipo
+  (375)  declaracao_2 → T_var T_identificador
+  (376)  declaracao_3 → declaracao_2 decl_valor   # declaracao_3 = "var" IDENTIFICADOR decl_tipo decl_valor
+  (377)  declaracao_3 → declaracao_1 decl_tipo
+  (378)  declaracao_3 → T_var T_identificador
+  (379)  declaracao_4 → T_constante T_identificador   # declaracao_4 = "constante" IDENTIFICADOR
+  (380)  declaracao_5 → declaracao_4 decl_tipo   # declaracao_5 = "constante" IDENTIFICADOR decl_tipo
+  (381)  declaracao_5 → T_constante T_identificador
+  (382)  declaracao_6 → declaracao_5 decl_valor   # declaracao_6 = "constante" IDENTIFICADOR decl_tipo decl_valor
+  (383)  declaracao_6 → declaracao_4 decl_tipo
+  (384)  declaracao_6 → T_constante T_identificador
+  (385)  funcao_1 → T_funcao T_identificador   # funcao_1 = "funcao" IDENTIFICADOR
+  (386)  funcao_2 → funcao_1 T_abre_par   # funcao_2 = "funcao" IDENTIFICADOR "("
+  (387)  funcao_3 → funcao_2 params_opt   # funcao_3 = "funcao" IDENTIFICADOR "(" params_opt
+  (388)  funcao_3 → funcao_1 T_abre_par
+  (389)  funcao_4 → funcao_3 T_fecha_par   # funcao_4 = "funcao" IDENTIFICADOR "(" params_opt ")"
+  (390)  funcao_5 → funcao_4 T_seta   # funcao_5 = "funcao" IDENTIFICADOR "(" params_opt ")" "->"
+  (391)  funcao_6 → funcao_5 tipo   # funcao_6 = "funcao" IDENTIFICADOR "(" params_opt ")" "->" tipo
+  (392)  parametros_1 → parametros T_virgula   # parametros_1 = parametros ","
+  (393)  parametro_1 → T_identificador T_dois_pontos   # parametro_1 = IDENTIFICADOR ":"
+  (394)  bloco_1 → T_abre_cha comandos   # bloco_1 = "{" comandos
+  (395)  bloco_1 → "{"
+  (396)  comando_1 → T_identificador T_abre_par   # comando_1 = IDENTIFICADOR "("
+  (397)  comando_2 → comando_1 args_opt   # comando_2 = IDENTIFICADOR "(" args_opt
+  (398)  comando_2 → T_identificador T_abre_par
+  (399)  comando_3 → comando_2 T_fecha_par   # comando_3 = IDENTIFICADOR "(" args_opt ")"
+  (400)  comando_4 → T_identificador sufixos   # comando_4 = IDENTIFICADOR sufixos
+  (401)  comando_4 → IDENTIFICADOR
+  (402)  comando_5 → comando_4 op_atribuicao   # comando_5 = IDENTIFICADOR sufixos op_atribuicao
+  (403)  comando_6 → comando_5 expressao   # comando_6 = IDENTIFICADOR sufixos op_atribuicao expressao
+  (404)  condicional_1 → T_se T_abre_par   # condicional_1 = "se" "("
+  (405)  condicional_2 → condicional_1 expressao   # condicional_2 = "se" "(" expressao
+  (406)  condicional_3 → condicional_2 T_fecha_par   # condicional_3 = "se" "(" expressao ")"
+  (407)  condicional_4 → condicional_3 bloco   # condicional_4 = "se" "(" expressao ")" bloco
+  (408)  condicional_5 → condicional_4 T_senao   # condicional_5 = "se" "(" expressao ")" bloco "senao"
+  (409)  enquanto_1 → T_enquanto T_abre_par   # enquanto_1 = "enquanto" "("
+  (410)  enquanto_2 → enquanto_1 expressao   # enquanto_2 = "enquanto" "(" expressao
+  (411)  enquanto_3 → enquanto_2 T_fecha_par   # enquanto_3 = "enquanto" "(" expressao ")"
+  (412)  para_1 → T_para T_identificador   # para_1 = "para" IDENTIFICADOR
+  (413)  para_2 → para_1 T_atribui   # para_2 = "para" IDENTIFICADOR "="
+  (414)  para_3 → para_2 expressao   # para_3 = "para" IDENTIFICADOR "=" expressao
+  (415)  para_4 → para_3 T_intervalo   # para_4 = "para" IDENTIFICADOR "=" expressao ".."
+  (416)  para_5 → para_4 expressao   # para_5 = "para" IDENTIFICADOR "=" expressao ".." expressao
+  (417)  para_6 → para_5 T_passo   # para_6 = "para" IDENTIFICADOR "=" expressao ".." expressao "passo"
+  (418)  para_7 → para_6 expressao   # para_7 = "para" IDENTIFICADOR "=" expressao ".." expressao "passo" expressao
+  (419)  leitura_1 → T_leia T_abre_par   # leitura_1 = "leia" "("
+  (420)  leitura_2 → leitura_1 alvos   # leitura_2 = "leia" "(" alvos
+  (421)  alvos_1 → alvos T_virgula   # alvos_1 = alvos ","
+  (422)  escrita_1 → T_escreva T_abre_par   # escrita_1 = "escreva" "("
+  (423)  escrita_2 → escrita_1 args_opt   # escrita_2 = "escreva" "(" args_opt
+  (424)  escrita_2 → T_escreva T_abre_par
+  (425)  argumentos_1 → argumentos T_virgula   # argumentos_1 = argumentos ","
+  (426)  sufixo_1 → T_abre_col expressao   # sufixo_1 = "[" expressao
+  (427)  expressao_1 → expressao T_ou_logico   # expressao_1 = expressao "||"
+  (428)  e_logico_1 → e_logico T_e_logico   # e_logico_1 = e_logico "&&"
+  (429)  igualdade_1 → igualdade T_igual   # igualdade_1 = igualdade "=="
+  (430)  igualdade_2 → igualdade T_diferente   # igualdade_2 = igualdade "!="
+  (431)  relacional_1 → relacional T_menor   # relacional_1 = relacional "<"
+  (432)  relacional_2 → relacional T_menor_igual   # relacional_2 = relacional "<="
+  (433)  relacional_3 → relacional T_maior   # relacional_3 = relacional ">"
+  (434)  relacional_4 → relacional T_maior_igual   # relacional_4 = relacional ">="
+  (435)  deslocamento_1 → deslocamento T_desloca_esq   # deslocamento_1 = deslocamento "<<"
+  (436)  deslocamento_2 → deslocamento T_desloca_dir   # deslocamento_2 = deslocamento ">>"
+  (437)  soma_1 → soma T_mais   # soma_1 = soma "+"
+  (438)  soma_2 → soma T_menos   # soma_2 = soma "-"
+  (439)  produto_1 → produto T_vezes   # produto_1 = produto "*"
+  (440)  produto_2 → produto T_divide   # produto_2 = produto "/"
+  (441)  produto_3 → produto T_resto   # produto_3 = produto "%"
+  (442)  potencia_1 → posfixo T_potencia   # potencia_1 = posfixo "**"
+  (443)  primario_1 → T_identificador T_abre_par   # primario_1 = IDENTIFICADOR "("
+  (444)  primario_2 → primario_1 args_opt   # primario_2 = IDENTIFICADOR "(" args_opt
+  (445)  primario_2 → T_identificador T_abre_par
+  (446)  primario_3 → T_abre_par expressao   # primario_3 = "(" expressao
+

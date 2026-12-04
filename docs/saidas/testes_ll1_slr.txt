@@ -46,5 +46,7 @@
   [PASSOU] 04_sintatico_valido.tcp            recursivo=aceito LL(1)=aceito SLR(1)=aceito
   [PASSOU] 05_sintatico_erro.tcp              recursivo=rejeitado em 6:5 LL(1)=rejeitado em 6:5 SLR(1)=rejeitado em 6:5
   [PASSOU] 06_requisitos_minimos.tcp          recursivo=aceito LL(1)=aceito SLR(1)=aceito
+  [PASSOU] 07_demo_backtracking.tcp           recursivo=aceito LL(1)=aceito SLR(1)=aceito
+  [PASSOU] 08_demo_invalido.tcp               recursivo=rejeitado em 9:1 LL(1)=rejeitado em 9:1 SLR(1)=rejeitado em 9:1
 
-Resumo: 38 passaram, 0 falharam.
+Resumo: 40 passaram, 0 falharam.

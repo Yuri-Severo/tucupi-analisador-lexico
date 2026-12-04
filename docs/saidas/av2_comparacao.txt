@@ -1,0 +1,196 @@
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+  COMPARAÇÃO DOS TRÊS MÉTODOS (34 entradas)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Para cada entrada: os tokens, o resultado ESPERADO e o OBTIDO por cada método.
+Esperado = REJEITA se o arquivo está em */invalidos/, tem "espera-erro" ou "erro"/"invalido" no nome.
+
+  entrada                                        tokens  esperado preditivo  backtracking CYK        
+  ----------------------------------------------------------------------------------------------------
+  …invalidos/01_prefixo_valido_tokens_extras.tcp     17  rejeita  rej@8:1    rej@8:1      rejeita    ✔
+  …es/av2/invalidos/02_ponto_virgula_ausente.tcp     15  rejeita  rej@5:1    rej@5:1      rejeita    ✔
+  …tes/av2/invalidos/03_atribuicao_sem_valor.tcp     14  rejeita  rej@4:13   rej@4:13     rejeita    ✔
+  testes/av2/invalidos/04_entrada_vazia.tcp           0  rejeita  rej@4:1    rej@4:1      rejeita    ✔
+  testes/av2/validos/01_demo_backtracking.tcp        24  aceita   aceita     aceita       aceita     ✔
+  …s/av2/validos/02_expressoes_e_atribuicoes.tcp     65  aceita   aceita     aceita       aceita     ✔
+  testes/av2/validos/03_lacos_e_condicionais.tcp     89  aceita   aceita     aceita       aceita     ✔
+  …tatico/invalidos/01_ponto_virgula_ausente.tcp     33  rejeita  rej@5:5    rej@5:5      rejeita    ✔
+  …tico/invalidos/02_fecha_parentese_ausente.tcp     26  rejeita  rej@4:15   rej@4:15     rejeita    ✔
+  …intatico/invalidos/03_fecha_chave_ausente.tcp     26  rejeita  rej@6:1    rej@6:1      rejeita    ✔
+  …ntatico/invalidos/04_expressao_incompleta.tcp     24  rejeita  rej@4:27   rej@4:27     rejeita    ✔
+  …s/sintatico/invalidos/05_token_inesperado.tcp     15  rejeita  rej@4:15   rej@4:15     rejeita    ✔
+  testes/sintatico/invalidos/06_senao_sem_se.tcp     17  rejeita  rej@4:5    rej@4:5      rejeita    ✔
+  …atico/invalidos/07_declaracao_apos_funcao.tcp     21  rejeita  rej@4:1    rej@4:1      rejeita    ✔
+  …intatico/invalidos/08_sem_tipo_de_retorno.tcp     12  rejeita  rej@3:20   rej@3:20     rejeita    ✔
+  …tico/invalidos/09_comparacao_como_comando.tcp     18  rejeita  rej@4:7    rej@4:7      rejeita    ✔
+  …stes/sintatico/invalidos/10_sem_cabecalho.tcp     11  rejeita  rej@2:1    rej@2:1      rejeita    ✔
+  …s/sintatico/validos/01_declaracao_simples.tcp     38  aceita   aceita     aceita       aceita     ✔
+  testes/sintatico/validos/02_precedencia.tcp        68  aceita   aceita     aceita       aceita     ✔
+  testes/sintatico/validos/03_se.tcp                 35  aceita   aceita     aceita       aceita     ✔
+  testes/sintatico/validos/04_se_senao.tcp           56  aceita   aceita     aceita       aceita     ✔
+  testes/sintatico/validos/05_enquanto.tcp           37  aceita   aceita     aceita       aceita     ✔
+  testes/sintatico/validos/06_funcao.tcp             46  aceita   aceita     aceita       aceita     ✔
+  testes/sintatico/validos/07_chamada.tcp            64  aceita   aceita     aceita       aceita     ✔
+  testes/sintatico/validos/08_principal.tcp          11  aceita   aceita     aceita       aceita     ✔
+  …s/sintatico/validos/09_para_e_atribuicoes.tcp     55  aceita   aceita     aceita       aceita     ✔
+  exemplos/01_valido.tcp                            335  aceita   aceita     aceita       aceita     ✔
+  exemplos/02_erros.tcp                               -  rejeita  (léxico)   (léxico)     (léxico)   ✔
+  exemplos/03_unicode.tcp                           159  aceita   aceita     aceita       aceita     ✔
+  exemplos/04_sintatico_valido.tcp                   57  aceita   aceita     aceita       aceita     ✔
+  exemplos/05_sintatico_erro.tcp                     33  rejeita  rej@6:5    rej@6:5      rejeita    ✔
+  exemplos/06_requisitos_minimos.tcp                182  aceita   aceita     aceita       aceita     ✔
+  exemplos/07_demo_backtracking.tcp                  24  aceita   aceita     aceita       aceita     ✔
+  exemplos/08_demo_invalido.tcp                      17  rejeita  rej@9:1    rej@9:1      rejeita    ✔
+  ----------------------------------------------------------------------------------------------------
+  34 de 34 entradas com o resultado esperado nos três métodos.
+  (rej@L:C = linha:coluna onde o método percebeu o erro; o CYK só decide a cadeia inteira)
+
+  ▸ Tokens de cada entrada e motivo das rejeições
+
+  …invalidos/01_prefixo_valido_tokens_extras.tcp (17 tokens)
+    tokens: programa Demo ; funcao principal ( ) -> inteiro { mostrar ( x ) ; } } $
+    preditivo:    em funcoes(): esperava "funcao" ou $ mas encontrou "}" (linha 8, coluna 1); funções ativas: programa > funcoes > funcoes
+    backtracking: erro sintático na linha 8, coluna 1 (pos 16): esperava "funcao" ou $; encontrou "}"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..16] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..15 já formam um programa completo (S0 ∈ T[0..15]); sobram 1 token(s) a partir de "}" (posição 16)
+
+  …es/av2/invalidos/02_ponto_virgula_ausente.tcp (15 tokens)
+    tokens: programa Demo ; funcao principal ( ) -> inteiro { mostrar ( x ) } $
+    preditivo:    em comando(): esperava ";" mas encontrou "}" (linha 5, coluna 1); funções ativas: programa > funcoes > funcao > bloco > comandos > comando
+    backtracking: erro sintático na linha 5, coluna 1 (pos 14): esperava ";"; encontrou "}"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..14] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 12 token(s) a partir de "funcao" (posição 3)
+
+  …tes/av2/invalidos/03_atribuicao_sem_valor.tcp (14 tokens)
+    tokens: programa Demo ; funcao principal ( ) -> inteiro { total = ; } $
+    preditivo:    em expressao(): esperava "nulo", IDENTIFICADOR, LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "+", "-", "!" ou "(" mas encontrou ";" (linha 4, coluna 13); funções ativas: programa > funcoes > funcao > bloco > comandos > comando > resto_ident > expressao
+    backtracking: erro sintático na linha 4, coluna 13 (pos 12): esperava "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR ou "("; encontrou ";"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..13] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 11 token(s) a partir de "funcao" (posição 3)
+
+  testes/av2/invalidos/04_entrada_vazia.tcp (0 tokens)
+    tokens:  $
+    preditivo:    em programa(): esperava "programa" mas encontrou $ (fim do arquivo); funções ativas: programa
+    backtracking: erro sintático no fim do arquivo (pos 0): esperava "programa"; encontrou $
+    CYK:          entrada vazia (0 tokens): tratada à parte, sem tabela. a FNC não tem S0 -> ε porque programa não é anulável (todo programa Tucupi começa com o token "programa"): a linguagem não contém a cadeia vazia -> rejeitada
+
+  testes/av2/validos/01_demo_backtracking.tcp (24 tokens)
+    tokens: programa Demo ; funcao principal ( ) -> inteiro { se ( x > 0 ) { mostrar ( x ) ; } } $
+
+  …s/av2/validos/02_expressoes_e_atribuicoes.tcp (65 tokens)
+    tokens: programa Contas ; var total : inteiro = 0 ; funcao dobro ( n : inteiro ) -> inteiro { retorne n * 2 ; } funcao principal ( ) -> inteiro { var x : real = ( 1 ... $
+
+  testes/av2/validos/03_lacos_e_condicionais.tcp (89 tokens)
+    tokens: programa Lacos ; funcao principal ( ) -> inteiro { var i : inteiro ; leia ( i ) ; enquanto ( i > 0 && ! ( i == 5 ) ) { i -= 1 ; } para k = 1 .. 10 passo 2 { ... $
+
+  …tatico/invalidos/01_ponto_virgula_ausente.tcp (33 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { var x : inteiro = 10 se ( x > 2 ) { escreva ( "teste" ) ; } retorne 0 ; } $
+    preditivo:    em sufixos(): esperava "passo", "+", "-", "*", "/", "%", "**", "=", "+=", "-=", "*=", "/=", "%=", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "<<=", ">>=", "&&", "||", "..", ")", "[", "]", "{", ",", "." ou ";" mas encontrou "se" (linha 5, coluna 5); funções ativas: programa > funcoes > funcao > bloco > comandos > comando > declaracao > decl_valor > expressao > ou_logico > e_logico > igualdade > relacional > deslocamento > soma > produto > unario > potencia > posfixo > sufixos
+    backtracking: erro sintático na linha 5, coluna 5 (pos 16): esperava "[", ".", "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||" ou ";"; encontrou "se"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..32] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 30 token(s) a partir de "funcao" (posição 3)
+
+  …tico/invalidos/02_fecha_parentese_ausente.tcp (26 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { se ( x > 2 { escreva ( "teste" ) ; } retorne 0 ; } $
+    preditivo:    em condicional(): esperava ")" mas encontrou "{" (linha 4, coluna 15); funções ativas: programa > funcoes > funcao > bloco > comandos > comando > condicional
+    backtracking: erro sintático na linha 4, coluna 15 (pos 15): esperava "[", ".", "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||" ou ")"; encontrou "{"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..25] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 23 token(s) a partir de "funcao" (posição 3)
+
+  …intatico/invalidos/03_fecha_chave_ausente.tcp (26 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { se ( x > 2 ) { escreva ( "teste" ) ; } retorne 0 ; $
+    preditivo:    em comandos(): esperava "var", "constante", "se", "enquanto", "para", "retorne", "leia", "escreva", IDENTIFICADOR ou "}" mas encontrou $ (fim do arquivo); funções ativas: programa > funcoes > funcao > bloco > comandos > comandos > comandos
+    backtracking: erro sintático no fim do arquivo (pos 26): esperava "var", "constante", "se", "enquanto", "para", "leia", "escreva", "retorne", IDENTIFICADOR ou "}"; encontrou $
+    CYK:          cadeia rejeitada: S0 ∉ T[0..25] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 23 token(s) a partir de "funcao" (posição 3)
+
+  …ntatico/invalidos/04_expressao_incompleta.tcp (24 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { var r : inteiro = 1 + * 2 ; retorne 0 ; } $
+    preditivo:    em produto(): esperava "nulo", IDENTIFICADOR, LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "+", "-", "!" ou "(" mas encontrou "*" (linha 4, coluna 27); funções ativas: programa > funcoes > funcao > bloco > comandos > comando > declaracao > decl_valor > expressao > ou_logico > e_logico > igualdade > relacional > deslocamento > soma > resto_soma > produto
+    backtracking: erro sintático na linha 4, coluna 27 (pos 17): esperava "!", "+", "-", LIT_INTEIRO, LIT_REAL, LIT_TEXTO, LIT_CARACTERE, LIT_LOGICO, "nulo", IDENTIFICADOR ou "("; encontrou "*"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..23] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 21 token(s) a partir de "funcao" (posição 3)
+
+  …s/sintatico/invalidos/05_token_inesperado.tcp (15 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { retorne 0 0 ; } $
+    preditivo:    em sufixos(): esperava "passo", "+", "-", "*", "/", "%", "**", "=", "+=", "-=", "*=", "/=", "%=", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "<<=", ">>=", "&&", "||", "..", ")", "[", "]", "{", ",", "." ou ";" mas encontrou LIT_INTEIRO "0" (linha 4, coluna 15); funções ativas: programa > funcoes > funcao > bloco > comandos > comando > retorno > expr_opt > expressao > ou_logico > e_logico > igualdade > relacional > deslocamento > soma > produto > unario > potencia > posfixo > sufixos
+    backtracking: erro sintático na linha 4, coluna 15 (pos 12): esperava "[", ".", "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||" ou ";"; encontrou "0"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..14] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 12 token(s) a partir de "funcao" (posição 3)
+
+  testes/sintatico/invalidos/06_senao_sem_se.tcp (17 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { senao { retorne 1 ; } } $
+    preditivo:    em comandos(): esperava "var", "constante", "se", "enquanto", "para", "retorne", "leia", "escreva", IDENTIFICADOR ou "}" mas encontrou "senao" (linha 4, coluna 5); funções ativas: programa > funcoes > funcao > bloco > comandos
+    backtracking: erro sintático na linha 4, coluna 5 (pos 10): esperava "var", "constante", "se", "enquanto", "para", "leia", "escreva", "retorne", IDENTIFICADOR ou "}"; encontrou "senao"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..16] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 14 token(s) a partir de "funcao" (posição 3)
+
+  …atico/invalidos/07_declaracao_apos_funcao.tcp (21 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { retorne 0 ; } var tarde : inteiro = 1 ; $
+    preditivo:    em funcoes(): esperava "funcao" ou $ mas encontrou "var" (linha 4, coluna 1); funções ativas: programa > funcoes > funcoes
+    backtracking: erro sintático na linha 4, coluna 1 (pos 14): esperava "funcao" ou $; encontrou "var"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..20] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..13 já formam um programa completo (S0 ∈ T[0..13]); sobram 7 token(s) a partir de "var" (posição 14)
+
+  …intatico/invalidos/08_sem_tipo_de_retorno.tcp (12 tokens)
+    tokens: programa Erro ; funcao principal ( ) { retorne 0 ; } $
+    preditivo:    em funcao(): esperava "->" mas encontrou "{" (linha 3, coluna 20); funções ativas: programa > funcoes > funcao
+    backtracking: erro sintático na linha 3, coluna 20 (pos 7): esperava "->"; encontrou "{"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..11] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 9 token(s) a partir de "funcao" (posição 3)
+
+  …tico/invalidos/09_comparacao_como_comando.tcp (18 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { x == 1 ; retorne 0 ; } $
+    preditivo:    em resto_ident(): esperava "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=", "(", "[" ou "." mas encontrou "==" (linha 4, coluna 7); funções ativas: programa > funcoes > funcao > bloco > comandos > comando > resto_ident
+    backtracking: erro sintático na linha 4, coluna 7 (pos 11): esperava "[", ".", "=", "+=", "-=", "*=", "/=", "%=", "<<=", ">>=" ou "("; encontrou "=="
+    CYK:          cadeia rejeitada: S0 ∉ T[0..17] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 15 token(s) a partir de "funcao" (posição 3)
+
+  …stes/sintatico/invalidos/10_sem_cabecalho.tcp (11 tokens)
+    tokens: funcao principal ( ) -> inteiro { retorne 0 ; } $
+    preditivo:    em programa(): esperava "programa" mas encontrou "funcao" (linha 2, coluna 1); funções ativas: programa
+    backtracking: erro sintático na linha 2, coluna 1 (pos 0): esperava "programa"; encontrou "funcao"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..10] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes
+
+  …s/sintatico/validos/01_declaracao_simples.tcp (38 tokens)
+    tokens: programa Declaracoes ; var a : inteiro ; var b : real = 1.5 ; constante LIMITE : inteiro = 100 ; var sem_tipo = nulo ; funcao principal ( ) -> inteiro { reto... $
+
+  testes/sintatico/validos/02_precedencia.tcp (68 tokens)
+    tokens: programa Precedencia ; funcao principal ( ) -> inteiro { var r : inteiro = 1 + 2 * 3 - 4 / 2 ; var p : real = - 2 ** 3 ** 2 ; var l : logico = ! a || b && c ... $
+
+  testes/sintatico/validos/03_se.tcp (35 tokens)
+    tokens: programa Se ; funcao principal ( ) -> inteiro { var x : inteiro = 5 ; se ( x >= 5 ) { x = x - 1 ; } retorne x ; } $
+
+  testes/sintatico/validos/04_se_senao.tcp (56 tokens)
+    tokens: programa SeSenao ; funcao principal ( ) -> inteiro { var v : real = 3.0 ; se ( v < 1.5 ) { escreva ( "baixa" ) ; } senao se ( v <= 4.0 ) { escreva ( "normal"... $
+
+  testes/sintatico/validos/05_enquanto.tcp (37 tokens)
+    tokens: programa Enquanto ; funcao principal ( ) -> inteiro { var n : inteiro = 10 ; enquanto ( n > 0 && n != 3 ) { n -= 1 ; } retorne n ; } $
+
+  testes/sintatico/validos/06_funcao.tcp (46 tokens)
+    tokens: programa Funcoes ; funcao area ( base : real , altura : real ) -> real { retorne base * altura / 2.0 ; } funcao vazia ( ) -> inteiro { retorne ; } funcao pri... $
+
+  testes/sintatico/validos/07_chamada.tcp (64 tokens)
+    tokens: programa Chamadas ; funcao dobro ( x : inteiro ) -> inteiro { retorne x * 2 ; } funcao principal ( ) -> inteiro { var y : inteiro = dobro ( dobro ( 3 ) + 1 )... $
+
+  testes/sintatico/validos/08_principal.tcp (11 tokens)
+    tokens: programa SoPrincipal ; funcao principal ( ) -> inteiro { } $
+
+  …s/sintatico/validos/09_para_e_atribuicoes.tcp (55 tokens)
+    tokens: programa Para ; funcao principal ( ) -> inteiro { var soma : inteiro = 0 ; para i = 1 .. 10 passo 2 { soma += i << 1 ; dados [ i ] = soma ; sensor . valor = ... $
+
+  exemplos/01_valido.tcp (335 tokens)
+    tokens: programa MonitorDeVazao ; constante MASCARA_SENSOR : inteiro = 0xFF00 ; constante BITS_ATIVOS : inteiro = 0b1010_1100 ; constante LIMITE : inteiro = 1_000_00... $
+
+  exemplos/03_unicode.tcp (159 tokens)
+    tokens: programa AnáliseDeVazão ; var vazão_média : real = 3.75 ; var pressão_máxima : real = 101.325 ; var temperatura_ºC : real = 27.5 ; var índice : inteiro = 0 ;... $
+
+  exemplos/04_sintatico_valido.tcp (57 tokens)
+    tokens: programa Demo ; var limite : inteiro = 10 ; funcao principal ( ) -> inteiro { var x : inteiro = 5 + 2 * 3 ; se ( x > limite && x != 0 ) { escreva ( "maior" )... $
+
+  exemplos/05_sintatico_erro.tcp (33 tokens)
+    tokens: programa Erro ; funcao principal ( ) -> inteiro { var x : inteiro = 10 se ( x > 2 ) { escreva ( "teste" ) ; } retorne 0 ; } $
+    preditivo:    em sufixos(): esperava "passo", "+", "-", "*", "/", "%", "**", "=", "+=", "-=", "*=", "/=", "%=", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "<<=", ">>=", "&&", "||", "..", ")", "[", "]", "{", ",", "." ou ";" mas encontrou "se" (linha 6, coluna 5); funções ativas: programa > funcoes > funcao > bloco > comandos > comando > declaracao > decl_valor > expressao > ou_logico > e_logico > igualdade > relacional > deslocamento > soma > produto > unario > potencia > posfixo > sufixos
+    backtracking: erro sintático na linha 6, coluna 5 (pos 16): esperava "[", ".", "**", "*", "/", "%", "+", "-", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||" ou ";"; encontrou "se"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..32] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..2 já formam um programa completo (S0 ∈ T[0..2]); sobram 30 token(s) a partir de "funcao" (posição 3)
+
+  exemplos/06_requisitos_minimos.tcp (182 tokens)
+    tokens: programa Requisitos ; constante LIMITE : inteiro = 100 ; var taxa : real = 0.15 ; var rotulo : texto = "resultado" ; funcao dobro ( n : inteiro ) -> inteiro ... $
+
+  exemplos/07_demo_backtracking.tcp (24 tokens)
+    tokens: programa Demo ; funcao principal ( ) -> inteiro { se ( x > 0 ) { mostrar ( x ) ; } } $
+
+  exemplos/08_demo_invalido.tcp (17 tokens)
+    tokens: programa Demo ; funcao principal ( ) -> inteiro { mostrar ( x ) ; } } $
+    preditivo:    em funcoes(): esperava "funcao" ou $ mas encontrou "}" (linha 9, coluna 1); funções ativas: programa > funcoes > funcoes
+    backtracking: erro sintático na linha 9, coluna 1 (pos 16): esperava "funcao" ou $; encontrou "}"
+    CYK:          cadeia rejeitada: S0 ∉ T[0..16] (célula do trecho completo). O CYK decide a pertinência da cadeia INTEIRA; não aponta um token de erro como os métodos descendentes. Diagnóstico: os tokens 0..15 já formam um programa completo (S0 ∈ T[0..15]); sobram 1 token(s) a partir de "}" (posição 16)
+
